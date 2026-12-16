@@ -37,7 +37,7 @@ def _rounded_rect(cr, x, y, w, h, r):
 
 class MouseDiagram(Gtk.DrawingArea):
     def __init__(self, on_click):
-        super().__init__(content_height=250, hexpand=True)
+        super().__init__(content_height=380, hexpand=True)
         self.on_click = on_click
         self.lit = {}
         self.set_draw_func(self._draw)
