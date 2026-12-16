@@ -17,10 +17,11 @@ Interface em GTK4/libadwaita e uma linha de comando (`m811ctl`).
   com Ctrl/Shift/Alt/Super e teclas multimídia (volume, play/pausa, faixas, navegador…)
 - **Macros**: grave teclas e cliques com o tempo entre eles, ajuste os atrasos e escolha se a
   macro roda N vezes, enquanto o botão estiver apertado ou até apertar outro botão
-- **Bateria** (sem fio) no rodapé. Sem fio o mouse não envia a configuração dos botões:
-  o app usa a última lida pelo cabo, então conecte o cabo pelo menos uma vez
+- **Sem fio e com cabo**: troca sozinho entre os dois e mostra a bateria no rodapé
+  (macros só podem ser gravadas com o cabo)
 - **Identificar botão**: aperte um botão do mouse e ele acende na tela
 - **Perfis**: exportar e importar `.json`
+- **Padrão de fábrica**: menu → Restaurar padrão de fábrica (ou `m811ctl factory`)
 - **Restaurar**: na primeira execução, o app guarda a configuração que o mouse tinha
   (`~/.local/state/redragon-m811/original.json`), e dá para voltar a ela pelo menu
 

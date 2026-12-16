@@ -176,8 +176,11 @@ NUMBER_TO_SLOT = {num: slot for num, slot, _ in LAYOUT}
 T_MOUSE = 0x11
 T_KEY = 0x21
 T_MEDIA = 0x22
+T_DPI_STEP = 0x41   # 41 01 = DPI +, 41 02 = DPI − (padrão de fábrica dos botões 14 e 15)
 T_DPI = 0x50
 T_MACRO = 0x70
+
+DPI_STEPS = {0x01: N_("DPI +"), 0x02: N_("DPI −")}
 
 MOUSE_FUNCS = {0x01: N_("Left click"), 0x02: N_("Right click"), 0x04: N_("Middle click"),
                0x08: N_("Back"), 0x10: N_("Forward")}
@@ -290,6 +293,8 @@ class Binding:
             name = WIN_MEDIA_NAMES.get(self.raw[1:])
             name = _(name) if name else _("multimedia {code}").format(code=self.raw[1:].hex(" "))
             return _("{name} (Windows format, does not work on Linux)").format(name=name)
+        if t == T_DPI_STEP and a in DPI_STEPS:
+            return _(DPI_STEPS[a])
         if t == T_DPI:
             return _("DPI function ({code})").format(code=f"0x{a:02x}")
         if t == T_MACRO:
@@ -299,6 +304,10 @@ class Binding:
     @staticmethod
     def mouse(func):
         return Binding(bytes([T_MOUSE, func, 0, 0]))
+
+    @staticmethod
+    def dpi_step(step):
+        return Binding(bytes([T_DPI_STEP, step, 0, 0]))
 
     @staticmethod
     def media(code):

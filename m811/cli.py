@@ -2,7 +2,7 @@
 import argparse
 import sys
 
-from . import i18n, profile
+from . import factory, i18n, profile
 from .config import (LAYOUT, LED_MODES, LEVEL_MAX, PALETTE_NAMES, POLLING, SLOT_TO_NUMBER,
                      Buttons, General)
 from .device import DeviceNotFound, Mouse
@@ -78,6 +78,14 @@ def cmd_restore(args):
     cmd_load(args)
 
 
+def cmd_factory(args):
+    m, _g, _b = _open(need_buttons=False)
+    with m:
+        m.write_config(factory.GENERAL, factory.BUTTONS)
+    profile.remember_buttons(factory.BUTTONS)
+    print(_("Factory defaults restored"))
+
+
 def _apply(m, g, b):
     # dpi/polling/luz só mexem no bloco geral; os botões não precisam ser regravados
     with m:
@@ -136,6 +144,8 @@ def main(argv=None):
     sub.add_parser("restore", aliases=["restaurar"],
                    help=_("restore the settings saved on the first run")
                    ).set_defaults(f=cmd_restore)
+    sub.add_parser("factory", aliases=["fabrica"], help=_("restore the factory defaults")
+                   ).set_defaults(f=cmd_factory)
     s = sub.add_parser("dpi", help=_("set the DPI levels (1 to 5 values, 50–26000)"))
     s.add_argument("levels", type=int, nargs="+")
     s.set_defaults(f=cmd_dpi)

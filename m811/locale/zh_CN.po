@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: redragon-m811-linux\n"
 "Report-Msgid-Bugs-To: https://github.com/rhayannss/redragon-m811-linux/"
 "issues\n"
-"POT-Creation-Date: 2026-12-16 12:51-0300\n"
+"POT-Creation-Date: 2026-12-16 13:02-0300\n"
 "PO-Revision-Date: 2026-12-16 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Chinese (Simplified)\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: m811/cli.py:25 m811/cli.py:47 m811/gui.py:611
+#: m811/cli.py:25 m811/cli.py:47 m811/gui.py:617
 msgid ""
 "Wireless: the mouse doesn't send its button settings. Connect the cable once "
 "so the app can read them."
@@ -32,7 +32,7 @@ msgstr "设备：{path}（258a:{pid}）  固件 {fw}"
 msgid "Wireless, battery {n}%"
 msgstr "无线，电量 {n}%"
 
-#: m811/cli.py:39 m811/gui.py:651
+#: m811/cli.py:39 m811/gui.py:678
 msgid "Wired"
 msgstr "有线"
 
@@ -67,43 +67,51 @@ msgstr "配置文件已保存到 {path}"
 msgid "Profile written to the mouse."
 msgstr "配置文件已写入鼠标。"
 
-#: m811/cli.py:118
+#: m811/cli.py:86 m811/gui.py:1004
+msgid "Factory defaults restored"
+msgstr "已恢复出厂设置"
+
+#: m811/cli.py:126
 msgid "Lighting updated."
 msgstr "灯光已更新。"
 
-#: m811/cli.py:124
+#: m811/cli.py:132
 msgid "Configures the Redragon M811 Aatrox mouse (258a:002e)."
 msgstr "配置 Redragon M811 Aatrox 鼠标（258a:002e）。"
 
-#: m811/cli.py:128
+#: m811/cli.py:136
 msgid "show the current settings"
 msgstr "显示当前设置"
 
-#: m811/cli.py:130
+#: m811/cli.py:138
 msgid "save the mouse settings to a .json profile"
 msgstr "将鼠标设置保存为 .json 配置文件"
 
-#: m811/cli.py:133
+#: m811/cli.py:141
 msgid "write a .json profile to the mouse"
 msgstr "将 .json 配置文件写入鼠标"
 
-#: m811/cli.py:137
+#: m811/cli.py:145
 msgid "restore the settings saved on the first run"
 msgstr "恢复首次运行时保存的设置"
 
-#: m811/cli.py:139
+#: m811/cli.py:147
+msgid "restore the factory defaults"
+msgstr "恢复出厂设置"
+
+#: m811/cli.py:149
 msgid "set the DPI levels (1 to 5 values, 50–26000)"
 msgstr "设置 DPI 档位（1 到 5 个值，50–26000）"
 
-#: m811/cli.py:142
+#: m811/cli.py:152
 msgid "report rate"
 msgstr "回报率"
 
-#: m811/cli.py:145
+#: m811/cli.py:155
 msgid "lighting mode"
 msgstr "灯光模式"
 
-#: m811/cli.py:156
+#: m811/cli.py:166
 #, python-brace-format
 msgid "error: {error}"
 msgstr "错误：{error}"
@@ -185,11 +193,11 @@ msgstr "侧键 7"
 msgid "Side 8"
 msgstr "侧键 8"
 
-#: m811/config.py:169 m811/config.py:182 m811/macro.py:39
+#: m811/config.py:169 m811/config.py:185 m811/macro.py:39
 msgid "Left click"
 msgstr "左键单击"
 
-#: m811/config.py:169 m811/config.py:182 m811/macro.py:39
+#: m811/config.py:169 m811/config.py:185 m811/macro.py:39
 msgid "Right click"
 msgstr "右键单击"
 
@@ -213,202 +221,214 @@ msgstr "滚轮后方，第一个"
 msgid "Behind the wheel, second"
 msgstr "滚轮后方，第二个"
 
-#: m811/config.py:182 m811/macro.py:39
+#: m811/config.py:183
+msgid "DPI +"
+msgstr "DPI +"
+
+#: m811/config.py:183
+msgid "DPI −"
+msgstr "DPI −"
+
+#: m811/config.py:185 m811/macro.py:39
 msgid "Middle click"
 msgstr "中键单击"
 
-#: m811/config.py:183 m811/macro.py:40
+#: m811/config.py:186 m811/macro.py:40
 msgid "Back"
 msgstr "后退"
 
-#: m811/config.py:183 m811/macro.py:40
+#: m811/config.py:186 m811/macro.py:40
 msgid "Forward"
 msgstr "前进"
 
-#: m811/config.py:189 m811/config.py:216
+#: m811/config.py:192 m811/config.py:219
 msgid "Next track"
 msgstr "下一曲"
 
-#: m811/config.py:190 m811/config.py:215
+#: m811/config.py:193 m811/config.py:218
 msgid "Previous track"
 msgstr "上一曲"
 
-#: m811/config.py:191 m811/config.py:214
+#: m811/config.py:194 m811/config.py:217
 msgid "Stop playback"
 msgstr "停止播放"
 
-#: m811/config.py:192 m811/config.py:213
+#: m811/config.py:195 m811/config.py:216
 msgid "Play/Pause"
 msgstr "播放/暂停"
 
-#: m811/config.py:193 m811/config.py:219
+#: m811/config.py:196 m811/config.py:222
 msgid "Mute"
 msgstr "静音"
 
-#: m811/config.py:194 m811/config.py:217
+#: m811/config.py:197 m811/config.py:220
 msgid "Volume up"
 msgstr "音量增大"
 
-#: m811/config.py:195 m811/config.py:218
+#: m811/config.py:198 m811/config.py:221
 msgid "Volume down"
 msgstr "音量减小"
 
-#: m811/config.py:196
+#: m811/config.py:199
 msgid "Media player"
 msgstr "媒体播放器"
 
-#: m811/config.py:197
+#: m811/config.py:200
 msgid "File manager"
 msgstr "文件管理器"
 
-#: m811/config.py:198
+#: m811/config.py:201
 msgid "Email"
 msgstr "电子邮件"
 
-#: m811/config.py:199 m811/config.py:226
+#: m811/config.py:202 m811/config.py:229
 msgid "Calculator"
 msgstr "计算器"
 
-#: m811/config.py:200 m811/config.py:224
+#: m811/config.py:203 m811/config.py:227
 msgid "Search"
 msgstr "搜索"
 
-#: m811/config.py:201 m811/config.py:220
+#: m811/config.py:204 m811/config.py:223
 msgid "Web browser"
 msgstr "网页浏览器"
 
-#: m811/config.py:202 m811/config.py:221
+#: m811/config.py:205 m811/config.py:224
 msgid "Browser back"
 msgstr "浏览器后退"
 
-#: m811/config.py:203 m811/config.py:222
+#: m811/config.py:206 m811/config.py:225
 msgid "Browser forward"
 msgstr "浏览器前进"
 
-#: m811/config.py:204 m811/config.py:223
+#: m811/config.py:207 m811/config.py:226
 msgid "Browser stop"
 msgstr "浏览器停止"
 
-#: m811/config.py:205 m811/config.py:225
+#: m811/config.py:208 m811/config.py:228
 msgid "Browser refresh"
 msgstr "浏览器刷新"
 
-#: m811/config.py:206
+#: m811/config.py:209
 msgid "Favorites"
 msgstr "收藏夹"
 
-#: m811/config.py:227
+#: m811/config.py:230
 msgid "Lock screen"
 msgstr "锁定屏幕"
 
-#: m811/config.py:244
+#: m811/config.py:247
 msgid "Space"
 msgstr "空格"
 
-#: m811/config.py:249
+#: m811/config.py:252
 msgid "Left arrow"
 msgstr "左方向键"
 
-#: m811/config.py:249
+#: m811/config.py:252
 msgid "Right arrow"
 msgstr "右方向键"
 
-#: m811/config.py:250
+#: m811/config.py:253
 msgid "Down arrow"
 msgstr "下方向键"
 
-#: m811/config.py:250
+#: m811/config.py:253
 msgid "Up arrow"
 msgstr "上方向键"
 
-#: m811/config.py:254
+#: m811/config.py:257
 msgid "\\ (ISO key)"
 msgstr "\\（ISO 键）"
 
-#: m811/config.py:255
+#: m811/config.py:258
 msgid "/ (ABNT2 key)"
 msgstr "/（ABNT2 键）"
 
-#: m811/config.py:256
+#: m811/config.py:259
 msgid "Left Alt"
 msgstr "左 Alt"
 
-#: m811/config.py:256
+#: m811/config.py:259
 msgid "Left Ctrl"
 msgstr "左 Ctrl"
 
-#: m811/config.py:256
+#: m811/config.py:259
 msgid "Left Shift"
 msgstr "左 Shift"
 
-#: m811/config.py:256
+#: m811/config.py:259
 msgid "Left Super"
 msgstr "左 Super"
 
-#: m811/config.py:257
+#: m811/config.py:260
 msgid "Right Alt"
 msgstr "右 Alt"
 
-#: m811/config.py:257
+#: m811/config.py:260
 msgid "Right Ctrl"
 msgstr "右 Ctrl"
 
-#: m811/config.py:257
+#: m811/config.py:260
 msgid "Right Shift"
 msgstr "右 Shift"
 
-#: m811/config.py:258
+#: m811/config.py:261
 msgid "Right Super"
 msgstr "右 Super"
 
-#: m811/config.py:269
+#: m811/config.py:272
 #, python-brace-format
 msgid "key {code}"
 msgstr "按键 {code}"
 
-#: m811/config.py:291
+#: m811/config.py:294
 #, python-brace-format
 msgid "multimedia {code}"
 msgstr "多媒体 {code}"
 
-#: m811/config.py:292
+#: m811/config.py:295
 #, python-brace-format
 msgid "{name} (Windows format, does not work on Linux)"
 msgstr "{name}（Windows 格式，在 Linux 上无效）"
 
-#: m811/config.py:294
+#: m811/config.py:299
 #, python-brace-format
 msgid "DPI function ({code})"
 msgstr "DPI 功能（{code}）"
 
-#: m811/config.py:296
+#: m811/config.py:301
 #, python-brace-format
 msgid "Macro {n}"
 msgstr "宏 {n}"
 
-#: m811/config.py:297
+#: m811/config.py:302
 #, python-brace-format
 msgid "Other ({code})"
 msgstr "其他（{code}）"
 
-#: m811/config.py:358
+#: m811/config.py:367
 msgid "At least one button must be \"Left click\"."
 msgstr "至少要有一个按键设为“左键单击”。"
 
-#: m811/device.py:93
+#: m811/device.py:95
 msgid ""
 "Redragon M811 mouse (258a:002e/002f) not found. Is the receiver or cable "
 "connected?"
 msgstr ""
 "未找到 Redragon M811 鼠标（258a:002e/002f）。接收器或数据线是否已连接？"
 
-#: m811/device.py:109
+#: m811/device.py:111
 #, python-brace-format
 msgid ""
 "No permission to access {path}. Install the udev rule (60-redragon-"
 "m811.rules) and reconnect the receiver."
 msgstr ""
 "无权访问 {path}。请安装 udev 规则（60-redragon-m811.rules）并重新连接接收器。"
+
+#: m811/device.py:224
+msgid "Macros can only be saved with the cable connected."
+msgstr "只有连接数据线时才能保存宏。"
 
 #: m811/diagram.py:160
 #, python-brace-format
@@ -423,7 +443,7 @@ msgstr "左侧（前端朝左）"
 msgid "top view"
 msgstr "俯视图"
 
-#: m811/gui.py:59 m811/gui.py:943
+#: m811/gui.py:59 m811/gui.py:975 m811/gui.py:997
 msgid "Cancel"
 msgstr "取消"
 
@@ -476,7 +496,7 @@ msgstr "{n}/{max} 个事件"
 msgid "Keyboard key"
 msgstr "键盘按键"
 
-#: m811/gui.py:219 m811/gui.py:369
+#: m811/gui.py:219 m811/gui.py:373
 msgid "Macro"
 msgstr "宏"
 
@@ -488,49 +508,49 @@ msgstr "鼠标功能"
 msgid "Multimedia"
 msgstr "多媒体"
 
-#: m811/gui.py:229
+#: m811/gui.py:230
 #, python-brace-format
 msgid "Keep: {what}"
 msgstr "保持：{what}"
 
-#: m811/gui.py:230
+#: m811/gui.py:231
 msgid "Type"
 msgstr "类型"
 
-#: m811/gui.py:233 m811/gui.py:247
+#: m811/gui.py:237 m811/gui.py:251
 msgid "Function"
 msgstr "功能"
 
-#: m811/gui.py:238
+#: m811/gui.py:242
 msgid "Key"
 msgstr "按键"
 
-#: m811/gui.py:241 m811/gui.py:351
+#: m811/gui.py:245 m811/gui.py:355
 msgid "Detect"
 msgstr "检测"
 
-#: m811/gui.py:242
+#: m811/gui.py:246
 msgid "Press the key on the keyboard"
 msgstr "请按下键盘上的按键"
 
-#: m811/gui.py:253
+#: m811/gui.py:257
 #, python-brace-format
 msgid "Hold {key}"
 msgstr "按住 {key}"
 
-#: m811/gui.py:259
+#: m811/gui.py:263
 msgid "Edit macro…"
 msgstr "编辑宏…"
 
-#: m811/gui.py:263
+#: m811/gui.py:267
 msgid "When the button is pressed"
 msgstr "按下按键时"
 
-#: m811/gui.py:267
+#: m811/gui.py:271
 msgid "Times"
 msgstr "次数"
 
-#: m811/gui.py:272
+#: m811/gui.py:276
 msgid ""
 "This button used the Windows multimedia format, which Linux ignores. When "
 "you finish, it is saved in a format that works on Linux."
@@ -538,257 +558,272 @@ msgstr ""
 "此按键使用了 Windows 多媒体格式，Linux 会忽略该格式。完成后，它将以可在 "
 "Linux 上使用的格式保存。"
 
-#: m811/gui.py:324
+#: m811/gui.py:328
 msgid "Press a key…"
 msgstr "请按下按键…"
 
-#: m811/gui.py:357
+#: m811/gui.py:361
 #, python-brace-format
 msgid "{n} events: {keys}"
 msgstr "{n} 个事件：{keys}"
 
-#: m811/gui.py:360
+#: m811/gui.py:364
 msgid ""
 "Saved on the mouse by another program; the content can't be read back. "
 "Record a new one to replace it."
 msgstr "由其他程序保存在鼠标中，内容无法读回。录制新宏以替换它。"
 
-#: m811/gui.py:363
+#: m811/gui.py:367
 msgid "Empty"
 msgstr "空"
 
-#: m811/gui.py:392
+#: m811/gui.py:396
 msgid "Record the macro first."
 msgstr "请先录制宏。"
 
-#: m811/gui.py:425
+#: m811/gui.py:429
 msgid "Reload from mouse"
 msgstr "从鼠标重新加载"
 
-#: m811/gui.py:426
+#: m811/gui.py:430
 msgid "Import profile…"
 msgstr "导入配置文件…"
 
-#: m811/gui.py:427
+#: m811/gui.py:431
 msgid "Export profile…"
 msgstr "导出配置文件…"
 
-#: m811/gui.py:428
+#: m811/gui.py:432
 msgid "Restore original settings"
 msgstr "恢复原始设置"
 
-#: m811/gui.py:431
+#: m811/gui.py:433
+msgid "Restore factory defaults"
+msgstr "恢复出厂设置"
+
+#: m811/gui.py:436
 msgid "Automatic (system language)"
 msgstr "自动（系统语言）"
 
-#: m811/gui.py:434
+#: m811/gui.py:439
 msgid "Language"
 msgstr "语言"
 
-#: m811/gui.py:436
+#: m811/gui.py:441
 msgid "About"
 msgstr "关于"
 
-#: m811/gui.py:440
+#: m811/gui.py:445
 msgid "Convert"
 msgstr "转换"
 
-#: m811/gui.py:451
+#: m811/gui.py:457
 msgid "Apply"
 msgstr "应用"
 
-#: m811/gui.py:488
+#: m811/gui.py:494
 msgid ""
 "From 50 to 26000, in steps of 50. The mouse's DPI button cycles through the "
 "active levels."
 msgstr ""
 "范围 50 到 26000，步长 50。鼠标上的 DPI 按键会在已启用的档位间循环切换。"
 
-#: m811/gui.py:491
+#: m811/gui.py:497
 msgid "Active levels"
 msgstr "已启用的档位"
 
-#: m811/gui.py:497
+#: m811/gui.py:503
 #, python-brace-format
 msgid "Level {n}"
 msgstr "档位 {n}"
 
-#: m811/gui.py:500
+#: m811/gui.py:506
 msgid "Light color for this level"
 msgstr "此档位的灯光颜色"
 
-#: m811/gui.py:507
+#: m811/gui.py:513
 msgid "Report rate"
 msgstr "回报率"
 
-#: m811/gui.py:508
+#: m811/gui.py:514
 msgid "Polling rate"
 msgstr "轮询率"
 
-#: m811/gui.py:512
+#: m811/gui.py:518
 msgid "Performance"
 msgstr "性能"
 
-#: m811/gui.py:516
+#: m811/gui.py:522
 msgid ""
 "Click a number to edit that button. The numbering is the same as Redragon's."
 msgstr "点击数字以编辑对应按键。编号与 Redragon 官方一致。"
 
-#: m811/gui.py:524 m811/gui.py:555
+#: m811/gui.py:530 m811/gui.py:561
 msgid "Buttons"
 msgstr "按键"
 
-#: m811/gui.py:525
+#: m811/gui.py:531
 msgid ""
 "Press a button on the mouse to find it in the list (left and right clicks "
 "are ignored)."
 msgstr "按下鼠标上的按键即可在列表中找到它（左键和右键单击会被忽略）。"
 
-#: m811/gui.py:540
+#: m811/gui.py:546
 msgid "Other memory positions"
 msgstr "其他内存位置"
 
-#: m811/gui.py:541
+#: m811/gui.py:547
 msgid ""
 "No known physical button (position 8 is the official software's 16th button)"
 msgstr "没有已知的物理按键（位置 8 是官方软件中的第 16 个按键）"
 
-#: m811/gui.py:545
+#: m811/gui.py:551
 #, python-brace-format
 msgid "Memory position {n}"
 msgstr "内存位置 {n}"
 
-#: m811/gui.py:559 m811/gui.py:577
+#: m811/gui.py:565 m811/gui.py:583
 msgid "Lighting"
 msgstr "灯光"
 
-#: m811/gui.py:560
+#: m811/gui.py:566
 msgid "Effect"
 msgstr "效果"
 
-#: m811/gui.py:565
+#: m811/gui.py:571
 msgid "Brightness"
 msgstr "亮度"
 
-#: m811/gui.py:568
+#: m811/gui.py:574
 msgid "Speed"
 msgstr "速度"
 
-#: m811/gui.py:570
+#: m811/gui.py:576
 msgid "Color"
 msgstr "颜色"
 
-#: m811/gui.py:580
+#: m811/gui.py:586
 msgid "Mouse not found"
 msgstr "未找到鼠标"
 
-#: m811/gui.py:581
+#: m811/gui.py:587
 msgid "Try again"
 msgstr "重试"
 
-#: m811/gui.py:608
+#: m811/gui.py:614
 msgid ""
 "Wireless: the mouse doesn't send its button settings, so the last ones seen "
 "are shown."
 msgstr "无线模式：鼠标不会发送按键设置，此处显示上次读取的设置。"
 
-#: m811/gui.py:647
+#: m811/gui.py:674
 #, python-brace-format
 msgid "Battery {n}%"
 msgstr "电量 {n}%"
 
-#: m811/gui.py:649
+#: m811/gui.py:676
 msgid "Wireless"
 msgstr "无线"
 
-#: m811/gui.py:652
+#: m811/gui.py:679
 #, python-brace-format
 msgid "Firmware {version}"
 msgstr "固件 {version}"
 
-#: m811/gui.py:687
+#: m811/gui.py:716
 #, python-brace-format
 msgid "Macro: {keys}"
 msgstr "宏：{keys}"
 
-#: m811/gui.py:695
+#: m811/gui.py:724
 msgid "1 button uses the Windows multimedia format, which Linux ignores"
 msgstr "1 个按键使用了 Windows 多媒体格式，Linux 会忽略该格式"
 
-#: m811/gui.py:696
+#: m811/gui.py:725
 #, python-brace-format
 msgid "{n} buttons use the Windows multimedia format, which Linux ignores"
 msgstr "{n} 个按键使用了 Windows 多媒体格式，Linux 会忽略该格式"
 
-#: m811/gui.py:703
+#: m811/gui.py:732
 msgid "Converted. Click Apply to save it to the mouse"
 msgstr "已转换。点击“应用”以保存到鼠标"
 
-#: m811/gui.py:844
+#: m811/gui.py:873
 #, python-brace-format
 msgid "{names} (same function)"
 msgstr "{names}（功能相同）"
 
-#: m811/gui.py:856
+#: m811/gui.py:888
 #, python-brace-format
 msgid "Error while saving: {error}"
 msgstr "保存时出错：{error}"
 
-#: m811/gui.py:875
+#: m811/gui.py:907
 msgid "Saved, but the mouse returned different values"
 msgstr "已保存，但鼠标返回的值不同"
 
-#: m811/gui.py:888
+#: m811/gui.py:920
 msgid "Settings applied"
 msgstr "设置已应用"
 
-#: m811/gui.py:892
+#: m811/gui.py:924
 msgid "M811 profile (*.json)"
 msgstr "M811 配置文件 (*.json)"
 
-#: m811/gui.py:898
+#: m811/gui.py:930
 msgid "m811-profile"
 msgstr "m811-profile"
 
-#: m811/gui.py:908
+#: m811/gui.py:940
 msgid "Connect the cable once so the app can read the buttons first"
 msgstr "请先连接一次数据线，以便应用读取按键"
 
-#: m811/gui.py:920
+#: m811/gui.py:952
 msgid "Profile exported"
 msgstr "配置文件已导出"
 
-#: m811/gui.py:921
+#: m811/gui.py:953
 msgid "Export profile"
 msgstr "导出配置文件"
 
-#: m811/gui.py:936
+#: m811/gui.py:968
 msgid "Profile loaded. Click Apply to save it to the mouse"
 msgstr "配置文件已加载。点击“应用”以保存到鼠标"
 
-#: m811/gui.py:937
+#: m811/gui.py:969
 msgid "Import profile"
 msgstr "导入配置文件"
 
-#: m811/gui.py:940
+#: m811/gui.py:972
 msgid "Restore original settings?"
 msgstr "恢复原始设置？"
 
-#: m811/gui.py:941
+#: m811/gui.py:973
 msgid ""
 "Saves to the mouse the settings it had the first time this program was "
 "opened."
 msgstr "将本程序首次打开时鼠标的设置写回鼠标。"
 
-#: m811/gui.py:944
+#: m811/gui.py:976 m811/gui.py:998
 msgid "Restore"
 msgstr "恢复"
 
-#: m811/gui.py:955
+#: m811/gui.py:987
 msgid "Original settings restored"
 msgstr "已恢复原始设置"
 
-#: m811/gui.py:980
+#: m811/gui.py:992
+msgid "Restore factory defaults?"
+msgstr "恢复出厂设置？"
+
+#: m811/gui.py:993
+msgid ""
+"DPI 1000/2000/4000/8000/26000, 1000 Hz, colorful lighting, side buttons 1–8 "
+"as the number keys and the buttons behind the wheel as DPI +/−. Your button "
+"settings will be lost; export a profile first if you want to keep them."
+msgstr "DPI 1000/2000/4000/8000/26000，1000 Hz，彩色灯效，侧键 1–8 为数字键，滚轮后的按键为 DPI +/−。当前按键设置将丢失；如需保留，请先导出配置文件。"
+
+#: m811/gui.py:1029
 msgid ""
 "Native configurator for the Redragon M811 Aatrox mouse (258a:002e). "
 "Independent project, not affiliated with Redragon."
@@ -796,7 +831,7 @@ msgstr ""
 "Redragon M811 Aatrox 鼠标（258a:002e）的原生配置工具。独立项目，与 Redragon "
 "无关。"
 
-#: m811/gui.py:983
+#: m811/gui.py:1032
 msgid "translator-credits"
 msgstr ""
 

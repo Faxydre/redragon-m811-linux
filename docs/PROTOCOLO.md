@@ -24,12 +24,15 @@ Não há checksum.
 | `0x11` | report 08, 154 bytes | configuração geral (gravar com tamanho `0x92`) |
 | `0x12` | report 08, 88 bytes | mapa de botões (gravar com tamanho `0x50`) |
 | `0x30` | — | gravação de macro |
+| `0x40` | report 05: `05 40 01` | restaurar padrão de fábrica (o programa oficial manda e em seguida grava os blocos de fábrica) |
+| `0x80` | report 05 | consultado antes de ler/gravar; respondeu `01 01` sem fio |
+| `0x21` / `0x22` | report 08 | **sem fio**: bloco geral / botões (mesmo conteúdo de `0x11` / `0x12`) |
 | `0x90` | report 05 | conexão e bateria: `10 02` no cabo, `11 <nível %>` sem fio (ex.: `11 63` = 99 %); consultado a cada ~30 s |
 
-**Sem fio** (receptor `258a:002f`; no cabo é `002e`) o firmware, o status, o bloco geral e
-todas as gravações funcionam, mas a **leitura** do bloco de botões (`0x12`) falha com `EPIPE`
-(testado com pausas de até 1 s e com o tamanho exato de 88 bytes). O app guarda a última
-cópia lida no cabo ou gravada (`~/.local/state/redragon-m811/buttons.json`).
+**Sem fio** (receptor `258a:002f`; no cabo é `002e`) o programa oficial lê e grava os
+blocos com `0x21` (geral) e `0x22` (botões) em vez de `0x11`/`0x12`; o conteúdo é o mesmo.
+Pedir `0x12` pelo receptor falha com `EPIPE`. O comando de macro sem fio ainda não foi
+capturado, então o app só grava macros pelo cabo.
 
 O botão **Apply** do programa oficial faz sempre: ler `0x11` → gravar `0x11` → gravar `0x12`.
 
@@ -125,3 +128,12 @@ No bloco de botões: `70 <índice> <modo> <opção>`.
 
 O app usa o índice = posição do botão na memória + 1, então cada botão tem sua macro.
 Capturado do programa oficial: índice 1, 26 eventos, botão `70 01 01 01`.
+
+## Padrão de fábrica
+
+Lido depois do "restaurar padrão" do programa oficial (firmware 2911); está em
+`m811/factory.py`. DPI 1000/2000/4000/8000/26000 (nível 1 ativo), cores vermelho, azul,
+ciano, magenta e amarelo, 1000 Hz, Colorful Streaming (brilho 4, velocidade 2).
+Botões 1–8 = teclas `1`–`8`; 9–13 = esquerdo, direito, meio, avançar, voltar;
+14/15 = `41 01` / `41 02` (**DPI + / DPI −**); posição 8 da memória = `50 06`;
+posições 17–20 = `50 01`.

@@ -25,6 +25,8 @@ CMD_GENERAL = 0x11
 CMD_BUTTONS = 0x12
 CMD_MACRO = 0x30
 CMD_STATUS = 0x90
+# Pelo receptor sem fio os blocos usam outros comandos (capturado do programa oficial):
+WIRELESS_CMD = {CMD_GENERAL: 0x21, CMD_BUTTONS: 0x22}
 
 # Tamanho útil de cada bloco (vai no byte 3 ao gravar)
 GENERAL_LEN = 0x92   # 146 -> bloco de 154 bytes com o cabeçalho de 8
@@ -178,11 +180,21 @@ class Mouse:
         level = st[3] if wireless and st[3] <= 100 else None
         return wireless, level
 
+    def _block_cmd(self, cmd):
+        return WIRELESS_CMD.get(cmd, cmd) if self.wireless else cmd
+
+    def _read_config_block(self, cmd):
+        """Lê um bloco; sem fio usa o comando 0x2x e devolve o bloco com o cabeçalho
+        do cabo (08 11 / 08 12), para perfis e cópias serem iguais nos dois modos."""
+        data = bytearray(self.read_block(self._block_cmd(cmd)))
+        data[1] = cmd
+        return bytes(data)
+
     def read_general(self):
-        return self.read_block(CMD_GENERAL)
+        return self._read_config_block(CMD_GENERAL)
 
     def read_buttons(self):
-        return self.read_block(CMD_BUTTONS)
+        return self._read_config_block(CMD_BUTTONS)
 
     def write_macro(self, report):
         """Grava uma macro (pacote completo de 520 bytes montado por macro.Macro.report)."""
@@ -194,8 +206,8 @@ class Mouse:
     def read_buttons_safe(self):
         """Bloco de botões, ou None se não der para ler.
 
-        Pelo receptor sem fio o mouse recusa a leitura do bloco 0x12 (EPIPE),
-        embora aceite gravá-lo; aí quem chama usa a cópia guardada (profile.py)."""
+        (Antes de descobrir os comandos 0x21/0x22, a leitura sem fio falhava com EPIPE;
+        se acontecer de novo, quem chama usa a cópia guardada em profile.py.)"""
         try:
             return self.read_buttons()
         except OSError:
@@ -207,9 +219,12 @@ class Mouse:
         """Grava tudo na mesma ordem que o programa oficial (Apply):
         bloco geral, macros e por fim o bloco de botões que aponta para elas.
         macros: {índice: macro.Macro}. buttons=None grava só o bloco geral."""
-        self.write_block(CMD_GENERAL, general, GENERAL_LEN)
+        if macros and self.wireless:
+            # o comando de macro pelo receptor ainda não é conhecido
+            raise ValueError(_("Macros can only be saved with the cable connected."))
+        self.write_block(self._block_cmd(CMD_GENERAL), general, GENERAL_LEN)
         if buttons is None:
             return
         for index, macro in sorted((macros or {}).items()):
             self.write_macro(macro.report(index))
-        self.write_block(CMD_BUTTONS, buttons, BUTTONS_LEN)
+        self.write_block(self._block_cmd(CMD_BUTTONS), buttons, BUTTONS_LEN)

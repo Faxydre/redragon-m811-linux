@@ -9,8 +9,8 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
-from . import __version__, i18n, macro as macros_mod, profile  # noqa: E402
-from .config import (BINDABLE_KEYS, LAYOUT, LED_MODES, LEVEL_MAX,  # noqa: E402
+from . import __version__, factory, i18n, macro as macros_mod, profile  # noqa: E402
+from .config import (BINDABLE_KEYS, DPI_STEPS, LAYOUT, LED_MODES, LEVEL_MAX,  # noqa: E402
                      MAX_DPI_LEVELS, MEDIA, MEDIA_NAMES, MODIFIERS, MOUSE_FUNCS,
                      NUMBER_TO_SLOT, PALETTE_NAMES, POLLING, SLOT_TO_NUMBER, T_KEY, T_MACRO,
                      T_MEDIA, T_MOUSE, Binding, Buttons, General, key_name)
@@ -223,15 +223,19 @@ class ButtonDialog(Adw.Dialog):
         media_code = (linux.raw[2] if linux else
                       binding.raw[2] if binding.kind == T_KEY and binding.raw[1] == 0
                       and binding.raw[2] in MEDIA_NAMES else None)
+        func_raws = [b.raw for b, _n in self.funcs]
         known = (media_code is not None or binding.kind in (T_KEY, T_MACRO)
-                 or (binding.kind == T_MOUSE and binding.raw[1] in MOUSE_FUNCS))
+                 or binding.raw in func_raws)
         if not known:
             kinds.append(_("Keep: {what}").format(what=binding.describe()))
         self.kind_row = Adw.ComboRow(title=_("Type"), model=_string_list(kinds))
         group.add(self.kind_row)
 
+        # funções do mouse + DPI +/− (o que os botões 14 e 15 fazem de fábrica)
+        self.funcs = ([(Binding.mouse(c), n) for c, n in MOUSE_FUNCS.items()]
+                      + [(Binding.dpi_step(c), n) for c, n in DPI_STEPS.items()])
         self.mouse_row = Adw.ComboRow(title=_("Function"),
-                                      model=_string_list(_(n) for n in MOUSE_FUNCS.values()))
+                                      model=_string_list(_(n) for _b, n in self.funcs))
         group.add(self.mouse_row)
 
         # tecla: lista com busca + botão para detectar apertando a tecla
@@ -277,9 +281,9 @@ class ButtonDialog(Adw.Dialog):
         if media_code is not None:
             self.kind_row.set_selected(self.KIND_MEDIA)
             self.media_row.set_selected(media_codes.index(media_code))
-        elif binding.kind == T_MOUSE and binding.raw[1] in MOUSE_FUNCS:
+        elif binding.raw in func_raws:
             self.kind_row.set_selected(self.KIND_MOUSE)
-            self.mouse_row.set_selected(list(MOUSE_FUNCS).index(binding.raw[1]))
+            self.mouse_row.set_selected(func_raws.index(binding.raw))
         elif binding.kind == T_KEY:
             self.kind_row.set_selected(self.KIND_KEY)
             self._select_key(binding.raw[2])
@@ -372,7 +376,7 @@ class ButtonDialog(Adw.Dialog):
         kind = self.kind_row.get_selected()
         new_macro = None
         if kind == self.KIND_MOUSE:
-            result = Binding.mouse(list(MOUSE_FUNCS)[self.mouse_row.get_selected()])
+            result = self.funcs[self.mouse_row.get_selected()][0]
         elif kind == self.KIND_KEY:
             code = BINDABLE_KEYS[self.key_row.get_selected()]
             mods = sum(r.mask for r in self.mod_rows if r.get_active())
@@ -426,6 +430,7 @@ class Window(Adw.ApplicationWindow):
         section.append(_("Import profile…"), "win.import")
         section.append(_("Export profile…"), "win.export")
         section.append(_("Restore original settings"), "win.restore")
+        section.append(_("Restore factory defaults"), "win.factory")
         menu.append_section(None, section)
         langs = Gio.Menu()
         langs.append(_("Automatic (system language)"), "win.language::auto")
@@ -459,7 +464,7 @@ class Window(Adw.ApplicationWindow):
 
         for name, cb in (("reload", self.load), ("import", self.on_import),
                          ("export", self.on_export), ("restore", self.on_restore),
-                         ("about", self.on_about)):
+                         ("factory", self.on_factory), ("about", self.on_about)):
             act = Gio.SimpleAction.new(name, None)
             act.connect("activate", lambda *_a, cb=cb: cb())
             self.add_action(act)
@@ -876,7 +881,10 @@ class Window(Adw.ApplicationWindow):
             self.mouse.write_config(general, buttons, macros)
             g1 = self.mouse.read_general()
             b1 = self.mouse.read_buttons_safe() if buttons is not None else None
-        except (OSError, ValueError) as e:
+        except ValueError as e:
+            self.toast(str(e))
+            return
+        except OSError as e:
             self.toast(_("Error while saving: {error}").format(error=e))
             if self.mouse:
                 self.mouse.close()
@@ -977,6 +985,23 @@ class Window(Adw.ApplicationWindow):
                 self.toast(str(e))
                 return
             self._write(g, b, macros, _("Original settings restored"))
+        dlg.connect("response", response)
+        dlg.present(self)
+
+    def on_factory(self):
+        dlg = Adw.AlertDialog(heading=_("Restore factory defaults?"),
+                              body=_("DPI 1000/2000/4000/8000/26000, 1000 Hz, colorful lighting, "
+                                     "side buttons 1–8 as the number keys and the buttons "
+                                     "behind the wheel as DPI +/−. Your button settings will "
+                                     "be lost; export a profile first if you want to keep them."))
+        dlg.add_response("cancel", _("Cancel"))
+        dlg.add_response("restore", _("Restore"))
+        dlg.set_response_appearance("restore", Adw.ResponseAppearance.DESTRUCTIVE)
+
+        def response(_d, resp):
+            if resp == "restore" and self.mouse is not None:
+                self._write(factory.GENERAL, factory.BUTTONS, {},
+                            _("Factory defaults restored"))
         dlg.connect("response", response)
         dlg.present(self)
 

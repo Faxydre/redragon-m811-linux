@@ -99,3 +99,16 @@ class TestI18n(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestFabrica(unittest.TestCase):
+    def test_padrao_de_fabrica(self):
+        from m811 import factory
+        from m811.config import NUMBER_TO_SLOT, General
+        g, b = General(factory.GENERAL), Buttons(factory.BUTTONS)
+        self.assertEqual(g.dpi_levels, [1000, 2000, 4000, 8000, 26000])
+        self.assertEqual(g.polling_hz, 1000)
+        b.validate()
+        self.assertEqual(b[NUMBER_TO_SLOT[1]].describe(), "1")
+        self.assertEqual(b[NUMBER_TO_SLOT[14]].raw, Binding.dpi_step(1).raw)
+        self.assertEqual(b[NUMBER_TO_SLOT[15]].describe(), "DPI −")
