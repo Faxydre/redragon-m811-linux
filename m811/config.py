@@ -179,9 +179,10 @@ T_MACRO = 0x70
 MOUSE_FUNCS = {0x01: "Clique esquerdo", 0x02: "Clique direito", 0x04: "Clique do meio",
                0x08: "Voltar", 0x10: "Avançar"}
 
-# Teclas multimídia: máscara de 3 bytes; a ordem dos bits vem do descritor HID
-# do próprio mouse (report 0x02, Consumer Page).
-MEDIA = [
+# Teclas multimídia no formato do Windows (tipo 0x22): máscara de 3 bytes, ordem
+# dos bits tirada do descritor HID do mouse (report 0x02, Consumer Page).
+# O descritor marca esses campos como "constantes", então o Linux os IGNORA.
+WIN_MEDIA = [
     ((0x01, 0, 0), "Próxima faixa"),
     ((0x02, 0, 0), "Faixa anterior"),
     ((0x04, 0, 0), "Parar reprodução"),
@@ -194,14 +195,39 @@ MEDIA = [
     ((0, 0x10, 0), "E-mail"),
     ((0, 0x20, 0), "Calculadora"),
     ((0, 0, 0x01), "Pesquisar"),
-    ((0, 0, 0x02), "Página inicial (navegador)"),
+    ((0, 0, 0x02), "Navegador"),
     ((0, 0, 0x04), "Voltar (navegador)"),
     ((0, 0, 0x08), "Avançar (navegador)"),
     ((0, 0, 0x10), "Parar (navegador)"),
     ((0, 0, 0x20), "Atualizar (navegador)"),
     ((0, 0, 0x40), "Favoritos"),
 ]
-MEDIA_NAMES = {bytes(m): n for m, n in MEDIA}
+WIN_MEDIA_NAMES = {bytes(m): n for m, n in WIN_MEDIA}
+
+# Teclas multimídia que FUNCIONAM no Linux: enviadas como tecla do teclado (tipo 0x21)
+# com os códigos E8–FB, que o kernel traduz (tabela hid_keyboard em hid-input.c).
+MEDIA = [
+    (0xE8, "Play/Pausa"),
+    (0xE9, "Parar reprodução"),
+    (0xEA, "Faixa anterior"),
+    (0xEB, "Próxima faixa"),
+    (0xED, "Volume +"),
+    (0xEE, "Volume −"),
+    (0xEF, "Mudo"),
+    (0xF0, "Navegador"),
+    (0xF1, "Voltar (navegador)"),
+    (0xF2, "Avançar (navegador)"),
+    (0xF3, "Parar (navegador)"),
+    (0xF4, "Pesquisar"),
+    (0xFA, "Atualizar (navegador)"),
+    (0xFB, "Calculadora"),
+    (0xF9, "Bloquear tela"),
+]
+MEDIA_NAMES = {code: n for code, n in MEDIA}
+# equivalente Linux de cada função do formato Windows (quando existe)
+WIN_TO_LINUX = {mask: next((c for c, n in MEDIA if n == name), None)
+                for mask, name in WIN_MEDIA_NAMES.items()}
+
 
 MODIFIERS = [(0x01, "Ctrl"), (0x02, "Shift"), (0x04, "Alt"), (0x08, "Super")]
 
@@ -242,11 +268,14 @@ class Binding:
         t, a, b, c = self.raw
         if t == T_MOUSE and a in MOUSE_FUNCS:
             return MOUSE_FUNCS[a]
+        if t == T_KEY and a == 0 and b in MEDIA_NAMES:
+            return MEDIA_NAMES[b]
         if t == T_KEY:
             mods = [n for m, n in MODIFIERS if a & m]
             return "+".join(mods + [HID_KEYS.get(b, f"tecla {b:#04x}")])
         if t == T_MEDIA:
-            return MEDIA_NAMES.get(self.raw[1:], f"Multimídia ({self.raw[1:].hex(' ')})")
+            name = WIN_MEDIA_NAMES.get(self.raw[1:], f"multimídia {self.raw[1:].hex(' ')}")
+            return f"{name} (formato do Windows, não funciona no Linux)"
         if t == T_DPI:
             return f"Função DPI ({a:#04x})"
         if t == T_MACRO:
@@ -258,8 +287,16 @@ class Binding:
         return Binding(bytes([T_MOUSE, func, 0, 0]))
 
     @staticmethod
-    def media(mask):
-        return Binding(bytes([T_MEDIA, *mask]))
+    def media(code):
+        """Função multimídia no formato que o Linux entende."""
+        return Binding(bytes([T_KEY, 0, code, 0]))
+
+    def linux_equivalent(self):
+        """Para uma tecla multimídia no formato do Windows, o equivalente que funciona no Linux."""
+        if self.kind == T_MEDIA:
+            code = WIN_TO_LINUX.get(self.raw[1:])
+            return Binding.media(code) if code else None
+        return None
 
     @staticmethod
     def key(code, mods=0):
@@ -285,6 +322,16 @@ class Buttons:
 
     def __len__(self):
         return N_BUTTONS
+
+    def windows_media_slots(self):
+        """Posições com multimídia no formato do Windows que dá para converter."""
+        return [i for i in range(N_BUTTONS) if self[i].linux_equivalent()]
+
+    def convert_windows_media(self):
+        slots = self.windows_media_slots()
+        for i in slots:
+            self[i] = self[i].linux_equivalent()
+        return slots
 
     def validate(self):
         # mesma regra do programa oficial: algum botão precisa ser clique esquerdo

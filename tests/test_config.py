@@ -46,8 +46,23 @@ class TestLayout(unittest.TestCase):
         self.assertEqual(sorted(n for n, _, _ in LAYOUT), list(range(1, 16)))
         self.assertEqual(len({s for _, s, _ in LAYOUT}), 15)
         # tecla lateral 1 = posição 9 (Volume − na captura do programa oficial)
-        self.assertEqual(Buttons(BUTTONS)[NUMBER_TO_SLOT[1]].describe(), "Volume −")
+        self.assertTrue(Buttons(BUTTONS)[NUMBER_TO_SLOT[1]].describe().startswith("Volume −"))
         self.assertEqual(Buttons(BUTTONS)[NUMBER_TO_SLOT[9]].describe(), "Clique esquerdo")
+
+
+class TestMultimidia(unittest.TestCase):
+    def test_converte_formato_windows(self):
+        b = Buttons(BUTTONS)
+        # Volume − / Volume + / Play-Pausa / Faixa anterior / Avançar navegador (formato Windows)
+        self.assertEqual(sorted(b.windows_media_slots()), [8, 9, 10, 14, 15])
+        b.convert_windows_media()
+        self.assertEqual(b[8].raw, bytes.fromhex("2100ee00"))   # Volume −
+        self.assertEqual(b[9].raw, bytes.fromhex("2100ed00"))   # Volume +
+        self.assertEqual(b[10].raw, bytes.fromhex("2100e800"))  # Play/Pausa
+        self.assertEqual(b[8].describe(), "Volume −")
+        self.assertEqual(b.windows_media_slots(), [])
+        # o resto não muda
+        self.assertEqual(b[0].raw, Buttons(BUTTONS)[0].raw)
 
 
 class TestButtons(unittest.TestCase):

@@ -58,9 +58,14 @@ class ButtonDialog(Adw.Dialog):
         self.set_child(view)
 
         kinds = ["Função do mouse", "Tecla do teclado", "Multimídia"]
-        known = (binding.kind == T_KEY
-                 or (binding.kind == T_MOUSE and binding.raw[1] in MOUSE_FUNCS)
-                 or (binding.kind == T_MEDIA and binding.raw[1:] in MEDIA_NAMES))
+        media_codes = [c for c, _ in MEDIA]
+        # multimídia no formato do Windows é convertida para o equivalente do Linux
+        linux = binding.linux_equivalent()
+        media_code = (linux.raw[2] if linux else
+                      binding.raw[2] if binding.kind == T_KEY and binding.raw[1] == 0
+                      and binding.raw[2] in MEDIA_NAMES else None)
+        known = (media_code is not None or binding.kind == T_KEY
+                 or (binding.kind == T_MOUSE and binding.raw[1] in MOUSE_FUNCS))
         if not known:
             kinds.append(f"Manter: {binding.describe()}")
         self.kind_row = Adw.ComboRow(title="Tipo", model=_string_list(kinds))
@@ -85,8 +90,16 @@ class ButtonDialog(Adw.Dialog):
             self.mod_rows.append(row)
             group.add(row)
 
+        if linux:
+            group.set_description("Este botão estava no formato multimídia do Windows, que o "
+                                  "Linux ignora. Ao concluir, ele é gravado no formato que "
+                                  "funciona no Linux.")
+
         # estado inicial
-        if binding.kind == T_MOUSE and binding.raw[1] in MOUSE_FUNCS:
+        if media_code is not None:
+            self.kind_row.set_selected(self.KIND_MEDIA)
+            self.media_row.set_selected(media_codes.index(media_code))
+        elif binding.kind == T_MOUSE and binding.raw[1] in MOUSE_FUNCS:
             self.kind_row.set_selected(self.KIND_MOUSE)
             self.mouse_row.set_selected(list(MOUSE_FUNCS).index(binding.raw[1]))
         elif binding.kind == T_KEY:
@@ -96,9 +109,6 @@ class ButtonDialog(Adw.Dialog):
                 self.key_row.set_selected(codes.index(binding.raw[2]))
             for row in self.mod_rows:
                 row.set_active(bool(binding.raw[1] & row.mask))
-        elif binding.kind == T_MEDIA and binding.raw[1:] in MEDIA_NAMES:
-            self.kind_row.set_selected(self.KIND_MEDIA)
-            self.media_row.set_selected([bytes(m) for m, _ in MEDIA].index(binding.raw[1:]))
         else:
             self.kind_row.set_selected(self.KIND_KEEP)
         self.kind_row.connect("notify::selected", lambda *_: self._sync())
@@ -158,6 +168,9 @@ class Window(Adw.ApplicationWindow):
         menu.append("Sobre", "win.about")
         header.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu))
         self.view.add_top_bar(header)
+        self.banner = Adw.Banner(button_label="Converter")
+        self.banner.connect("button-clicked", lambda *_: self.on_convert_media())
+        self.view.add_top_bar(self.banner)
 
         bottom = Gtk.ActionBar()
         self.apply_btn = Gtk.Button(label="Aplicar", css_classes=["suggested-action", "pill"])
@@ -326,11 +339,25 @@ class Window(Adw.ApplicationWindow):
         modes = list(LED_MODES)
         self.led_params = {1: list(g.stream), 2: list(g.steady), 3: list(g.breathing)}
         self.led_row.set_selected(modes.index(g.led_mode) if g.led_mode in modes else 0)
-        for i, row in enumerate(self.button_rows):
-            row.set_subtitle(buttons[i].describe())
+        self._refresh_buttons()
         self.loading = False
         self._sync_dpi_rows()
         self._sync_led()
+
+    def _refresh_buttons(self):
+        for i, row in enumerate(self.button_rows):
+            row.set_subtitle(self.buttons[i].describe())
+        n = len(self.buttons.windows_media_slots())
+        self.banner.set_title(
+            f"{n} botão usa multimídia no formato do Windows, que o Linux ignora" if n == 1 else
+            f"{n} botões usam multimídia no formato do Windows, que o Linux ignora")
+        self.banner.set_revealed(n > 0)
+
+    def on_convert_media(self):
+        slots = self.buttons.convert_windows_media()
+        self._refresh_buttons()
+        if slots:
+            self.toast("Convertido. Clique em Aplicar para gravar no mouse")
 
     def _sync_dpi_rows(self):
         n = int(self.dpi_count.get_value())
@@ -363,7 +390,7 @@ class Window(Adw.ApplicationWindow):
     def edit_button(self, i):
         def done(binding):
             self.buttons[i] = binding
-            self.button_rows[i].set_subtitle(binding.describe())
+            self._refresh_buttons()
         ButtonDialog(self.button_titles[i], self.buttons[i], done).present(self)
 
     def _collect(self):
