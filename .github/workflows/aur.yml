@@ -1,0 +1,104 @@
+name: AUR
+
+# Quando uma versão é publicada no GitHub, atualiza o pacote redragon-m811-linux no AUR
+# (pkgver + sha256), testa o pacote e devolve o PKGBUILD atualizado para a main.
+# Para refazer uma versão: Actions → AUR → Run workflow (tag, ex.: v0.5.4).
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag da versão (ex.: v0.5.4)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency: aur
+
+jobs:
+  aur:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      REPO_URL: https://github.com/${{ github.repository }}
+    steps:
+      - name: Dependências
+        run: >
+          pacman -Syu --noconfirm --needed base-devel git openssh
+          python python-gobject gtk4 libadwaita
+
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Versão
+        run: |
+          case "$TAG" in v[0-9]*) ;; *) echo "tag inválida: $TAG"; exit 1;; esac
+          echo "VER=${TAG#v}" >> "$GITHUB_ENV"
+
+      - name: Arquivo da versão e sha256 (espera o GitHub gerar um arquivo estável)
+        run: |
+          url="$REPO_URL/archive/refs/tags/$TAG.tar.gz"
+          for i in $(seq 1 20); do
+            a=$(curl -sfL "$url" | sha256sum | cut -d' ' -f1)
+            sleep 10
+            b=$(curl -sfL "$url" | sha256sum | cut -d' ' -f1)
+            empty=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+            if [ "$a" = "$b" ] && [ "$a" != "$empty" ]; then
+              echo "SHA=$a" >> "$GITHUB_ENV"; echo "sha256 $a"; exit 0
+            fi
+            sleep 15
+          done
+          echo "o arquivo $url não ficou estável"; exit 1
+
+      - name: Atualiza o PKGBUILD
+        run: |
+          sed -i -e "s/^pkgver=.*/pkgver=$VER/" -e "s/^pkgrel=.*/pkgrel=1/" \
+                 -e "s/^sha256sums=.*/sha256sums=('$SHA')/" packaging/arch/PKGBUILD
+          grep -E '^(pkgver|pkgrel|sha256sums)=' packaging/arch/PKGBUILD
+
+      - name: Testa o pacote e gera o .SRCINFO
+        run: |
+          useradd -m builder
+          mkdir /tmp/pkg && cp packaging/arch/PKGBUILD /tmp/pkg/ && chown -R builder /tmp/pkg
+          su builder -c "cd /tmp/pkg && makepkg -f && makepkg --printsrcinfo > .SRCINFO"
+          cat /tmp/pkg/.SRCINFO
+
+      - name: Envia ao AUR
+        env:
+          AUR_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+        run: |
+          install -d -m700 /tmp/ssh
+          printf '%s\n' "$AUR_KEY" > /tmp/ssh/key && chmod 600 /tmp/ssh/key
+          echo "aur.archlinux.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEuBKrPzbawxA/k2g6NcyV5jmqwJ2s+zpgZGZ7tpLIcN" > /tmp/ssh/known_hosts
+          export GIT_SSH_COMMAND="ssh -i /tmp/ssh/key -o IdentitiesOnly=yes -o UserKnownHostsFile=/tmp/ssh/known_hosts -o StrictHostKeyChecking=yes"
+          git clone ssh://aur@aur.archlinux.org/redragon-m811-linux.git /tmp/aur
+          cp /tmp/pkg/PKGBUILD /tmp/pkg/.SRCINFO /tmp/aur/
+          cd /tmp/aur
+          git config user.name rhayannss
+          git config user.email rhayannss@users.noreply.github.com
+          git add PKGBUILD .SRCINFO
+          if git diff --cached --quiet; then
+            echo "O AUR já está na versão $VER"
+          else
+            git commit -m "Update to $VER"
+            git push origin master
+          fi
+          rm -rf /tmp/ssh
+
+      - name: Devolve o PKGBUILD atualizado para a main
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packaging/arch/PKGBUILD
+          if git diff --cached --quiet; then
+            echo "PKGBUILD da main já está na versão $VER"
+          else
+            git commit -m "PKGBUILD: v$VER (atualizado pelo workflow do AUR)"
+            git push origin HEAD:main
+          fi
