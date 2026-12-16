@@ -81,7 +81,7 @@ a correspondência vem do `Cfg.ini` do programa oficial (`Kn_1=tipo,função,0,p
 | `0x22` | multimídia do Windows (máscara de 3 bytes, Consumer Page) | `22 40` = Volume +. **O Linux ignora**: o descritor declara esses campos como constantes (`81 03`) |
 | `0x31` | Fire key: `31 01 <velocidade 3–255> <vezes 0–3>` (menor = mais rápido) | `31 01 32 03` = "Three click" |
 | `0x41` | DPI: `41 01` +, `41 02` −, `41 00` loop | |
-| `0x50` | `50 01` desativado, `50 02` liga/desliga a luz | `50 06` (posição 8 da memória) ainda desconhecido |
+| `0x50` | `50 01` desativado, `50 02` liga/desliga a luz, `50 06` troca de perfil | `50 06` é o padrão do botão "Profile Button" embaixo do mouse |
 | `0x70` | macro: `70 <nº> <modo> <repetições>` | `70 01 01 01` |
 
 Regra do programa oficial: pelo menos um botão precisa ser "clique esquerdo".
@@ -134,7 +134,19 @@ Capturado do programa oficial: índice 1, 26 eventos, botão `70 01 01 01`.
 
 Lido depois do "restaurar padrão" do programa oficial (firmware 2911); está em
 `m811/factory.py`. DPI 1000/2000/4000/8000/26000 (nível 1 ativo), cores vermelho, azul,
-ciano, magenta e amarelo, 1000 Hz, Colorful Streaming (brilho 4, velocidade 2).
+ciano, magenta e amarelo, 125 Hz (código 1), Colorful Streaming (brilho 4, velocidade 2).
 Botões 1–8 = teclas `1`–`8`; 9–13 = esquerdo, direito, meio, avançar, voltar;
-14/15 = `41 01` / `41 02` (**DPI + / DPI −**); posição 8 da memória = `50 06`;
+14/15 = `41 01` / `41 02` (**DPI + / DPI −**); posição 8 da memória = `50 06` (botão de perfil, embaixo do mouse);
 posições 17–20 = `50 01`.
+
+## Perfis (botão de baixo)
+
+O botão "Profile Button" embaixo do mouse é o 16º botão (`K16` no `Cfg.ini`, posição 8 da memória,
+função `50 06`). O programa oficial não o mostra no desenho. Ele alterna entre **dois perfis**
+guardados no mouse, cada um com o seu bloco geral (DPI, cores, polling, luz) e de botões.
+
+Os comandos `0x11`/`0x12` (`0x21`/`0x22` sem fio) leem e gravam **o perfil ativo**. Medido em
+16/12/2026, lendo o bloco geral a cada 0,7 s enquanto o botão era apertado: a cada aperto os blocos
+trocam entre os dois perfis. O byte 8 do bloco geral foi `0x64` num perfil e `0x00` no outro, e o
+byte 152 foi `0xa5`/`0x03`, mas ainda não se sabe se isso indica o número do perfil. Também não se
+sabe como escolher um perfil sem apertar o botão.

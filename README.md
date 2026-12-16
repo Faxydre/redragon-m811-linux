@@ -26,6 +26,8 @@ No Wine, no Windows software. GTK4/libadwaita app plus a command line tool (`m81
 - Works wired and wireless; shows the battery level and warns when it is low, even with the app
   closed
 - Profiles (import/export), restore of the original and factory settings
+- The **Profile Button** under the mouse toggles between two profiles stored in the mouse; the app
+  reads and writes the active one
 - Translated into English, Portuguese, Spanish, French, German, Italian, Russian, Chinese and
   Japanese ([how to add a language](docs/TRADUZIR.md))
 
@@ -75,6 +77,9 @@ Interface em GTK4/libadwaita e uma linha de comando (`m811ctl`).
   (`systemctl --user enable` / `disable` + `mask`)
 - **Identificar botão**: aperte um botão do mouse e ele acende na tela
 - **Perfis**: exportar e importar `.json`
+- **Botão de perfil** (embaixo do mouse): alterna entre os **dois perfis** guardados no mouse, cada
+  um com DPI, luz e botões próprios. O app lê e grava o perfil que estiver ativo; se a configuração
+  parecer ter "sumido", aperte esse botão de novo
 - **Padrão de fábrica**: menu → Restaurar padrão de fábrica (ou `m811ctl factory`)
 - **Restaurar**: na primeira execução, o app guarda a configuração que o mouse tinha
   (`~/.local/state/redragon-m811/original.json`), e dá para voltar a ela pelo menu

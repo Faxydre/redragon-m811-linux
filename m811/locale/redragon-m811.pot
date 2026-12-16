@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: redragon-m811-linux\n"
 "Report-Msgid-Bugs-To: https://github.com/rhayannss/redragon-m811-linux/"
 "issues\n"
-"POT-Creation-Date: 2026-12-16 13:41-0300\n"
+"POT-Creation-Date: 2026-12-16 14:15-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -267,6 +267,10 @@ msgstr ""
 
 #: m811/config.py:185
 msgid "Lighting on/off"
+msgstr ""
+
+#: m811/config.py:185
+msgid "Profile switch"
 msgstr ""
 
 #: m811/config.py:190 m811/macro.py:39

@@ -182,7 +182,7 @@ T_DPI = 0x50        # 50 01 = desativado, 50 02 = liga/desliga a luz
 T_MACRO = 0x70
 
 DPI_STEPS = {0x01: N_("DPI +"), 0x02: N_("DPI −"), 0x00: N_("DPI loop")}
-SPECIAL = {0x01: N_("Disabled"), 0x02: N_("Lighting on/off")}
+SPECIAL = {0x01: N_("Disabled"), 0x02: N_("Lighting on/off"), 0x06: N_("Profile switch")}
 FIRE_SPEED = (3, 255)
 FIRE_TIMES = (0, 3)
 THREE_CLICK = (50, 3)   # "Three click" do programa oficial = Fire key 50 / 3
