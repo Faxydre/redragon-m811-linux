@@ -166,6 +166,30 @@ T_MACRO = 0x70
 MOUSE_FUNCS = {0x01: "Clique esquerdo", 0x02: "Clique direito", 0x04: "Clique do meio",
                0x08: "Voltar", 0x10: "Avançar"}
 
+# Teclas multimídia: máscara de 3 bytes; a ordem dos bits vem do descritor HID
+# do próprio mouse (report 0x02, Consumer Page).
+MEDIA = [
+    ((0x01, 0, 0), "Próxima faixa"),
+    ((0x02, 0, 0), "Faixa anterior"),
+    ((0x04, 0, 0), "Parar reprodução"),
+    ((0x08, 0, 0), "Play/Pausa"),
+    ((0x10, 0, 0), "Mudo"),
+    ((0x40, 0, 0), "Volume +"),
+    ((0x80, 0, 0), "Volume −"),
+    ((0, 0x01, 0), "Player de mídia"),
+    ((0, 0x02, 0), "Gerenciador de arquivos"),
+    ((0, 0x10, 0), "E-mail"),
+    ((0, 0x20, 0), "Calculadora"),
+    ((0, 0, 0x01), "Pesquisar"),
+    ((0, 0, 0x02), "Página inicial (navegador)"),
+    ((0, 0, 0x04), "Voltar (navegador)"),
+    ((0, 0, 0x08), "Avançar (navegador)"),
+    ((0, 0, 0x10), "Parar (navegador)"),
+    ((0, 0, 0x20), "Atualizar (navegador)"),
+    ((0, 0, 0x40), "Favoritos"),
+]
+MEDIA_NAMES = {bytes(m): n for m, n in MEDIA}
+
 MODIFIERS = [(0x01, "Ctrl"), (0x02, "Shift"), (0x04, "Alt"), (0x08, "Super")]
 
 # Códigos de uso HID (teclado) -> nome
@@ -209,7 +233,7 @@ class Binding:
             mods = [n for m, n in MODIFIERS if a & m]
             return "+".join(mods + [HID_KEYS.get(b, f"tecla {b:#04x}")])
         if t == T_MEDIA:
-            return f"Multimídia ({self.raw[1:].hex(' ')})"
+            return MEDIA_NAMES.get(self.raw[1:], f"Multimídia ({self.raw[1:].hex(' ')})")
         if t == T_DPI:
             return f"Função DPI ({a:#04x})"
         if t == T_MACRO:
@@ -219,6 +243,10 @@ class Binding:
     @staticmethod
     def mouse(func):
         return Binding(bytes([T_MOUSE, func, 0, 0]))
+
+    @staticmethod
+    def media(mask):
+        return Binding(bytes([T_MEDIA, *mask]))
 
     @staticmethod
     def key(code, mods=0):

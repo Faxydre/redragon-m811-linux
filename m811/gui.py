@@ -9,9 +9,10 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from . import __version__, profile  # noqa: E402
 from .config import (HID_KEYS, LED_MODES, LEVEL_MAX, MAX_DPI_LEVELS,  # noqa: E402
-                     MODIFIERS, MOUSE_FUNCS, PALETTE_NAMES, POLLING, T_KEY,
-                     T_MOUSE, Binding, Buttons, General)
-from .device import DeviceNotFound, Mouse  # noqa: E402
+                     MEDIA, MEDIA_NAMES, MODIFIERS, MOUSE_FUNCS, PALETTE_NAMES, POLLING, T_KEY,
+                     T_MEDIA, T_MOUSE, Binding, Buttons, General)
+from .device import CONFIG_INTERFACE, DeviceNotFound, Mouse, list_hidraw  # noqa: E402
+import os  # noqa: E402
 
 APP_ID = "io.github.rhayannss.RedragonM811"
 VISIBLE_BUTTONS = 15  # o M811 tem 15 botões; os espaços 16–20 ficam em "Outros"
@@ -36,7 +37,7 @@ def _string_list(items):
 
 # ---------------------------------------------------------------- diálogo botão
 class ButtonDialog(Adw.Dialog):
-    KIND_MOUSE, KIND_KEY, KIND_KEEP = range(3)
+    KIND_MOUSE, KIND_KEY, KIND_MEDIA, KIND_KEEP = range(4)
 
     def __init__(self, index, binding, on_done):
         super().__init__(title=f"Botão {index + 1}", content_width=420)
@@ -56,9 +57,10 @@ class ButtonDialog(Adw.Dialog):
         view.set_content(page)
         self.set_child(view)
 
-        kinds = ["Função do mouse", "Tecla do teclado"]
-        known = binding.kind in (T_MOUSE, T_KEY) and (
-            binding.kind == T_KEY or binding.raw[1] in MOUSE_FUNCS)
+        kinds = ["Função do mouse", "Tecla do teclado", "Multimídia"]
+        known = (binding.kind == T_KEY
+                 or (binding.kind == T_MOUSE and binding.raw[1] in MOUSE_FUNCS)
+                 or (binding.kind == T_MEDIA and binding.raw[1:] in MEDIA_NAMES))
         if not known:
             kinds.append(f"Manter: {binding.describe()}")
         self.kind_row = Adw.ComboRow(title="Tipo", model=_string_list(kinds))
@@ -72,6 +74,9 @@ class ButtonDialog(Adw.Dialog):
                                     model=_string_list(n for _, n in KEY_LIST),
                                     enable_search=True)
         group.add(self.key_row)
+
+        self.media_row = Adw.ComboRow(title="Função", model=_string_list(n for _, n in MEDIA))
+        group.add(self.media_row)
 
         self.mod_rows = []
         for mask, name in MODIFIERS:
@@ -91,6 +96,9 @@ class ButtonDialog(Adw.Dialog):
                 self.key_row.set_selected(codes.index(binding.raw[2]))
             for row in self.mod_rows:
                 row.set_active(bool(binding.raw[1] & row.mask))
+        elif binding.kind == T_MEDIA and binding.raw[1:] in MEDIA_NAMES:
+            self.kind_row.set_selected(self.KIND_MEDIA)
+            self.media_row.set_selected([bytes(m) for m, _ in MEDIA].index(binding.raw[1:]))
         else:
             self.kind_row.set_selected(self.KIND_KEEP)
         self.kind_row.connect("notify::selected", lambda *_: self._sync())
@@ -100,6 +108,7 @@ class ButtonDialog(Adw.Dialog):
         kind = self.kind_row.get_selected()
         self.mouse_row.set_visible(kind == self.KIND_MOUSE)
         self.key_row.set_visible(kind == self.KIND_KEY)
+        self.media_row.set_visible(kind == self.KIND_MEDIA)
         for row in self.mod_rows:
             row.set_visible(kind == self.KIND_KEY)
 
@@ -112,6 +121,8 @@ class ButtonDialog(Adw.Dialog):
             code = KEY_LIST[self.key_row.get_selected()][0]
             mods = sum(r.mask for r in self.mod_rows if r.get_active())
             result = Binding.key(code, mods)
+        elif kind == self.KIND_MEDIA:
+            result = Binding.media(MEDIA[self.media_row.get_selected()][0])
         else:
             result = self.original
         self.on_done(result)
@@ -164,8 +175,18 @@ class Window(Adw.ApplicationWindow):
             act.connect("activate", lambda *_a, cb=cb: cb())
             self.add_action(act)
 
+        css = Gtk.CssProvider()
+        css.load_from_string(".m811-hit { background-color: alpha(@accent_bg_color, 0.45); "
+                             "transition: background-color 300ms; }")
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css,
+                                                  Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        self.watch_fds = []
+        self.device_buttons = None
+        self.prev_mouse_mask = 0
+        self.prev_report = {}
         self._build_pages()
         self.load()
+        self.connect("close-request", self._on_close)
 
     # ---------------------------------------------------------- páginas
     def _build_pages(self):
@@ -201,7 +222,8 @@ class Window(Adw.ApplicationWindow):
         # Botões
         page = Adw.PreferencesPage()
         grp = Adw.PreferencesGroup(title="Botões",
-                                   description="A numeração segue a do programa oficial.")
+                                   description="Aperte um botão do mouse para encontrá-lo na lista "
+                                               "(os cliques esquerdo e direito são ignorados).")
         self.button_rows = []
         for i in range(20):
             row = Adw.ActionRow(title=f"Botão {i + 1}", activatable=True)
@@ -263,14 +285,18 @@ class Window(Adw.ApplicationWindow):
             self.bottom.set_visible(False)
             return
         profile.ensure_original_backup(g0, b0, self.firmware)
+        self._start_identify()
         self._show(General(g0), Buttons(b0))
         self.status_label.set_label(f"Firmware {self.firmware}")
         self.view.set_content(self.stack)
         self.bottom.set_visible(True)
 
-    def _show(self, general, buttons):
+    def _show(self, general, buttons, from_device=True):
         self.loading = True
         self.general, self.buttons = general, buttons
+        if from_device:
+            # o mouse envia o que está gravado nele, não o que foi editado na tela
+            self.device_buttons = Buttons(buttons.bytes())
         g = general
         self.dpi_count.set_value(max(1, g.dpi_count))
         for i in range(MAX_DPI_LEVELS):
@@ -335,6 +361,87 @@ class Window(Adw.ApplicationWindow):
         b.validate()
         return g, b
 
+    # ---------------------------------------------------------- identificar botão
+    def _start_identify(self):
+        """Escuta os relatórios de entrada do mouse para achar o botão apertado."""
+        if self.watch_fds:
+            return
+        for path, iface in list_hidraw():
+            try:
+                fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
+            except OSError:
+                continue
+            src = GLib.unix_fd_add_full(GLib.PRIORITY_DEFAULT, fd, GLib.IOCondition.IN,
+                                        self._on_input, iface)
+            self.watch_fds.append((fd, src))
+
+    def _stop_identify(self):
+        for fd, src in self.watch_fds:
+            GLib.source_remove(src)
+            os.close(fd)
+        self.watch_fds = []
+
+    def _on_close(self, *_):
+        self._stop_identify()
+        if self.mouse:
+            self.mouse.close()
+        return False
+
+    def _on_input(self, fd, _cond, iface):
+        try:
+            data = os.read(fd, 64)
+        except BlockingIOError:
+            return True
+        except OSError:
+            # mouse desconectado
+            self._stop_identify()
+            return False
+        if not data or self.device_buttons is None:
+            return True
+        wanted = None
+        if iface != CONFIG_INTERFACE:
+            # interface do mouse: byte 0 = máscara dos 5 botões
+            mask = data[0] & 0x1F
+            pressed = mask & ~self.prev_mouse_mask
+            self.prev_mouse_mask = mask
+            pressed &= ~0x03  # ignora clique esquerdo/direito (usados na própria janela)
+            if pressed:
+                wanted = lambda b: b.raw[0] == T_MOUSE and b.raw[1] & pressed  # noqa: E731
+        elif data[0] == 0x01 and len(data) >= 3:
+            mods, keys = data[1], {k for k in data[2:8] if k}
+            new = keys - self.prev_report.get(1, set())
+            self.prev_report[1] = keys
+            if new:
+                wanted = lambda b: (b.raw[0] == T_KEY and b.raw[2] in new  # noqa: E731
+                                    and b.raw[1] == mods)
+        elif data[0] == 0x02 and len(data) >= 4:
+            mask = bytes(data[1:4])
+            prev = self.prev_report.get(2, bytes(3))
+            self.prev_report[2] = mask
+            new = bytes(a & ~b & 0xFF for a, b in zip(mask, prev))
+            if any(new):
+                wanted = lambda b: (b.raw[0] == T_MEDIA  # noqa: E731
+                                    and any(x & y for x, y in zip(b.raw[1:], new)))
+        if wanted:
+            dev = self.device_buttons
+            self._highlight([i for i in range(len(dev)) if wanted(dev[i])])
+        return True
+
+    def _highlight(self, slots):
+        if not slots:
+            return
+        if self.stack.get_visible_child_name() != "buttons":
+            return
+        for i in slots:
+            row = self.button_rows[i]
+            row.add_css_class("m811-hit")
+            GLib.timeout_add(1500, lambda r=row: (r.remove_css_class("m811-hit"), False)[1])
+        first = self.button_rows[slots[0]]
+        first.grab_focus()
+        names = ", ".join(str(i + 1) for i in slots)
+        self.toast(f"Botão {names}" if len(slots) == 1 else
+                   f"Botões {names} (mesma função)")
+
     # ---------------------------------------------------------- ações
     def toast(self, msg):
         self.toasts.add_toast(Adw.Toast(title=msg, timeout=3))
@@ -397,7 +504,7 @@ class Window(Adw.ApplicationWindow):
             except (OSError, ValueError) as e:
                 self.toast(str(e))
                 return
-            self._show(General(g), Buttons(b))
+            self._show(General(g), Buttons(b), from_device=False)
             self.toast("Perfil carregado — clique em Aplicar para gravar no mouse")
         self._file_dialog("Importar perfil", False).open(self, None, done)
 

@@ -47,6 +47,27 @@ class DeviceNotFound(Exception):
     pass
 
 
+def list_hidraw():
+    """Lista [(caminho, interface)] de todos os hidraw do mouse."""
+    found = []
+    for path in sorted(glob.glob("/sys/class/hidraw/hidraw*")):
+        try:
+            with open(os.path.join(path, "device", "uevent")) as f:
+                uevent = f.read()
+        except OSError:
+            continue
+        hid_id = next((l.split("=", 1)[1] for l in uevent.splitlines()
+                       if l.startswith("HID_ID=")), "")
+        try:
+            _, vid, pid = (int(x, 16) for x in hid_id.split(":"))
+        except ValueError:
+            continue
+        if vid == VENDOR and pid in PRODUCTS:
+            iface = os.path.realpath(os.path.join(path, "device", "..")).rsplit(".", 1)[-1]
+            found.append(("/dev/" + os.path.basename(path), int(iface) if iface.isdigit() else -1))
+    return found
+
+
 def find_hidraw():
     """Devolve (caminho, pid) do hidraw da interface de configuração."""
     for path in sorted(glob.glob("/sys/class/hidraw/hidraw*")):
