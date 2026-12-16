@@ -47,7 +47,8 @@ def _macro_index(slot):
 # ---------------------------------------------------------------- editor de macro
 class MacroEditor(Adw.Dialog):
     def __init__(self, title, macro, on_done):
-        super().__init__(title=title, content_width=480, content_height=560)
+        super().__init__(title=title, content_width=480, content_height=560,
+                         follows_content_size=False)
         self.events = [Event(e.down, e.code, e.delay, e.mouse) for e in macro.events]
         self.on_done = on_done
         self.recording = False
@@ -66,7 +67,8 @@ class MacroEditor(Adw.Dialog):
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
                       margin_top=12, margin_bottom=12, margin_start=12, margin_end=12)
-        tools = Gtk.Box(spacing=6)
+        tools = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=6,
+                            row_spacing=6, max_children_per_line=4, homogeneous=False)
         self.rec_btn = Gtk.ToggleButton(label=_("Record"), css_classes=["destructive-action"])
         self.rec_btn.connect("toggled", self._on_record)
         tools.append(self.rec_btn)
@@ -79,9 +81,9 @@ class MacroEditor(Adw.Dialog):
         clear = Gtk.Button(label=_("Clear"))
         clear.connect("clicked", lambda *_a: self._set_events([]))
         tools.append(clear)
-        self.count_label = Gtk.Label(hexpand=True, xalign=1, css_classes=["dim-label"])
-        tools.append(self.count_label)
         box.append(tools)
+        self.count_label = Gtk.Label(xalign=0, css_classes=["dim-label", "caption"])
+        box.append(self.count_label)
 
         self.hint = Gtk.Label(wrap=True, xalign=0, css_classes=["dim-label"],
                               label=_("Click Record and type: keys and the time between them "
@@ -446,6 +448,8 @@ class Window(Adw.ApplicationWindow):
         self.stack = Adw.ViewStack()
         switcher = Adw.ViewSwitcher(stack=self.stack, policy=Adw.ViewSwitcherPolicy.WIDE)
         header.set_title_widget(switcher)
+        # janela estreita: as abas vão para uma barra embaixo
+        self.switcher_bar = Adw.ViewSwitcherBar(stack=self.stack)
         menu = Gio.Menu()
         section = Gio.Menu()
         section.append(_("Reload from mouse"), "win.reload")
@@ -479,9 +483,15 @@ class Window(Adw.ApplicationWindow):
         self.apply_btn = Gtk.Button(label=_("Apply"), css_classes=["suggested-action", "pill"])
         self.apply_btn.connect("clicked", self.on_apply)
         bottom.pack_end(self.apply_btn)
-        self.status_label = Gtk.Label(css_classes=["dim-label"], xalign=0)
+        self.status_label = Gtk.Label(css_classes=["dim-label"], xalign=0, ellipsize=3)
         bottom.pack_start(self.status_label)
+        self.view.add_bottom_bar(self.switcher_bar)
         self.view.add_bottom_bar(bottom)
+        bp = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 500sp"))
+        bp.add_setter(header, "title-widget", Adw.WindowTitle(title="Redragon M811"))
+        bp.add_setter(self.switcher_bar, "reveal", True)
+        self.add_breakpoint(bp)
+        self.set_size_request(360, 360)
         self.bottom = bottom
 
         for name, cb in (("reload", self.load), ("import", self.on_import),

@@ -122,6 +122,8 @@ class MouseDiagram(Gtk.DrawingArea):
     def __init__(self, on_click):
         super().__init__(content_height=380, hexpand=True)
         self.on_click = on_click
+        # a altura acompanha a largura (o desenho é 400x250 + legenda)
+        self.connect("resize", self._on_resize)
         self.lit = {}
         self.hover = None
         self.accent_probe = None
@@ -183,6 +185,11 @@ class MouseDiagram(Gtk.DrawingArea):
             c = self.accent_probe.get_color()
             return c.red, c.green, c.blue
         return 0.88, 0.11, 0.14
+
+    def _on_resize(self, _area, width, _height):
+        want = max(220, min(380, int(width * 0.72)))
+        if want != self.get_content_height():
+            GLib.idle_add(self.set_content_height, want)
 
     def _draw(self, _area, cr, width, height):
         fg = self.get_color()
