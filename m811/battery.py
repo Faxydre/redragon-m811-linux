@@ -121,7 +121,7 @@ class Notifier:
                      "desktop-entry": GLib.Variant("s", APP_ID)}
             res = self.proxy.call_sync(
                 "Notify",
-                GLib.Variant("(susssasa{sv}i)", ("Redragon M811", self.last_id, APP_ID, title,
+                GLib.Variant("(susssasa{sv}i)", ("Redragon Aatrox Pro", self.last_id, APP_ID, title,
                                                 body, [], hints, 0 if critical else -1)),
                 Gio.DBusCallFlags.NONE, 5000, None)
             self.last_id = res.unpack()[0]
@@ -152,7 +152,7 @@ class Watcher:
                 crit = limit == self.critical
                 title = (_("Mouse battery critically low") if crit
                          else _("Mouse battery low"))
-                body = _("The Redragon M811 battery is at {n}%. Connect the cable to "
+                body = _("The Redragon Aatrox Pro battery is at {n}%. Connect the cable to "
                          "charge it.").format(n=level)
                 if self.notifier.send(title, body, critical=crit):
                     # avisar no crítico conta também como aviso do baixo
@@ -174,7 +174,7 @@ def main(argv=None):
         wireless, level = read_battery()
         shown = level if level is not None else "?"
         ok = notifier.send(_("Mouse battery low"),
-                           _("The Redragon M811 battery is at {n}%. Connect the cable to "
+                           _("The Redragon Aatrox Pro battery is at {n}%. Connect the cable to "
                              "charge it.").format(n=shown))
         return 0 if ok else 1
     watcher = Watcher(notifier)

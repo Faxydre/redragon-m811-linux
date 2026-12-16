@@ -1,6 +1,6 @@
 # redragon-m811-linux
 
-Configurador **nativo para Linux** do mouse **Redragon M811RGB-PRO / M811 Aatrox Wireless**
+Configurador **nativo para Linux** do mouse **Redragon Aatrox Pro (M811RGB-PRO, também vendido como M811 Aatrox Wireless)**
 (sem fio e com fio, USB `258a:002e` / `258a:002f`, chip Sinowealth). Funciona sem Wine e sem o
 programa do Windows.
 
@@ -57,7 +57,7 @@ cd redragon-m811-linux
 sudo make install
 ```
 
-Depois desconecte e reconecte o receptor (para a regra udev valer) e abra **Redragon M811** no menu.
+Depois desconecte e reconecte o receptor (para a regra udev valer) e abra **Redragon Aatrox Pro** no menu.
 
 Para desinstalar: `sudo make uninstall`.
 

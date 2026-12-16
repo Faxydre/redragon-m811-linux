@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: redragon-m811-linux\n"
 "Report-Msgid-Bugs-To: https://github.com/rhayannss/redragon-m811-linux/"
 "issues\n"
-"POT-Creation-Date: 2026-12-16 13:33-0300\n"
+"POT-Creation-Date: 2026-12-16 13:41-0300\n"
 "PO-Revision-Date: 2026-12-16 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: German\n"
@@ -26,10 +26,11 @@ msgstr "Mausakku schwach"
 
 #: m811/battery.py:155 m811/battery.py:177
 #, python-brace-format
-msgid "The Redragon M811 battery is at {n}%. Connect the cable to charge it."
+msgid ""
+"The Redragon Aatrox Pro battery is at {n}%. Connect the cable to charge it."
 msgstr ""
-"Der Akku der Redragon M811 ist bei {n} %. Schließen Sie das Kabel zum Laden "
-"an."
+"Der Akku der Redragon Aatrox Pro ist bei {n} %. Schließen Sie das Kabel zum "
+"Laden an."
 
 #: m811/battery.py:167
 msgid "Warns when the mouse battery is low."
@@ -106,42 +107,42 @@ msgid "Lighting updated."
 msgstr "Beleuchtung aktualisiert."
 
 #: m811/cli.py:132
-msgid "Configures the Redragon M811 Aatrox mouse (258a:002e)."
-msgstr "Konfiguriert die Maus Redragon M811 Aatrox (258a:002e)."
+msgid "Configures the Redragon Aatrox Pro (M811RGB-PRO, 258a:002e) mouse."
+msgstr "Konfiguriert die Maus Redragon Aatrox Pro (M811RGB-PRO, 258a:002e)."
 
-#: m811/cli.py:136
+#: m811/cli.py:135
 msgid "show the current settings"
 msgstr "aktuelle Einstellungen anzeigen"
 
-#: m811/cli.py:138
+#: m811/cli.py:137
 msgid "save the mouse settings to a .json profile"
 msgstr "Mauseinstellungen in einem .json-Profil speichern"
 
-#: m811/cli.py:141
+#: m811/cli.py:140
 msgid "write a .json profile to the mouse"
 msgstr "ein .json-Profil auf die Maus schreiben"
 
-#: m811/cli.py:145
+#: m811/cli.py:144
 msgid "restore the settings saved on the first run"
 msgstr "die beim ersten Start gespeicherten Einstellungen wiederherstellen"
 
-#: m811/cli.py:147
+#: m811/cli.py:146
 msgid "restore the factory defaults"
 msgstr "stellt die Werkseinstellungen wieder her"
 
-#: m811/cli.py:149
+#: m811/cli.py:148
 msgid "set the DPI levels (1 to 5 values, 50–26000)"
 msgstr "DPI-Stufen festlegen (1 bis 5 Werte, 50–26000)"
 
-#: m811/cli.py:152
+#: m811/cli.py:151
 msgid "report rate"
 msgstr "Abfragerate"
 
-#: m811/cli.py:155
+#: m811/cli.py:154
 msgid "lighting mode"
 msgstr "Beleuchtungsmodus"
 
-#: m811/cli.py:166
+#: m811/cli.py:165
 #, python-brace-format
 msgid "error: {error}"
 msgstr "Fehler: {error}"
@@ -464,11 +465,11 @@ msgstr "Mindestens eine Taste muss „Linksklick“ sein."
 
 #: m811/device.py:96
 msgid ""
-"Redragon M811 mouse (258a:002e/002f) not found. Is the receiver or cable "
-"connected?"
+"Redragon Aatrox Pro mouse (258a:002e/002f) not found. Is the receiver or "
+"cable connected?"
 msgstr ""
-"Maus Redragon M811 (258a:002e/002f) nicht gefunden. Ist der Empfänger oder "
-"das Kabel angeschlossen?"
+"Maus Redragon Aatrox Pro (258a:002e/002f) nicht gefunden. Ist der Empfänger "
+"oder das Kabel angeschlossen?"
 
 #: m811/device.py:130
 #, python-brace-format
@@ -898,7 +899,9 @@ msgstr "Der Akku-Dienst konnte nicht geändert werden (systemctl --user)"
 msgid ""
 "Warning on: you'll be notified at {low}% and {critical}%, even with the app "
 "closed"
-msgstr "Warnung an: Sie werden bei {low} % und {critical} % benachrichtigt, auch bei geschlossener App"
+msgstr ""
+"Warnung an: Sie werden bei {low} % und {critical} % benachrichtigt, auch bei "
+"geschlossener App"
 
 #: m811/gui.py:1044
 msgid "Low battery warning turned off"
@@ -921,11 +924,11 @@ msgstr ""
 
 #: m811/gui.py:1084
 msgid ""
-"Native configurator for the Redragon M811 Aatrox mouse (258a:002e). "
-"Independent project, not affiliated with Redragon."
+"Native configurator for the Redragon Aatrox Pro (M811RGB-PRO, 258a:002e) "
+"mouse. Independent project, not affiliated with Redragon."
 msgstr ""
-"Nativer Konfigurator für die Maus Redragon M811 Aatrox (258a:002e). "
-"Unabhängiges Projekt, nicht mit Redragon verbunden."
+"Nativer Konfigurator für die Maus Redragon Aatrox Pro (M811RGB-PRO, "
+"258a:002e). Unabhängiges Projekt, nicht mit Redragon verbunden."
 
 #: m811/gui.py:1087
 msgid "translator-credits"

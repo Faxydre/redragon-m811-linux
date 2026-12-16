@@ -1,8 +1,8 @@
 # Maintainer: rhayannss
 pkgname=redragon-m811-linux
-pkgver=0.5.1
+pkgver=0.5.2
 pkgrel=1
-pkgdesc="Configurador nativo (GTK4) para o mouse Redragon M811 Aatrox"
+pkgdesc="Configurador nativo (GTK4) para o mouse Redragon Aatrox Pro (M811RGB-PRO)"
 arch=('any')
 url="https://github.com/rhayannss/redragon-m811-linux"
 license=('GPL-3.0-or-later')

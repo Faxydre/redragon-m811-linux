@@ -93,7 +93,7 @@ def find_hidraw():
         iface = os.path.realpath(os.path.join(path, "device", ".."))
         if iface.rsplit(".", 1)[-1] == str(CONFIG_INTERFACE):
             return "/dev/" + os.path.basename(path), pid
-    raise DeviceNotFound(_("Redragon M811 mouse (258a:002e/002f) not found. "
+    raise DeviceNotFound(_("Redragon Aatrox Pro mouse (258a:002e/002f) not found. "
                            "Is the receiver or cable connected?"))
 
 

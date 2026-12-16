@@ -1,4 +1,4 @@
-"""m811ctl — linha de comando do configurador do Redragon M811 Aatrox."""
+"""m811ctl — linha de comando do configurador do Redragon Aatrox Pro (M811RGB-PRO)."""
 import argparse
 import sys
 
@@ -129,8 +129,7 @@ def cmd_light(args):
 def main(argv=None):
     i18n.setup()
     p = argparse.ArgumentParser(prog="m811ctl",
-                                description=_("Configures the Redragon M811 Aatrox mouse "
-                                              "(258a:002e)."))
+                                description=_("Configures the Redragon Aatrox Pro (M811RGB-PRO, 258a:002e) mouse."))
     sub = p.add_subparsers(dest="cmd", required=True)
     # os nomes antigos em português continuam aceitos como apelidos
     sub.add_parser("info", help=_("show the current settings")).set_defaults(f=cmd_info)

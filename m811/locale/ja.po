@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: redragon-m811-linux\n"
 "Report-Msgid-Bugs-To: https://github.com/rhayannss/redragon-m811-linux/"
 "issues\n"
-"POT-Creation-Date: 2026-12-16 13:33-0300\n"
+"POT-Creation-Date: 2026-12-16 13:41-0300\n"
 "PO-Revision-Date: 2026-12-16 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Japanese\n"
@@ -26,10 +26,11 @@ msgstr "マウスのバッテリー残量が少なくなっています"
 
 #: m811/battery.py:155 m811/battery.py:177
 #, python-brace-format
-msgid "The Redragon M811 battery is at {n}%. Connect the cable to charge it."
+msgid ""
+"The Redragon Aatrox Pro battery is at {n}%. Connect the cable to charge it."
 msgstr ""
-"Redragon M811 のバッテリー残量は {n}% です。ケーブルを接続して充電してくださ"
-"い。"
+"Redragon Aatrox Pro のバッテリー残量は {n}% です。ケーブルを接続して充電して"
+"ください。"
 
 #: m811/battery.py:167
 msgid "Warns when the mouse battery is low."
@@ -105,42 +106,42 @@ msgid "Lighting updated."
 msgstr "ライティングを更新しました。"
 
 #: m811/cli.py:132
-msgid "Configures the Redragon M811 Aatrox mouse (258a:002e)."
-msgstr "Redragon M811 Aatrox マウス (258a:002e) を設定します。"
+msgid "Configures the Redragon Aatrox Pro (M811RGB-PRO, 258a:002e) mouse."
+msgstr "Redragon Aatrox Pro (M811RGB-PRO, 258a:002e) マウス を設定します。"
 
-#: m811/cli.py:136
+#: m811/cli.py:135
 msgid "show the current settings"
 msgstr "現在の設定を表示する"
 
-#: m811/cli.py:138
+#: m811/cli.py:137
 msgid "save the mouse settings to a .json profile"
 msgstr "マウスの設定を .json プロファイルに保存する"
 
-#: m811/cli.py:141
+#: m811/cli.py:140
 msgid "write a .json profile to the mouse"
 msgstr ".json プロファイルをマウスに書き込む"
 
-#: m811/cli.py:145
+#: m811/cli.py:144
 msgid "restore the settings saved on the first run"
 msgstr "初回実行時に保存した設定を復元する"
 
-#: m811/cli.py:147
+#: m811/cli.py:146
 msgid "restore the factory defaults"
 msgstr "工場出荷時の設定に戻す"
 
-#: m811/cli.py:149
+#: m811/cli.py:148
 msgid "set the DPI levels (1 to 5 values, 50–26000)"
 msgstr "DPI レベルを設定する (1〜5 個の値、50–26000)"
 
-#: m811/cli.py:152
+#: m811/cli.py:151
 msgid "report rate"
 msgstr "レポートレート"
 
-#: m811/cli.py:155
+#: m811/cli.py:154
 msgid "lighting mode"
 msgstr "ライティングモード"
 
-#: m811/cli.py:166
+#: m811/cli.py:165
 #, python-brace-format
 msgid "error: {error}"
 msgstr "エラー: {error}"
@@ -463,11 +464,11 @@ msgstr "少なくとも 1 つのボタンを「左クリック」にする必要
 
 #: m811/device.py:96
 msgid ""
-"Redragon M811 mouse (258a:002e/002f) not found. Is the receiver or cable "
-"connected?"
+"Redragon Aatrox Pro mouse (258a:002e/002f) not found. Is the receiver or "
+"cable connected?"
 msgstr ""
-"Redragon M811 マウス (258a:002e/002f) が見つかりません。レシーバーまたはケー"
-"ブルは接続されていますか?"
+"Redragon Aatrox Pro マウス (258a:002e/002f) が見つかりません。レシーバーまた"
+"はケーブルは接続されていますか?"
 
 #: m811/device.py:130
 #, python-brace-format
@@ -917,11 +918,11 @@ msgstr ""
 
 #: m811/gui.py:1084
 msgid ""
-"Native configurator for the Redragon M811 Aatrox mouse (258a:002e). "
-"Independent project, not affiliated with Redragon."
+"Native configurator for the Redragon Aatrox Pro (M811RGB-PRO, 258a:002e) "
+"mouse. Independent project, not affiliated with Redragon."
 msgstr ""
-"Redragon M811 Aatrox マウス (258a:002e) 用のネイティブ設定ツールです。"
-"Redragon とは関係のない独立したプロジェクトです。"
+"Redragon Aatrox Pro (M811RGB-PRO, 258a:002e) マウス 用のネイティブ設定ツール"
+"です。Redragon とは関係のない独立したプロジェクトです。"
 
 #: m811/gui.py:1087
 msgid "translator-credits"

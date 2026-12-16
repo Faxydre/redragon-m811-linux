@@ -1,4 +1,4 @@
-# Protocolo do Redragon M811 Aatrox (258a:002e / 258a:002f)
+# Protocolo do Redragon Aatrox Pro (M811RGB-PRO) (258a:002e / 258a:002f)
 
 Descoberto gravando os *feature reports* que o configurador oficial para Windows
 (`OemDrv.exe`, firmware `2911`, sensor PAW3395) envia ao mouse rodando no Wine.

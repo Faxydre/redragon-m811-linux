@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: redragon-m811-linux\n"
 "Report-Msgid-Bugs-To: https://github.com/rhayannss/redragon-m811-linux/"
 "issues\n"
-"POT-Creation-Date: 2026-12-16 13:33-0300\n"
+"POT-Creation-Date: 2026-12-16 13:41-0300\n"
 "PO-Revision-Date: 2026-12-16 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -26,8 +26,10 @@ msgstr "Bateria do mouse baixa"
 
 #: m811/battery.py:155 m811/battery.py:177
 #, python-brace-format
-msgid "The Redragon M811 battery is at {n}%. Connect the cable to charge it."
-msgstr "A bateria do Redragon M811 está em {n}%. Conecte o cabo para carregar."
+msgid ""
+"The Redragon Aatrox Pro battery is at {n}%. Connect the cable to charge it."
+msgstr ""
+"A bateria do Redragon Aatrox Pro está em {n}%. Conecte o cabo para carregar."
 
 #: m811/battery.py:167
 msgid "Warns when the mouse battery is low."
@@ -103,42 +105,42 @@ msgid "Lighting updated."
 msgstr "Iluminação atualizada."
 
 #: m811/cli.py:132
-msgid "Configures the Redragon M811 Aatrox mouse (258a:002e)."
-msgstr "Configura o mouse Redragon M811 Aatrox (258a:002e)."
+msgid "Configures the Redragon Aatrox Pro (M811RGB-PRO, 258a:002e) mouse."
+msgstr "Configura o mouse Redragon Aatrox Pro (M811RGB-PRO, 258a:002e)."
 
-#: m811/cli.py:136
+#: m811/cli.py:135
 msgid "show the current settings"
 msgstr "mostra a configuração atual"
 
-#: m811/cli.py:138
+#: m811/cli.py:137
 msgid "save the mouse settings to a .json profile"
 msgstr "salva a configuração do mouse num perfil .json"
 
-#: m811/cli.py:141
+#: m811/cli.py:140
 msgid "write a .json profile to the mouse"
 msgstr "grava um perfil .json no mouse"
 
-#: m811/cli.py:145
+#: m811/cli.py:144
 msgid "restore the settings saved on the first run"
 msgstr "volta a configuração salva na primeira execução"
 
-#: m811/cli.py:147
+#: m811/cli.py:146
 msgid "restore the factory defaults"
 msgstr "restaura o padrão de fábrica"
 
-#: m811/cli.py:149
+#: m811/cli.py:148
 msgid "set the DPI levels (1 to 5 values, 50–26000)"
 msgstr "define os níveis de DPI (1 a 5 valores, 50–26000)"
 
-#: m811/cli.py:152
+#: m811/cli.py:151
 msgid "report rate"
 msgstr "taxa de atualização"
 
-#: m811/cli.py:155
+#: m811/cli.py:154
 msgid "lighting mode"
 msgstr "modo de iluminação"
 
-#: m811/cli.py:166
+#: m811/cli.py:165
 #, python-brace-format
 msgid "error: {error}"
 msgstr "erro: {error}"
@@ -461,11 +463,11 @@ msgstr "Pelo menos um botão precisa ser \"Clique esquerdo\"."
 
 #: m811/device.py:96
 msgid ""
-"Redragon M811 mouse (258a:002e/002f) not found. Is the receiver or cable "
-"connected?"
+"Redragon Aatrox Pro mouse (258a:002e/002f) not found. Is the receiver or "
+"cable connected?"
 msgstr ""
-"Mouse Redragon M811 (258a:002e/002f) não encontrado. O receptor ou o cabo "
-"está conectado?"
+"Mouse Redragon Aatrox Pro (258a:002e/002f) não encontrado. O receptor ou o "
+"cabo está conectado?"
 
 #: m811/device.py:130
 #, python-brace-format
@@ -890,7 +892,9 @@ msgstr "Não foi possível mudar o serviço da bateria (systemctl --user)"
 msgid ""
 "Warning on: you'll be notified at {low}% and {critical}%, even with the app "
 "closed"
-msgstr "Aviso ligado: você será avisado em {low}% e {critical}%, mesmo com o app fechado"
+msgstr ""
+"Aviso ligado: você será avisado em {low}% e {critical}%, mesmo com o app "
+"fechado"
 
 #: m811/gui.py:1044
 msgid "Low battery warning turned off"
@@ -913,11 +917,11 @@ msgstr ""
 
 #: m811/gui.py:1084
 msgid ""
-"Native configurator for the Redragon M811 Aatrox mouse (258a:002e). "
-"Independent project, not affiliated with Redragon."
+"Native configurator for the Redragon Aatrox Pro (M811RGB-PRO, 258a:002e) "
+"mouse. Independent project, not affiliated with Redragon."
 msgstr ""
-"Configurador nativo para o mouse Redragon M811 Aatrox (258a:002e). Projeto "
-"independente, sem vínculo com a Redragon."
+"Configurador nativo para o mouse Redragon Aatrox Pro (M811RGB-PRO, "
+"258a:002e). Projeto independente, sem vínculo com a Redragon."
 
 #: m811/gui.py:1087
 msgid "translator-credits"

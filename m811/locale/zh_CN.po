@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: redragon-m811-linux\n"
 "Report-Msgid-Bugs-To: https://github.com/rhayannss/redragon-m811-linux/"
 "issues\n"
-"POT-Creation-Date: 2026-12-16 13:33-0300\n"
+"POT-Creation-Date: 2026-12-16 13:41-0300\n"
 "PO-Revision-Date: 2026-12-16 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Chinese (Simplified)\n"
@@ -26,8 +26,9 @@ msgstr "鼠标电量低"
 
 #: m811/battery.py:155 m811/battery.py:177
 #, python-brace-format
-msgid "The Redragon M811 battery is at {n}%. Connect the cable to charge it."
-msgstr "Redragon M811 电量为 {n}%。请连接数据线充电。"
+msgid ""
+"The Redragon Aatrox Pro battery is at {n}%. Connect the cable to charge it."
+msgstr "Redragon Aatrox Pro 电量为 {n}%。请连接数据线充电。"
 
 #: m811/battery.py:167
 msgid "Warns when the mouse battery is low."
@@ -101,42 +102,42 @@ msgid "Lighting updated."
 msgstr "灯光已更新。"
 
 #: m811/cli.py:132
-msgid "Configures the Redragon M811 Aatrox mouse (258a:002e)."
-msgstr "配置 Redragon M811 Aatrox 鼠标（258a:002e）。"
+msgid "Configures the Redragon Aatrox Pro (M811RGB-PRO, 258a:002e) mouse."
+msgstr "配置 Redragon Aatrox Pro (M811RGB-PRO, 258a:002e) 鼠标。"
 
-#: m811/cli.py:136
+#: m811/cli.py:135
 msgid "show the current settings"
 msgstr "显示当前设置"
 
-#: m811/cli.py:138
+#: m811/cli.py:137
 msgid "save the mouse settings to a .json profile"
 msgstr "将鼠标设置保存为 .json 配置文件"
 
-#: m811/cli.py:141
+#: m811/cli.py:140
 msgid "write a .json profile to the mouse"
 msgstr "将 .json 配置文件写入鼠标"
 
-#: m811/cli.py:145
+#: m811/cli.py:144
 msgid "restore the settings saved on the first run"
 msgstr "恢复首次运行时保存的设置"
 
-#: m811/cli.py:147
+#: m811/cli.py:146
 msgid "restore the factory defaults"
 msgstr "恢复出厂设置"
 
-#: m811/cli.py:149
+#: m811/cli.py:148
 msgid "set the DPI levels (1 to 5 values, 50–26000)"
 msgstr "设置 DPI 档位（1 到 5 个值，50–26000）"
 
-#: m811/cli.py:152
+#: m811/cli.py:151
 msgid "report rate"
 msgstr "回报率"
 
-#: m811/cli.py:155
+#: m811/cli.py:154
 msgid "lighting mode"
 msgstr "灯光模式"
 
-#: m811/cli.py:166
+#: m811/cli.py:165
 #, python-brace-format
 msgid "error: {error}"
 msgstr "错误：{error}"
@@ -459,10 +460,10 @@ msgstr "至少要有一个按键设为“左键单击”。"
 
 #: m811/device.py:96
 msgid ""
-"Redragon M811 mouse (258a:002e/002f) not found. Is the receiver or cable "
-"connected?"
+"Redragon Aatrox Pro mouse (258a:002e/002f) not found. Is the receiver or "
+"cable connected?"
 msgstr ""
-"未找到 Redragon M811 鼠标（258a:002e/002f）。接收器或数据线是否已连接？"
+"未找到 Redragon Aatrox Pro 鼠标（258a:002e/002f）。接收器或数据线是否已连接？"
 
 #: m811/device.py:130
 #, python-brace-format
@@ -896,11 +897,11 @@ msgstr ""
 
 #: m811/gui.py:1084
 msgid ""
-"Native configurator for the Redragon M811 Aatrox mouse (258a:002e). "
-"Independent project, not affiliated with Redragon."
+"Native configurator for the Redragon Aatrox Pro (M811RGB-PRO, 258a:002e) "
+"mouse. Independent project, not affiliated with Redragon."
 msgstr ""
-"Redragon M811 Aatrox 鼠标（258a:002e）的原生配置工具。独立项目，与 Redragon "
-"无关。"
+"Redragon Aatrox Pro (M811RGB-PRO, 258a:002e) 鼠标的原生配置工具。独立项目，"
+"与 Redragon 无关。"
 
 #: m811/gui.py:1087
 msgid "translator-credits"

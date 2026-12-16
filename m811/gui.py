@@ -1,4 +1,4 @@
-"""Interface gráfica (GTK4 + libadwaita) do configurador do Redragon M811."""
+"""Interface gráfica (GTK4 + libadwaita) do configurador do Redragon Aatrox Pro."""
 import os
 import sys
 import time
@@ -432,7 +432,7 @@ class ButtonDialog(Adw.Dialog):
 # ---------------------------------------------------------------- janela
 class Window(Adw.ApplicationWindow):
     def __init__(self, app):
-        super().__init__(application=app, title="Redragon M811", default_width=560,
+        super().__init__(application=app, title="Redragon Aatrox Pro", default_width=560,
                          default_height=720)
         self.mouse = None
         self.general = None
@@ -496,7 +496,7 @@ class Window(Adw.ApplicationWindow):
         self.view.add_bottom_bar(self.switcher_bar)
         self.view.add_bottom_bar(bottom)
         bp = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 500sp"))
-        bp.add_setter(header, "title-widget", Adw.WindowTitle(title="Redragon M811"))
+        bp.add_setter(header, "title-widget", Adw.WindowTitle(title="Redragon Aatrox Pro"))
         bp.add_setter(self.switcher_bar, "reveal", True)
         self.add_breakpoint(bp)
         self.set_size_request(360, 360)
@@ -1076,12 +1076,12 @@ class Window(Adw.ApplicationWindow):
 
     def on_about(self):
         about = Adw.AboutDialog(
-            application_name="Redragon M811", application_icon=APP_ID,
+            application_name="Redragon Aatrox Pro", application_icon=APP_ID,
             version=__version__, developer_name="rhayannss",
             website="https://github.com/rhayannss/redragon-m811-linux",
             issue_url="https://github.com/rhayannss/redragon-m811-linux/issues",
             license_type=Gtk.License.GPL_3_0,
-            comments=_("Native configurator for the Redragon M811 Aatrox mouse (258a:002e). "
+            comments=_("Native configurator for the Redragon Aatrox Pro (M811RGB-PRO, 258a:002e) mouse. "
                        "Independent project, not affiliated with Redragon."))
         # tradutor_créditos: nome de quem traduziu, no .po do idioma
         credits = _("translator-credits")
