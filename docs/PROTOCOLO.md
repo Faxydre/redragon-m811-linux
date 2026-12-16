@@ -31,8 +31,7 @@ Não há checksum.
 
 **Sem fio** (receptor `258a:002f`; no cabo é `002e`) o programa oficial lê e grava os
 blocos com `0x21` (geral) e `0x22` (botões) em vez de `0x11`/`0x12`; o conteúdo é o mesmo.
-Pedir `0x12` pelo receptor falha com `EPIPE`. O comando de macro sem fio ainda não foi
-capturado, então o app só grava macros pelo cabo.
+Pedir `0x12` pelo receptor falha com `EPIPE`. Macros usam o mesmo `08 30` nos dois modos.
 
 O botão **Apply** do programa oficial faz sempre: ler `0x11` → gravar `0x11` → gravar `0x12`.
 
@@ -42,7 +41,7 @@ Offsets contados a partir do início do report (byte 0 = `08`).
 
 | Offset | Significado | Confirmado |
 |---|---|---|
-| 10 | polling: `04` = 125 Hz, `03` = próximo valor do controle | parcial |
+| 10 | polling: `01` = 125, `02` = 250, `03` = 500, `04` = 1000 Hz (medido contando os relatórios de movimento: ~128/s e ~964/s) | sim |
 | 11 | nibble baixo = quantidade de níveis de DPI; nibble alto = nível ativo | sim |
 | 13–28 | 8 níveis de DPI, 2 bytes little-endian cada; **DPI = (valor + 1) × 50** | sim (50 → `00 00`, 26000 → `07 02`) |
 | 29–44 | sempre zero (provável DPI do eixo Y, não usado) | — |
@@ -80,7 +79,9 @@ a correspondência vem do `Cfg.ini` do programa oficial (`Kn_1=tipo,função,0,p
 | `0x11` | botão do mouse (máscara) | `11 01` esquerdo, `11 02` direito, `11 04` meio, `11 08` voltar, `11 10` avançar |
 | `0x21` | tecla: `21 <modificadores> <uso HID> 00` | `21 00 4b 00` = Page Up |
 | `0x22` | multimídia do Windows (máscara de 3 bytes, Consumer Page) | `22 40` = Volume +. **O Linux ignora**: o descritor declara esses campos como constantes (`81 03`) |
-| `0x50` | funções de DPI | `50 06`, `50 01`; a mapear |
+| `0x31` | Fire key: `31 01 <velocidade 3–255> <vezes 0–3>` (menor = mais rápido) | `31 01 32 03` = "Three click" |
+| `0x41` | DPI: `41 01` +, `41 02` −, `41 00` loop | |
+| `0x50` | `50 01` desativado, `50 02` liga/desliga a luz | `50 06` (posição 8 da memória) ainda desconhecido |
 | `0x70` | macro: `70 <nº> <modo> <repetições>` | `70 01 01 01` |
 
 Regra do programa oficial: pelo menos um botão precisa ser "clique esquerdo".

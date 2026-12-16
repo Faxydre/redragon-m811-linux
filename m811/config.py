@@ -22,8 +22,8 @@ OFF_PALETTE = 78         # 7 cores RGB
 MAX_DPI_LEVELS = 5       # o programa oficial usa 5 dos 8 espaços
 DPI_MIN, DPI_MAX, DPI_STEP = 50, 26000, 50
 
-# código -> Hz (4 = 125 Hz confirmado; os demais seguem a ordem do controle)
-POLLING = {1: 1000, 2: 500, 3: 250, 4: 125}
+# código -> Hz. Medido contando os relatórios de movimento: 1 = ~128/s, 4 = ~964/s.
+POLLING = {1: 125, 2: 250, 3: 500, 4: 1000}
 
 LED_MODES = {1: N_("Colorful Streaming"), 2: N_("Steady"), 3: N_("Breathing")}
 LEVEL_MAX = 4            # brilho e velocidade vão de 0 a 4
@@ -177,10 +177,15 @@ T_MOUSE = 0x11
 T_KEY = 0x21
 T_MEDIA = 0x22
 T_DPI_STEP = 0x41   # 41 01 = DPI +, 41 02 = DPI − (padrão de fábrica dos botões 14 e 15)
-T_DPI = 0x50
+T_FIRE = 0x31       # 31 01 <velocidade 3–255> <vezes 0–3> ("Fire key"; menor = mais rápido)
+T_DPI = 0x50        # 50 01 = desativado, 50 02 = liga/desliga a luz
 T_MACRO = 0x70
 
-DPI_STEPS = {0x01: N_("DPI +"), 0x02: N_("DPI −")}
+DPI_STEPS = {0x01: N_("DPI +"), 0x02: N_("DPI −"), 0x00: N_("DPI loop")}
+SPECIAL = {0x01: N_("Disabled"), 0x02: N_("Lighting on/off")}
+FIRE_SPEED = (3, 255)
+FIRE_TIMES = (0, 3)
+THREE_CLICK = (50, 3)   # "Three click" do programa oficial = Fire key 50 / 3
 
 MOUSE_FUNCS = {0x01: N_("Left click"), 0x02: N_("Right click"), 0x04: N_("Middle click"),
                0x08: N_("Back"), 0x10: N_("Forward")}
@@ -295,6 +300,12 @@ class Binding:
             return _("{name} (Windows format, does not work on Linux)").format(name=name)
         if t == T_DPI_STEP and a in DPI_STEPS:
             return _(DPI_STEPS[a])
+        if t == T_DPI and a in SPECIAL:
+            return _(SPECIAL[a])
+        if t == T_FIRE:
+            if (b, c) == THREE_CLICK:
+                return _("Three click")
+            return _("Fire key (speed {speed}, {times} times)").format(speed=b, times=c)
         if t == T_DPI:
             return _("DPI function ({code})").format(code=f"0x{a:02x}")
         if t == T_MACRO:
@@ -304,6 +315,14 @@ class Binding:
     @staticmethod
     def mouse(func):
         return Binding(bytes([T_MOUSE, func, 0, 0]))
+
+    @staticmethod
+    def special(code):
+        return Binding(bytes([T_DPI, code, 0, 0]))
+
+    @staticmethod
+    def fire(speed, times):
+        return Binding(bytes([T_FIRE, 0x01, speed, times]))
 
     @staticmethod
     def dpi_step(step):

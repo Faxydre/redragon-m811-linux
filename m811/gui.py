@@ -10,13 +10,13 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from . import __version__, factory, i18n, macro as macros_mod, profile  # noqa: E402
-from .config import (BINDABLE_KEYS, DPI_STEPS, LAYOUT, LED_MODES, LEVEL_MAX,  # noqa: E402
+from .config import (BINDABLE_KEYS, DPI_STEPS, FIRE_SPEED, FIRE_TIMES, SPECIAL, T_FIRE, THREE_CLICK, LAYOUT, LED_MODES, LEVEL_MAX,  # noqa: E402
                      MAX_DPI_LEVELS, MEDIA, MEDIA_NAMES, MODIFIERS, MOUSE_FUNCS,
                      NUMBER_TO_SLOT, PALETTE_NAMES, POLLING, SLOT_TO_NUMBER, T_KEY, T_MACRO,
                      T_MEDIA, T_MOUSE, Binding, Buttons, General, key_name)
 from .device import CONFIG_INTERFACE, DeviceNotFound, Mouse, find_hidraw, list_hidraw  # noqa: E402
 from .diagram import MouseDiagram  # noqa: E402
-from .i18n import _  # noqa: E402
+from .i18n import N_, _  # noqa: E402
 from .keymap import MODIFIER_BITS, hid_from_gdk_keycode  # noqa: E402
 from .macro import MAX_DELAY, MAX_EVENTS, MIN_DELAY, MODE_REPEAT, MODES, Event, Macro  # noqa: E402
 
@@ -194,7 +194,7 @@ class MacroEditor(Adw.Dialog):
 
 # ---------------------------------------------------------------- diálogo botão
 class ButtonDialog(Adw.Dialog):
-    KIND_MOUSE, KIND_KEY, KIND_MEDIA, KIND_MACRO, KIND_KEEP = range(5)
+    KIND_MOUSE, KIND_KEY, KIND_MEDIA, KIND_FIRE, KIND_MACRO, KIND_KEEP = range(6)
 
     def __init__(self, title, binding, macro, on_done):
         super().__init__(title=title, content_width=440)
@@ -216,7 +216,8 @@ class ButtonDialog(Adw.Dialog):
         view.set_content(page)
         self.set_child(view)
 
-        kinds = [_("Mouse function"), _("Keyboard key"), _("Multimedia"), _("Macro")]
+        kinds = [_("Mouse function"), _("Keyboard key"), _("Multimedia"), _("Fire key"),
+                 _("Macro")]
         media_codes = [c for c, _n in MEDIA]
         # multimídia no formato do Windows é convertida para o equivalente do Linux
         linux = binding.linux_equivalent()
@@ -225,9 +226,11 @@ class ButtonDialog(Adw.Dialog):
                       and binding.raw[2] in MEDIA_NAMES else None)
         # funções do mouse + DPI +/− (o que os botões 14 e 15 fazem de fábrica)
         self.funcs = ([(Binding.mouse(c), n) for c, n in MOUSE_FUNCS.items()]
-                      + [(Binding.dpi_step(c), n) for c, n in DPI_STEPS.items()])
+                      + [(Binding.fire(*THREE_CLICK), N_("Three click"))]
+                      + [(Binding.dpi_step(c), n) for c, n in DPI_STEPS.items()]
+                      + [(Binding.special(c), n) for c, n in SPECIAL.items()])
         func_raws = [b.raw for b, _n in self.funcs]
-        known = (media_code is not None or binding.kind in (T_KEY, T_MACRO)
+        known = (media_code is not None or binding.kind in (T_KEY, T_MACRO, T_FIRE)
                  or binding.raw in func_raws)
         if not known:
             kinds.append(_("Keep: {what}").format(what=binding.describe()))
@@ -259,6 +262,17 @@ class ButtonDialog(Adw.Dialog):
             self.mod_rows.append(row)
             group.add(row)
 
+        # fire key: repete o clique esquerdo
+        self.fire_speed = Adw.SpinRow.new_with_range(*FIRE_SPEED, 1)
+        self.fire_speed.set_title(_("Speed"))
+        self.fire_speed.set_subtitle(_("Smaller is faster"))
+        self.fire_speed.set_value(40)
+        group.add(self.fire_speed)
+        self.fire_times = Adw.SpinRow.new_with_range(*FIRE_TIMES, 1)
+        self.fire_times.set_title(_("Times"))
+        self.fire_times.set_value(3)
+        group.add(self.fire_times)
+
         # macro
         self.macro_row = Adw.ActionRow(title=_("Edit macro…"), activatable=True)
         self.macro_row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
@@ -284,6 +298,10 @@ class ButtonDialog(Adw.Dialog):
         elif binding.raw in func_raws:
             self.kind_row.set_selected(self.KIND_MOUSE)
             self.mouse_row.set_selected(func_raws.index(binding.raw))
+        elif binding.kind == T_FIRE:
+            self.kind_row.set_selected(self.KIND_FIRE)
+            self.fire_speed.set_value(max(FIRE_SPEED[0], binding.raw[2]))
+            self.fire_times.set_value(min(FIRE_TIMES[1], binding.raw[3]))
         elif binding.kind == T_KEY:
             self.kind_row.set_selected(self.KIND_KEY)
             self._select_key(binding.raw[2])
@@ -316,6 +334,8 @@ class ButtonDialog(Adw.Dialog):
         self.media_row.set_visible(kind == self.KIND_MEDIA)
         for row in self.mod_rows:
             row.set_visible(kind == self.KIND_KEY)
+        self.fire_speed.set_visible(kind == self.KIND_FIRE)
+        self.fire_times.set_visible(kind == self.KIND_FIRE)
         is_macro = kind == self.KIND_MACRO
         self.macro_row.set_visible(is_macro)
         self.mode_row.set_visible(is_macro)
@@ -383,6 +403,8 @@ class ButtonDialog(Adw.Dialog):
             result = Binding.key(code, mods)
         elif kind == self.KIND_MEDIA:
             result = Binding.media(MEDIA[self.media_row.get_selected()][0])
+        elif kind == self.KIND_FIRE:
+            result = Binding.fire(int(self.fire_speed.get_value()), int(self.fire_times.get_value()))
         elif kind == self.KIND_MACRO:
             mode = MODES[self.mode_row.get_selected()][0]
             count = int(self.count_row.get_value())

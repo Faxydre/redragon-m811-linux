@@ -21,7 +21,8 @@ class TestDialogos(unittest.TestCase):
         from m811.macro import Event, Macro
         b = Buttons(factory.BUTTONS)
         extras = [Binding.key(4, 1), Binding.media(0xE8), Binding.macro(3, 1, 2),
-                  Binding(bytes([0x22, 0x40, 0, 0])), Binding(bytes([0x99, 1, 2, 3]))]
+                  Binding(bytes([0x22, 0x40, 0, 0])), Binding(bytes([0x99, 1, 2, 3])),
+                  Binding.fire(40, 3), Binding.fire(50, 3), Binding.special(2), Binding.dpi_step(0)]
         for binding in [b[i] for i in range(len(b))] + extras:
             gui.ButtonDialog("t", binding, None, lambda *a: None)
         gui.ButtonDialog("t", Binding.macro(3, 1, 2), Macro([Event(True, 4)]), lambda *a: None)

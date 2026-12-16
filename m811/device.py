@@ -219,9 +219,6 @@ class Mouse:
         """Grava tudo na mesma ordem que o programa oficial (Apply):
         bloco geral, macros e por fim o bloco de botões que aponta para elas.
         macros: {índice: macro.Macro}. buttons=None grava só o bloco geral."""
-        if macros and self.wireless:
-            # o comando de macro pelo receptor ainda não é conhecido
-            raise ValueError(_("Macros can only be saved with the cable connected."))
         self.write_block(self._block_cmd(CMD_GENERAL), general, GENERAL_LEN)
         if buttons is None:
             return

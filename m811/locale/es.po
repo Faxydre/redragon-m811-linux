@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: redragon-m811-linux\n"
 "Report-Msgid-Bugs-To: https://github.com/rhayannss/redragon-m811-linux/"
 "issues\n"
-"POT-Creation-Date: 2026-12-16 13:02-0300\n"
+"POT-Creation-Date: 2026-12-16 13:13-0300\n"
 "PO-Revision-Date: 2026-12-16 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Spanish\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: m811/cli.py:25 m811/cli.py:47 m811/gui.py:617
+#: m811/cli.py:25 m811/cli.py:47 m811/gui.py:639
 msgid ""
 "Wireless: the mouse doesn't send its button settings. Connect the cable once "
 "so the app can read them."
@@ -34,7 +34,7 @@ msgstr "Dispositivo: {path} (258a:{pid})  firmware {fw}"
 msgid "Wireless, battery {n}%"
 msgstr "Inalámbrico, batería {n} %"
 
-#: m811/cli.py:39 m811/gui.py:678
+#: m811/cli.py:39 m811/gui.py:700
 msgid "Wired"
 msgstr "Con cable"
 
@@ -70,7 +70,7 @@ msgstr "Perfil guardado en {path}"
 msgid "Profile written to the mouse."
 msgstr "Perfil escrito en el ratón."
 
-#: m811/cli.py:86 m811/gui.py:1004
+#: m811/cli.py:86 m811/gui.py:1026
 msgid "Factory defaults restored"
 msgstr "Valores de fábrica restaurados"
 
@@ -196,11 +196,11 @@ msgstr "Lateral 7"
 msgid "Side 8"
 msgstr "Lateral 8"
 
-#: m811/config.py:169 m811/config.py:185 m811/macro.py:39
+#: m811/config.py:169 m811/config.py:190 m811/macro.py:39
 msgid "Left click"
 msgstr "Clic izquierdo"
 
-#: m811/config.py:169 m811/config.py:185 m811/macro.py:39
+#: m811/config.py:169 m811/config.py:190 m811/macro.py:39
 msgid "Right click"
 msgstr "Clic derecho"
 
@@ -224,193 +224,214 @@ msgstr "Detrás de la rueda, primero"
 msgid "Behind the wheel, second"
 msgstr "Detrás de la rueda, segundo"
 
-#: m811/config.py:183
+#: m811/config.py:184
 msgid "DPI +"
 msgstr "DPI +"
 
-#: m811/config.py:183
+#: m811/config.py:184
+msgid "DPI loop"
+msgstr "Ciclo de DPI"
+
+#: m811/config.py:184
 msgid "DPI −"
 msgstr "DPI −"
 
-#: m811/config.py:185 m811/macro.py:39
+#: m811/config.py:185
+msgid "Disabled"
+msgstr "Desactivado"
+
+#: m811/config.py:185
+msgid "Lighting on/off"
+msgstr "Encender/apagar iluminación"
+
+#: m811/config.py:190 m811/macro.py:39
 msgid "Middle click"
 msgstr "Clic central"
 
-#: m811/config.py:186 m811/macro.py:40
+#: m811/config.py:191 m811/macro.py:40
 msgid "Back"
 msgstr "Atrás"
 
-#: m811/config.py:186 m811/macro.py:40
+#: m811/config.py:191 m811/macro.py:40
 msgid "Forward"
 msgstr "Adelante"
 
-#: m811/config.py:192 m811/config.py:219
+#: m811/config.py:197 m811/config.py:224
 msgid "Next track"
 msgstr "Pista siguiente"
 
-#: m811/config.py:193 m811/config.py:218
+#: m811/config.py:198 m811/config.py:223
 msgid "Previous track"
 msgstr "Pista anterior"
 
-#: m811/config.py:194 m811/config.py:217
+#: m811/config.py:199 m811/config.py:222
 msgid "Stop playback"
 msgstr "Detener reproducción"
 
-#: m811/config.py:195 m811/config.py:216
+#: m811/config.py:200 m811/config.py:221
 msgid "Play/Pause"
 msgstr "Reproducir/Pausar"
 
-#: m811/config.py:196 m811/config.py:222
+#: m811/config.py:201 m811/config.py:227
 msgid "Mute"
 msgstr "Silenciar"
 
-#: m811/config.py:197 m811/config.py:220
+#: m811/config.py:202 m811/config.py:225
 msgid "Volume up"
 msgstr "Subir volumen"
 
-#: m811/config.py:198 m811/config.py:221
+#: m811/config.py:203 m811/config.py:226
 msgid "Volume down"
 msgstr "Bajar volumen"
 
-#: m811/config.py:199
+#: m811/config.py:204
 msgid "Media player"
 msgstr "Reproductor multimedia"
 
-#: m811/config.py:200
+#: m811/config.py:205
 msgid "File manager"
 msgstr "Gestor de archivos"
 
-#: m811/config.py:201
+#: m811/config.py:206
 msgid "Email"
 msgstr "Correo electrónico"
 
-#: m811/config.py:202 m811/config.py:229
+#: m811/config.py:207 m811/config.py:234
 msgid "Calculator"
 msgstr "Calculadora"
 
-#: m811/config.py:203 m811/config.py:227
+#: m811/config.py:208 m811/config.py:232
 msgid "Search"
 msgstr "Buscar"
 
-#: m811/config.py:204 m811/config.py:223
+#: m811/config.py:209 m811/config.py:228
 msgid "Web browser"
 msgstr "Navegador web"
 
-#: m811/config.py:205 m811/config.py:224
+#: m811/config.py:210 m811/config.py:229
 msgid "Browser back"
 msgstr "Navegador: atrás"
 
-#: m811/config.py:206 m811/config.py:225
+#: m811/config.py:211 m811/config.py:230
 msgid "Browser forward"
 msgstr "Navegador: adelante"
 
-#: m811/config.py:207 m811/config.py:226
+#: m811/config.py:212 m811/config.py:231
 msgid "Browser stop"
 msgstr "Navegador: detener"
 
-#: m811/config.py:208 m811/config.py:228
+#: m811/config.py:213 m811/config.py:233
 msgid "Browser refresh"
 msgstr "Navegador: recargar"
 
-#: m811/config.py:209
+#: m811/config.py:214
 msgid "Favorites"
 msgstr "Favoritos"
 
-#: m811/config.py:230
+#: m811/config.py:235
 msgid "Lock screen"
 msgstr "Bloquear pantalla"
 
-#: m811/config.py:247
+#: m811/config.py:252
 msgid "Space"
 msgstr "Espacio"
 
-#: m811/config.py:252
+#: m811/config.py:257
 msgid "Left arrow"
 msgstr "Flecha izquierda"
 
-#: m811/config.py:252
+#: m811/config.py:257
 msgid "Right arrow"
 msgstr "Flecha derecha"
 
-#: m811/config.py:253
+#: m811/config.py:258
 msgid "Down arrow"
 msgstr "Flecha abajo"
 
-#: m811/config.py:253
+#: m811/config.py:258
 msgid "Up arrow"
 msgstr "Flecha arriba"
 
-#: m811/config.py:257
+#: m811/config.py:262
 msgid "\\ (ISO key)"
 msgstr "\\ (tecla ISO)"
 
-#: m811/config.py:258
+#: m811/config.py:263
 msgid "/ (ABNT2 key)"
 msgstr "/ (tecla ABNT2)"
 
-#: m811/config.py:259
+#: m811/config.py:264
 msgid "Left Alt"
 msgstr "Alt izquierdo"
 
-#: m811/config.py:259
+#: m811/config.py:264
 msgid "Left Ctrl"
 msgstr "Ctrl izquierdo"
 
-#: m811/config.py:259
+#: m811/config.py:264
 msgid "Left Shift"
 msgstr "Mayús izquierdo"
 
-#: m811/config.py:259
+#: m811/config.py:264
 msgid "Left Super"
 msgstr "Super izquierdo"
 
-#: m811/config.py:260
+#: m811/config.py:265
 msgid "Right Alt"
 msgstr "Alt derecho"
 
-#: m811/config.py:260
+#: m811/config.py:265
 msgid "Right Ctrl"
 msgstr "Ctrl derecho"
 
-#: m811/config.py:260
+#: m811/config.py:265
 msgid "Right Shift"
 msgstr "Mayús derecho"
 
-#: m811/config.py:261
+#: m811/config.py:266
 msgid "Right Super"
 msgstr "Super derecho"
 
-#: m811/config.py:272
+#: m811/config.py:277
 #, python-brace-format
 msgid "key {code}"
 msgstr "tecla {code}"
 
-#: m811/config.py:294
+#: m811/config.py:299
 #, python-brace-format
 msgid "multimedia {code}"
 msgstr "multimedia {code}"
 
-#: m811/config.py:295
+#: m811/config.py:300
 #, python-brace-format
 msgid "{name} (Windows format, does not work on Linux)"
 msgstr "{name} (formato de Windows, no funciona en Linux)"
 
-#: m811/config.py:299
+#: m811/config.py:307 m811/gui.py:229
+msgid "Three click"
+msgstr "Triple clic"
+
+#: m811/config.py:308
+#, python-brace-format
+msgid "Fire key (speed {speed}, {times} times)"
+msgstr "Tecla de disparo (velocidad {speed}, {times} veces)"
+
+#: m811/config.py:310
 #, python-brace-format
 msgid "DPI function ({code})"
 msgstr "Función DPI ({code})"
 
-#: m811/config.py:301
+#: m811/config.py:312
 #, python-brace-format
 msgid "Macro {n}"
 msgstr "Macro {n}"
 
-#: m811/config.py:302
+#: m811/config.py:313
 #, python-brace-format
 msgid "Other ({code})"
 msgstr "Otro ({code})"
 
-#: m811/config.py:367
+#: m811/config.py:386
 msgid "At least one button must be \"Left click\"."
 msgstr "Al menos un botón debe ser «Clic izquierdo»."
 
@@ -431,10 +452,6 @@ msgstr ""
 "Sin permiso para acceder a {path}. Instale la regla udev (60-redragon-"
 "m811.rules) y vuelva a conectar el receptor."
 
-#: m811/device.py:224
-msgid "Macros can only be saved with the cable connected."
-msgstr "Las macros solo se pueden guardar con el cable conectado."
-
 #: m811/diagram.py:160
 #, python-brace-format
 msgid "Button {n}"
@@ -448,7 +465,7 @@ msgstr "lado izquierdo (parte delantera a la izquierda)"
 msgid "top view"
 msgstr "vista superior"
 
-#: m811/gui.py:59 m811/gui.py:975 m811/gui.py:997
+#: m811/gui.py:59 m811/gui.py:997 m811/gui.py:1019
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -498,12 +515,12 @@ msgid "{n} of {max} events"
 msgstr "{n} de {max} eventos"
 
 #: m811/gui.py:219
+msgid "Fire key"
+msgstr "Tecla de disparo"
+
+#: m811/gui.py:219
 msgid "Keyboard key"
 msgstr "Tecla del teclado"
-
-#: m811/gui.py:219 m811/gui.py:373
-msgid "Macro"
-msgstr "Macro"
 
 #: m811/gui.py:219
 msgid "Mouse function"
@@ -513,49 +530,61 @@ msgstr "Función del ratón"
 msgid "Multimedia"
 msgstr "Multimedia"
 
-#: m811/gui.py:230
+#: m811/gui.py:220 m811/gui.py:393
+msgid "Macro"
+msgstr "Macro"
+
+#: m811/gui.py:236
 #, python-brace-format
 msgid "Keep: {what}"
 msgstr "Mantener: {what}"
 
-#: m811/gui.py:231
+#: m811/gui.py:237
 msgid "Type"
 msgstr "Tipo"
 
-#: m811/gui.py:237 m811/gui.py:251
+#: m811/gui.py:240 m811/gui.py:254
 msgid "Function"
 msgstr "Función"
 
-#: m811/gui.py:242
+#: m811/gui.py:245
 msgid "Key"
 msgstr "Tecla"
 
-#: m811/gui.py:245 m811/gui.py:355
+#: m811/gui.py:248 m811/gui.py:375
 msgid "Detect"
 msgstr "Detectar"
 
-#: m811/gui.py:246
+#: m811/gui.py:249
 msgid "Press the key on the keyboard"
 msgstr "Pulse la tecla en el teclado"
 
-#: m811/gui.py:257
+#: m811/gui.py:260
 #, python-brace-format
 msgid "Hold {key}"
 msgstr "Mantener {key}"
 
-#: m811/gui.py:263
-msgid "Edit macro…"
-msgstr "Editar macro…"
+#: m811/gui.py:267 m811/gui.py:596
+msgid "Speed"
+msgstr "Velocidad"
 
-#: m811/gui.py:267
-msgid "When the button is pressed"
-msgstr "Al pulsar el botón"
+#: m811/gui.py:268
+msgid "Smaller is faster"
+msgstr "Menor es más rápido"
 
-#: m811/gui.py:271
+#: m811/gui.py:272 m811/gui.py:285
 msgid "Times"
 msgstr "Veces"
 
-#: m811/gui.py:276
+#: m811/gui.py:277
+msgid "Edit macro…"
+msgstr "Editar macro…"
+
+#: m811/gui.py:281
+msgid "When the button is pressed"
+msgstr "Al pulsar el botón"
+
+#: m811/gui.py:290
 msgid ""
 "This button used the Windows multimedia format, which Linux ignores. When "
 "you finish, it is saved in a format that works on Linux."
@@ -563,16 +592,16 @@ msgstr ""
 "Este botón usaba el formato multimedia de Windows, que Linux ignora. Al "
 "terminar, se guardará en un formato que funciona en Linux."
 
-#: m811/gui.py:328
+#: m811/gui.py:348
 msgid "Press a key…"
 msgstr "Pulse una tecla…"
 
-#: m811/gui.py:361
+#: m811/gui.py:381
 #, python-brace-format
 msgid "{n} events: {keys}"
 msgstr "{n} eventos: {keys}"
 
-#: m811/gui.py:364
+#: m811/gui.py:384
 msgid ""
 "Saved on the mouse by another program; the content can't be read back. "
 "Record a new one to replace it."
@@ -580,55 +609,55 @@ msgstr ""
 "Guardada en el ratón por otro programa; su contenido no se puede leer. Grabe "
 "una nueva para reemplazarla."
 
-#: m811/gui.py:367
+#: m811/gui.py:387
 msgid "Empty"
 msgstr "Vacía"
 
-#: m811/gui.py:396
+#: m811/gui.py:418
 msgid "Record the macro first."
 msgstr "Grabe la macro primero."
 
-#: m811/gui.py:429
+#: m811/gui.py:451
 msgid "Reload from mouse"
 msgstr "Recargar desde el ratón"
 
-#: m811/gui.py:430
+#: m811/gui.py:452
 msgid "Import profile…"
 msgstr "Importar perfil…"
 
-#: m811/gui.py:431
+#: m811/gui.py:453
 msgid "Export profile…"
 msgstr "Exportar perfil…"
 
-#: m811/gui.py:432
+#: m811/gui.py:454
 msgid "Restore original settings"
 msgstr "Restaurar configuración original"
 
-#: m811/gui.py:433
+#: m811/gui.py:455
 msgid "Restore factory defaults"
 msgstr "Restaurar valores de fábrica"
 
-#: m811/gui.py:436
+#: m811/gui.py:458
 msgid "Automatic (system language)"
 msgstr "Automático (idioma del sistema)"
 
-#: m811/gui.py:439
+#: m811/gui.py:461
 msgid "Language"
 msgstr "Idioma"
 
-#: m811/gui.py:441
+#: m811/gui.py:463
 msgid "About"
 msgstr "Acerca de"
 
-#: m811/gui.py:445
+#: m811/gui.py:467
 msgid "Convert"
 msgstr "Convertir"
 
-#: m811/gui.py:457
+#: m811/gui.py:479
 msgid "Apply"
 msgstr "Aplicar"
 
-#: m811/gui.py:494
+#: m811/gui.py:516
 msgid ""
 "From 50 to 26000, in steps of 50. The mouse's DPI button cycles through the "
 "active levels."
@@ -636,43 +665,43 @@ msgstr ""
 "De 50 a 26000, en pasos de 50. El botón DPI del ratón alterna entre los "
 "niveles activos."
 
-#: m811/gui.py:497
+#: m811/gui.py:519
 msgid "Active levels"
 msgstr "Niveles activos"
 
-#: m811/gui.py:503
+#: m811/gui.py:525
 #, python-brace-format
 msgid "Level {n}"
 msgstr "Nivel {n}"
 
-#: m811/gui.py:506
+#: m811/gui.py:528
 msgid "Light color for this level"
 msgstr "Color de la luz para este nivel"
 
-#: m811/gui.py:513
+#: m811/gui.py:535
 msgid "Report rate"
 msgstr "Frecuencia de sondeo"
 
-#: m811/gui.py:514
+#: m811/gui.py:536
 msgid "Polling rate"
 msgstr "Frecuencia de sondeo"
 
-#: m811/gui.py:518
+#: m811/gui.py:540
 msgid "Performance"
 msgstr "Rendimiento"
 
-#: m811/gui.py:522
+#: m811/gui.py:544
 msgid ""
 "Click a number to edit that button. The numbering is the same as Redragon's."
 msgstr ""
 "Pulse un número para editar ese botón. La numeración es la misma que la de "
 "Redragon."
 
-#: m811/gui.py:530 m811/gui.py:561
+#: m811/gui.py:552 m811/gui.py:583
 msgid "Buttons"
 msgstr "Botones"
 
-#: m811/gui.py:531
+#: m811/gui.py:553
 msgid ""
 "Press a button on the mouse to find it in the list (left and right clicks "
 "are ignored)."
@@ -680,51 +709,47 @@ msgstr ""
 "Pulse un botón del ratón para encontrarlo en la lista (los clics izquierdo y "
 "derecho se ignoran)."
 
-#: m811/gui.py:546
+#: m811/gui.py:568
 msgid "Other memory positions"
 msgstr "Otras posiciones de memoria"
 
-#: m811/gui.py:547
+#: m811/gui.py:569
 msgid ""
 "No known physical button (position 8 is the official software's 16th button)"
 msgstr ""
 "Ningún botón físico conocido (la posición 8 es el 16.º botón del software "
 "oficial)"
 
-#: m811/gui.py:551
+#: m811/gui.py:573
 #, python-brace-format
 msgid "Memory position {n}"
 msgstr "Posición de memoria {n}"
 
-#: m811/gui.py:565 m811/gui.py:583
+#: m811/gui.py:587 m811/gui.py:605
 msgid "Lighting"
 msgstr "Iluminación"
 
-#: m811/gui.py:566
+#: m811/gui.py:588
 msgid "Effect"
 msgstr "Efecto"
 
-#: m811/gui.py:571
+#: m811/gui.py:593
 msgid "Brightness"
 msgstr "Brillo"
 
-#: m811/gui.py:574
-msgid "Speed"
-msgstr "Velocidad"
-
-#: m811/gui.py:576
+#: m811/gui.py:598
 msgid "Color"
 msgstr "Color"
 
-#: m811/gui.py:586
+#: m811/gui.py:608
 msgid "Mouse not found"
 msgstr "No se encontró el ratón"
 
-#: m811/gui.py:587
+#: m811/gui.py:609
 msgid "Try again"
 msgstr "Reintentar"
 
-#: m811/gui.py:614
+#: m811/gui.py:636
 msgid ""
 "Wireless: the mouse doesn't send its button settings, so the last ones seen "
 "are shown."
@@ -732,90 +757,90 @@ msgstr ""
 "Inalámbrico: el ratón no envía la configuración de los botones; se muestra "
 "la última conocida."
 
-#: m811/gui.py:674
+#: m811/gui.py:696
 #, python-brace-format
 msgid "Battery {n}%"
 msgstr "Batería {n} %"
 
-#: m811/gui.py:676
+#: m811/gui.py:698
 msgid "Wireless"
 msgstr "Inalámbrico"
 
-#: m811/gui.py:679
+#: m811/gui.py:701
 #, python-brace-format
 msgid "Firmware {version}"
 msgstr "Firmware {version}"
 
-#: m811/gui.py:716
+#: m811/gui.py:738
 #, python-brace-format
 msgid "Macro: {keys}"
 msgstr "Macro: {keys}"
 
-#: m811/gui.py:724
+#: m811/gui.py:746
 msgid "1 button uses the Windows multimedia format, which Linux ignores"
 msgstr "1 botón usa el formato multimedia de Windows, que Linux ignora"
 
-#: m811/gui.py:725
+#: m811/gui.py:747
 #, python-brace-format
 msgid "{n} buttons use the Windows multimedia format, which Linux ignores"
 msgstr "{n} botones usan el formato multimedia de Windows, que Linux ignora"
 
-#: m811/gui.py:732
+#: m811/gui.py:754
 msgid "Converted. Click Apply to save it to the mouse"
 msgstr "Convertido. Pulse Aplicar para guardarlo en el ratón"
 
-#: m811/gui.py:873
+#: m811/gui.py:895
 #, python-brace-format
 msgid "{names} (same function)"
 msgstr "{names} (misma función)"
 
-#: m811/gui.py:888
+#: m811/gui.py:910
 #, python-brace-format
 msgid "Error while saving: {error}"
 msgstr "Error al guardar: {error}"
 
-#: m811/gui.py:907
+#: m811/gui.py:929
 msgid "Saved, but the mouse returned different values"
 msgstr "Guardado, pero el ratón devolvió valores diferentes"
 
-#: m811/gui.py:920
+#: m811/gui.py:942
 msgid "Settings applied"
 msgstr "Configuración aplicada"
 
-#: m811/gui.py:924
+#: m811/gui.py:946
 msgid "M811 profile (*.json)"
 msgstr "Perfil de M811 (*.json)"
 
-#: m811/gui.py:930
+#: m811/gui.py:952
 msgid "m811-profile"
 msgstr "perfil-m811"
 
-#: m811/gui.py:940
+#: m811/gui.py:962
 msgid "Connect the cable once so the app can read the buttons first"
 msgstr ""
 "Conecta el cable una vez para que la aplicación lea primero los botones"
 
-#: m811/gui.py:952
+#: m811/gui.py:974
 msgid "Profile exported"
 msgstr "Perfil exportado"
 
-#: m811/gui.py:953
+#: m811/gui.py:975
 msgid "Export profile"
 msgstr "Exportar perfil"
 
-#: m811/gui.py:968
+#: m811/gui.py:990
 msgid "Profile loaded. Click Apply to save it to the mouse"
 msgstr "Perfil cargado. Pulse Aplicar para guardarlo en el ratón"
 
-#: m811/gui.py:969
+#: m811/gui.py:991
 msgid "Import profile"
 msgstr "Importar perfil"
 
-#: m811/gui.py:972
+#: m811/gui.py:994
 msgid "Restore original settings?"
 msgstr "¿Restaurar la configuración original?"
 
-#: m811/gui.py:973
+#: m811/gui.py:995
 msgid ""
 "Saves to the mouse the settings it had the first time this program was "
 "opened."
@@ -823,26 +848,30 @@ msgstr ""
 "Guarda en el ratón la configuración que tenía la primera vez que se abrió "
 "este programa."
 
-#: m811/gui.py:976 m811/gui.py:998
+#: m811/gui.py:998 m811/gui.py:1020
 msgid "Restore"
 msgstr "Restaurar"
 
-#: m811/gui.py:987
+#: m811/gui.py:1009
 msgid "Original settings restored"
 msgstr "Configuración original restaurada"
 
-#: m811/gui.py:992
+#: m811/gui.py:1014
 msgid "Restore factory defaults?"
 msgstr "¿Restaurar los valores de fábrica?"
 
-#: m811/gui.py:993
+#: m811/gui.py:1015
 msgid ""
 "DPI 1000/2000/4000/8000/26000, 1000 Hz, colorful lighting, side buttons 1–8 "
 "as the number keys and the buttons behind the wheel as DPI +/−. Your button "
 "settings will be lost; export a profile first if you want to keep them."
-msgstr "DPI 1000/2000/4000/8000/26000, 1000 Hz, iluminación de colores, botones laterales 1–8 como las teclas numéricas y los botones detrás de la rueda como DPI +/−. Se perderá la configuración de tus botones; exporta un perfil antes si quieres conservarla."
+msgstr ""
+"DPI 1000/2000/4000/8000/26000, 1000 Hz, iluminación de colores, botones "
+"laterales 1–8 como las teclas numéricas y los botones detrás de la rueda "
+"como DPI +/−. Se perderá la configuración de tus botones; exporta un perfil "
+"antes si quieres conservarla."
 
-#: m811/gui.py:1029
+#: m811/gui.py:1051
 msgid ""
 "Native configurator for the Redragon M811 Aatrox mouse (258a:002e). "
 "Independent project, not affiliated with Redragon."
@@ -850,7 +879,7 @@ msgstr ""
 "Configurador nativo para el ratón Redragon M811 Aatrox (258a:002e). Proyecto "
 "independiente, sin afiliación con Redragon."
 
-#: m811/gui.py:1032
+#: m811/gui.py:1054
 msgid "translator-credits"
 msgstr ""
 
@@ -886,3 +915,6 @@ msgstr "Este archivo no es un perfil de redragon-m811-linux."
 #: m811/profile.py:46
 msgid "The profile is damaged."
 msgstr "El perfil está dañado."
+
+#~ msgid "Macros can only be saved with the cable connected."
+#~ msgstr "Las macros solo se pueden guardar con el cable conectado."

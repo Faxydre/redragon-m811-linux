@@ -10,7 +10,7 @@ BUTTONS = bytes.fromhex("0812000000000000110100001102000011040000110800001110000
 class TestGeneral(unittest.TestCase):
     def test_leitura(self):
         g = General(GENERAL)
-        self.assertEqual(g.polling_hz, 125)
+        self.assertEqual(g.polling_hz, 1000)
         self.assertEqual(g.dpi_levels, [2400] * 5)
         self.assertEqual(g.dpi_color(0), (0x80, 0xFF, 0xFF))
         self.assertEqual(g.led_mode, 3)
