@@ -11,6 +11,7 @@ from . import __version__, profile  # noqa: E402
 from .config import (HID_KEYS, LED_MODES, LEVEL_MAX, MAX_DPI_LEVELS,  # noqa: E402
                      MEDIA, MEDIA_NAMES, MODIFIERS, MOUSE_FUNCS, PALETTE_NAMES, POLLING, T_KEY,
                      T_MEDIA, T_MOUSE, Binding, Buttons, General)
+from .diagram import MouseDiagram  # noqa: E402
 from .device import CONFIG_INTERFACE, DeviceNotFound, Mouse, list_hidraw  # noqa: E402
 import os  # noqa: E402
 
@@ -221,6 +222,14 @@ class Window(Adw.ApplicationWindow):
 
         # Botões
         page = Adw.PreferencesPage()
+        pic = Adw.PreferencesGroup(description="Clique num número para editar o botão. "
+                                               "Posições aproximadas.")
+        self.diagram = MouseDiagram(self.edit_button)
+        pic.add(self.diagram)
+        probe = Gtk.Label(css_classes=["accent"], visible=False)
+        pic.add(probe)
+        self.diagram.accent_probe = probe
+        page.add(pic)
         grp = Adw.PreferencesGroup(title="Botões",
                                    description="Aperte um botão do mouse para encontrá-lo na lista "
                                                "(os cliques esquerdo e direito são ignorados).")
@@ -432,6 +441,7 @@ class Window(Adw.ApplicationWindow):
             return
         if self.stack.get_visible_child_name() != "buttons":
             return
+        self.diagram.highlight(slots)
         for i in slots:
             row = self.button_rows[i]
             row.add_css_class("m811-hit")
