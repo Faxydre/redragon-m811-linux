@@ -3,8 +3,8 @@ import argparse
 import sys
 
 from . import profile
-from .config import (Buttons, General, LED_MODES, LEVEL_MAX, PALETTE_NAMES,
-                     POLLING)
+from .config import (LAYOUT, SLOT_TO_NUMBER, Buttons, General, LED_MODES, LEVEL_MAX,
+                     PALETTE_NAMES, POLLING)
 from .device import DeviceNotFound, Mouse
 
 MODE_BY_NAME = {"streaming": 1, "steady": 2, "breathing": 3}
@@ -27,9 +27,11 @@ def cmd_info(args):
     mode = LED_MODES.get(g.led_mode, f"? ({g.led_mode})")
     print(f"Luz: {mode} | streaming brilho/vel {g.stream} | steady brilho/cor {g.steady}"
           f" | breathing brilho/vel {g.breathing}")
-    print("Botões:")
-    for i in range(len(b)):
-        print(f"  {i + 1:2d}: {b[i].describe()}")
+    print("Botões (numeração da Redragon):")
+    for num, slot, where in LAYOUT:
+        print(f"  {num:2d} {where:<28} {b[slot].describe()}")
+    extra = [i for i in range(len(b)) if i not in SLOT_TO_NUMBER]
+    print("Outras posições da memória:", ", ".join(f"{i + 1}={b[i].describe()}" for i in extra))
 
 
 def cmd_save(args):

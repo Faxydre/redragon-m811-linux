@@ -1,7 +1,8 @@
-"""Ilustração esquemática do M811 (desenho próprio) com os números dos botões.
+"""Ilustração esquemática do M811 (desenho próprio) com a numeração da Redragon.
 
-Duas vistas: de cima (cliques, roda e botões de cima) e o lado esquerdo (painel do polegar).
-Clicar num número chama on_click(índice); highlight() acende números.
+Duas vistas: de cima (cliques, roda e os dois botões atrás dela) e o lado esquerdo
+(grade de 8 teclas numeradas e a tecla basculante). Clicar num número chama
+on_click(número); highlight([números]) acende os números.
 """
 import math
 
@@ -10,20 +11,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
-W, H = 360, 230  # tamanho do desenho em unidades lógicas
-
-# número do botão -> (x, y) do marcador
-MARKERS = {
-    # vista de cima
-    1: (62, 78), 2: (118, 78), 3: (90, 52),
-    11: (66, 42), 14: (90, 98), 15: (90, 118),
-    9: (36, 112), 10: (30, 140),
-    # lado esquerdo (painel do polegar)
-    13: (296, 70), 12: (248, 84),
-    4: (244, 120), 5: (272, 120), 6: (300, 120),
-    7: (258, 150), 8: (286, 150),
-}
-R = 10
+W, H = 400, 250  # tamanho do desenho em unidades lógicas
 
 
 def _rounded_rect(cr, x, y, w, h, r):
@@ -35,20 +23,66 @@ def _rounded_rect(cr, x, y, w, h, r):
     cr.close_path()
 
 
+# número -> forma clicável: ("circle", cx, cy, r) ou ("rect", x, y, w, h)
+SHAPES = {
+    # vista de cima (frente para cima)
+    9: ("circle", 58, 72, 11),
+    10: ("circle", 122, 72, 11),
+    11: ("rect", 82, 34, 16, 36),
+    14: ("rect", 82, 84, 16, 18),
+    15: ("rect", 82, 106, 16, 18),
+}
+# lado esquerdo (frente para a esquerda): grade 4 x 2, pares em cima, ímpares embaixo
+_GX, _GY, _KW, _KH, _GAP = 226, 118, 30, 26, 8
+for _col in range(4):
+    _x = _GX + _col * (_KW + _GAP)
+    SHAPES[2 * _col + 2] = ("rect", _x, _GY, _KW, _KH)
+    SHAPES[2 * _col + 1] = ("rect", _x, _GY + _KH + _GAP, _KW, _KH)
+# tecla basculante acima da grade: frente (12) e trás (13)
+SHAPES[12] = ("rect", 226, 84, 66, 22)
+SHAPES[13] = ("rect", 296, 84, 50, 22)
+
+
+def _path(cr, shape):
+    cr.new_path()
+    if shape[0] == "circle":
+        _, x, y, r = shape
+        cr.arc(x, y, r, 0, 2 * math.pi)
+    else:
+        _, x, y, w, h = shape
+        _rounded_rect(cr, x, y, w, h, 5)
+
+
+def _center(shape):
+    if shape[0] == "circle":
+        return shape[1], shape[2]
+    _, x, y, w, h = shape
+    return x + w / 2, y + h / 2
+
+
+def _inside(shape, px, py):
+    if shape[0] == "circle":
+        _, x, y, r = shape
+        return (px - x) ** 2 + (py - y) ** 2 <= (r + 2) ** 2
+    _, x, y, w, h = shape
+    return x - 2 <= px <= x + w + 2 and y - 2 <= py <= y + h + 2
+
+
 class MouseDiagram(Gtk.DrawingArea):
     def __init__(self, on_click):
         super().__init__(content_height=380, hexpand=True)
         self.on_click = on_click
         self.lit = {}
+        self.hover = None
+        self.accent_probe = None
         self.set_draw_func(self._draw)
         click = Gtk.GestureClick()
         click.connect("released", self._on_release)
         self.add_controller(click)
         motion = Gtk.EventControllerMotion()
         motion.connect("motion", self._on_motion)
+        motion.connect("leave", lambda *_: self._set_hover(None))
         self.add_controller(motion)
-        self.hover = None
-        self.accent_probe = None
 
     # ------------------------------------------------------------ geometria
     def _transform(self, width, height):
@@ -58,8 +92,8 @@ class MouseDiagram(Gtk.DrawingArea):
     def _hit(self, x, y):
         s, ox, oy = self._transform(self.get_width(), self.get_height())
         lx, ly = (x - ox) / s, (y - oy) / s
-        for num, (mx, my) in MARKERS.items():
-            if (lx - mx) ** 2 + (ly - my) ** 2 <= (R + 3) ** 2:
+        for num, shape in SHAPES.items():
+            if _inside(shape, lx, ly):
                 return num
         return None
 
@@ -67,19 +101,20 @@ class MouseDiagram(Gtk.DrawingArea):
     def _on_release(self, _g, _n, x, y):
         num = self._hit(x, y)
         if num:
-            self.on_click(num - 1)
+            self.on_click(num)
 
-    def _on_motion(self, _c, x, y):
-        num = self._hit(x, y)
+    def _set_hover(self, num):
         if num != self.hover:
             self.hover = num
             self.set_cursor_from_name("pointer" if num else None)
             self.set_tooltip_text(f"Botão {num}" if num else None)
             self.queue_draw()
 
-    def highlight(self, slots, ms=1500):
-        for i in slots:
-            num = i + 1
+    def _on_motion(self, _c, x, y):
+        self._set_hover(self._hit(x, y))
+
+    def highlight(self, numbers, ms=1500):
+        for num in numbers:
             self.lit[num] = self.lit.get(num, 0) + 1
 
             def off(n=num):
@@ -92,6 +127,13 @@ class MouseDiagram(Gtk.DrawingArea):
         self.queue_draw()
 
     # ------------------------------------------------------------ desenho
+    def _accent(self):
+        # cor de destaque do tema atual (respeita temas personalizados)
+        if self.accent_probe is not None:
+            c = self.accent_probe.get_color()
+            return c.red, c.green, c.blue
+        return 0.88, 0.11, 0.14
+
     def _draw(self, _area, cr, width, height):
         fg = self.get_color()
         s, ox, oy = self._transform(width, height)
@@ -104,97 +146,75 @@ class MouseDiagram(Gtk.DrawingArea):
         cr.set_line_width(1.6)
 
         # --- vista de cima
+        cr.new_path()
         cr.move_to(90, 14)
-        cr.curve_to(140, 14, 150, 60, 148, 110)
-        cr.curve_to(146, 170, 128, 210, 90, 214)
-        cr.curve_to(52, 210, 26, 175, 22, 120)
-        cr.curve_to(20, 60, 40, 14, 90, 14)
+        cr.curve_to(140, 14, 152, 60, 150, 112)
+        cr.curve_to(148, 175, 130, 222, 90, 226)
+        cr.curve_to(50, 222, 28, 180, 26, 120)
+        cr.curve_to(24, 60, 40, 14, 90, 14)
         cr.close_path()
         ink(0.08)
         cr.fill_preserve()
         ink(0.55)
         cr.stroke()
-        # divisão dos cliques
         cr.move_to(90, 14)
-        cr.line_to(90, 128)
-        cr.move_to(26, 92)
-        cr.curve_to(60, 132, 120, 132, 146, 92)
+        cr.line_to(90, 132)
+        cr.move_to(28, 100)
+        cr.curve_to(60, 140, 120, 140, 150, 100)
         ink(0.35)
         cr.stroke()
-        # roda
-        _rounded_rect(cr, 83, 30, 14, 34, 6)
-        ink(0.25)
-        cr.fill_preserve()
-        ink(0.6)
-        cr.stroke()
-        # botões atrás da roda
-        for y in (90, 110):
-            _rounded_rect(cr, 83, y, 14, 16, 4)
-            ink(0.18)
-            cr.fill()
-        # botões do canto esquerdo
-        for (x, y) in ((36, 112), (30, 140)):
-            cr.new_path()
-            cr.arc(x, y, 7, 0, 2 * math.pi)
-            ink(0.18)
-            cr.fill()
 
-        # --- lado esquerdo
-        cr.move_to(196, 170)
-        cr.curve_to(196, 90, 230, 40, 300, 40)
-        cr.curve_to(342, 40, 352, 80, 350, 120)
-        cr.curve_to(348, 160, 340, 180, 330, 190)
-        cr.line_to(206, 190)
-        cr.curve_to(198, 188, 196, 180, 196, 170)
+        # --- lado esquerdo (frente à esquerda)
+        cr.new_path()
+        cr.move_to(204, 200)
+        cr.curve_to(198, 120, 220, 64, 290, 52)
+        cr.curve_to(350, 42, 384, 70, 388, 120)
+        cr.curve_to(392, 170, 380, 196, 366, 210)
+        cr.line_to(214, 210)
+        cr.curve_to(207, 209, 204, 205, 204, 200)
         cr.close_path()
         ink(0.08)
         cr.fill_preserve()
         ink(0.55)
         cr.stroke()
-        # painel do polegar
-        _rounded_rect(cr, 228, 60, 92, 106, 14)
-        ink(0.12)
-        cr.fill_preserve()
-        ink(0.35)
-        cr.stroke()
+        # área do polegar
+        _rounded_rect(cr, 216, 76, 142, 114, 14)
+        ink(0.06)
+        cr.fill()
 
         # legendas
         cr.select_font_face("Sans")
         cr.set_font_size(10)
         ink(0.55)
-        for text, x in (("vista de cima", 90), ("lado esquerdo", 274)):
+        for text, x in (("vista de cima", 90), ("lado esquerdo (frente à esquerda)", 296)):
             cr.new_path()
             ext = cr.text_extents(text)
-            cr.move_to(x - ext.width / 2, 228)
+            cr.move_to(x - ext.width / 2, 246)
             cr.show_text(text)
 
-        # marcadores
+        # botões
         accent = self._accent()
-        cr.set_font_size(9.5)
-        for num, (x, y) in MARKERS.items():
-            lit = num in self.lit
-            cr.new_path()
-            cr.arc(x, y, R, 0, 2 * math.pi)
-            if lit:
+        cr.set_font_size(11)
+        for num, shape in SHAPES.items():
+            _path(cr, shape)
+            if num in self.lit:
                 cr.set_source_rgba(*accent, 1)
             elif num == self.hover:
-                ink(0.45)
+                ink(0.4)
             else:
-                cr.set_source_rgba(0.12, 0.12, 0.14, 0.92)
+                cr.set_source_rgba(0.11, 0.11, 0.13, 0.95)
             cr.fill_preserve()
             ink(0.7)
             cr.set_line_width(1.2)
             cr.stroke()
-            cr.set_source_rgba(1, 1, 1, 1)
+            cx, cy = _center(shape)
             text = str(num)
+            cr.new_path()
             ext = cr.text_extents(text)
-            cr.move_to(x - ext.width / 2 - ext.x_bearing, y + ext.height / 2)
+            cr.move_to(cx - ext.width / 2 - ext.x_bearing, cy + ext.height / 2)
+            if num in self.lit:
+                cr.set_source_rgba(0, 0, 0, 1)
+            else:
+                cr.set_source_rgba(1, 0.42, 0.2, 1)  # números laranja como no mouse
             cr.show_text(text)
             cr.new_path()
-
-    def _accent(self):
-        # cor de destaque do tema atual (respeita temas personalizados)
-        if self.accent_probe is not None:
-            c = self.accent_probe.get_color()
-            return c.red, c.green, c.blue
-        return 0.88, 0.11, 0.14

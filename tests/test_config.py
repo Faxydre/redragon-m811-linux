@@ -40,6 +40,16 @@ class TestGeneral(unittest.TestCase):
         self.assertEqual(g.bytes()[13:15], b"\x07\x02")
 
 
+class TestLayout(unittest.TestCase):
+    def test_numeracao_redragon(self):
+        from m811.config import LAYOUT, NUMBER_TO_SLOT
+        self.assertEqual(sorted(n for n, _, _ in LAYOUT), list(range(1, 16)))
+        self.assertEqual(len({s for _, s, _ in LAYOUT}), 15)
+        # tecla lateral 1 = posição 9 (Volume − na captura do programa oficial)
+        self.assertEqual(Buttons(BUTTONS)[NUMBER_TO_SLOT[1]].describe(), "Volume −")
+        self.assertEqual(Buttons(BUTTONS)[NUMBER_TO_SLOT[9]].describe(), "Clique esquerdo")
+
+
 class TestButtons(unittest.TestCase):
     def test_leitura(self):
         b = Buttons(BUTTONS)

@@ -52,7 +52,20 @@ e zera o valor do nível.
 
 ## Bloco de botões (`0x12`)
 
-20 entradas de 4 bytes a partir do offset 8. A entrada *i* é o "botão *i*+1" do programa oficial.
+20 entradas de 4 bytes a partir do offset 8. A ordem **não** é a numeração da Redragon;
+a correspondência vem do `Cfg.ini` do programa oficial (`Kn_1=tipo,função,0,posição`):
+
+| Nº Redragon | Posição (1–20) | Onde fica | Padrão de fábrica |
+|---|---|---|---|
+| 1–8 | 9–16 | teclas laterais numeradas (grade 4×2) | teclas "1"…"8" |
+| 9 | 1 | clique esquerdo | clique esquerdo |
+| 10 | 2 | clique direito | clique direito |
+| 11 | 3 | roda | clique do meio |
+| 12 | 5 | basculante lateral, frente | avançar |
+| 13 | 4 | basculante lateral, trás | voltar |
+| 14 | 6 | atrás da roda, primeiro | DPI+ |
+| 15 | 7 | atrás da roda, segundo | DPI− |
+| 16 | 8 | sem botão físico conhecido | ciclo de DPI? |
 
 | Tipo | Formato | Exemplo |
 |---|---|---|

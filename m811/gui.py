@@ -8,7 +8,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from . import __version__, profile  # noqa: E402
-from .config import (HID_KEYS, LED_MODES, LEVEL_MAX, MAX_DPI_LEVELS,  # noqa: E402
+from .config import (HID_KEYS, LAYOUT, NUMBER_TO_SLOT, SLOT_TO_NUMBER, LED_MODES, LEVEL_MAX, MAX_DPI_LEVELS,  # noqa: E402
                      MEDIA, MEDIA_NAMES, MODIFIERS, MOUSE_FUNCS, PALETTE_NAMES, POLLING, T_KEY,
                      T_MEDIA, T_MOUSE, Binding, Buttons, General)
 from .diagram import MouseDiagram  # noqa: E402
@@ -16,7 +16,6 @@ from .device import CONFIG_INTERFACE, DeviceNotFound, Mouse, list_hidraw  # noqa
 import os  # noqa: E402
 
 APP_ID = "io.github.rhayannss.RedragonM811"
-VISIBLE_BUTTONS = 15  # o M811 tem 15 botões; os espaços 16–20 ficam em "Outros"
 
 POLLING_LIST = sorted(POLLING.values())
 KEY_LIST = sorted(HID_KEYS.items(), key=lambda kv: kv[0])
@@ -40,8 +39,8 @@ def _string_list(items):
 class ButtonDialog(Adw.Dialog):
     KIND_MOUSE, KIND_KEY, KIND_MEDIA, KIND_KEEP = range(4)
 
-    def __init__(self, index, binding, on_done):
-        super().__init__(title=f"Botão {index + 1}", content_width=420)
+    def __init__(self, title, binding, on_done):
+        super().__init__(title=title, content_width=420)
         self.original = binding
         self.on_done = on_done
 
@@ -223,8 +222,8 @@ class Window(Adw.ApplicationWindow):
         # Botões
         page = Adw.PreferencesPage()
         pic = Adw.PreferencesGroup(description="Clique num número para editar o botão. "
-                                               "Posições aproximadas.")
-        self.diagram = MouseDiagram(self.edit_button)
+                                               "A numeração é a mesma da Redragon.")
+        self.diagram = MouseDiagram(lambda num: self.edit_button(NUMBER_TO_SLOT[num]))
         pic.add(self.diagram)
         probe = Gtk.Label(css_classes=["accent"], visible=False)
         pic.add(probe)
@@ -233,20 +232,31 @@ class Window(Adw.ApplicationWindow):
         grp = Adw.PreferencesGroup(title="Botões",
                                    description="Aperte um botão do mouse para encontrá-lo na lista "
                                                "(os cliques esquerdo e direito são ignorados).")
-        self.button_rows = []
-        for i in range(20):
-            row = Adw.ActionRow(title=f"Botão {i + 1}", activatable=True)
+        # linhas indexadas pela posição na memória, exibidas na ordem da Redragon
+        self.button_rows = [None] * 20
+        self.button_titles = {}
+        for num, slot, where in LAYOUT:
+            title = f"{num} · {where}"
+            row = Adw.ActionRow(title=title, activatable=True)
             row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
-            row.connect("activated", lambda _r, i=i: self.edit_button(i))
-            self.button_rows.append(row)
-            if i < VISIBLE_BUTTONS:
-                grp.add(row)
+            row.connect("activated", lambda _r, s=slot: self.edit_button(s))
+            self.button_rows[slot] = row
+            self.button_titles[slot] = title
+            grp.add(row)
         page.add(grp)
         others = Adw.PreferencesGroup()
-        exp = Adw.ExpanderRow(title="Outros espaços",
-                              subtitle="Posições 16–20 da memória do mouse")
-        for row in self.button_rows[VISIBLE_BUTTONS:]:
-            exp.add_row(row)
+        exp = Adw.ExpanderRow(title="Outras posições da memória",
+                              subtitle="Sem botão físico conhecido (a 8 é o 16º botão do "
+                                       "programa oficial)")
+        for slot in range(20):
+            if self.button_rows[slot] is None:
+                title = f"Posição {slot + 1} da memória"
+                row = Adw.ActionRow(title=title, activatable=True)
+                row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
+                row.connect("activated", lambda _r, s=slot: self.edit_button(s))
+                self.button_rows[slot] = row
+                self.button_titles[slot] = title
+                exp.add_row(row)
         others.add(exp)
         page.add(others)
         self.stack.add_titled_with_icon(page, "buttons", "Botões", "input-keyboard-symbolic")
@@ -354,7 +364,7 @@ class Window(Adw.ApplicationWindow):
         def done(binding):
             self.buttons[i] = binding
             self.button_rows[i].set_subtitle(binding.describe())
-        ButtonDialog(i, self.buttons[i], done).present(self)
+        ButtonDialog(self.button_titles[i], self.buttons[i], done).present(self)
 
     def _collect(self):
         g = General(self.general.bytes())
@@ -441,16 +451,15 @@ class Window(Adw.ApplicationWindow):
             return
         if self.stack.get_visible_child_name() != "buttons":
             return
-        self.diagram.highlight(slots)
+        self.diagram.highlight([SLOT_TO_NUMBER[i] for i in slots if i in SLOT_TO_NUMBER])
         for i in slots:
             row = self.button_rows[i]
             row.add_css_class("m811-hit")
             GLib.timeout_add(1500, lambda r=row: (r.remove_css_class("m811-hit"), False)[1])
         first = self.button_rows[slots[0]]
         first.grab_focus()
-        names = ", ".join(str(i + 1) for i in slots)
-        self.toast(f"Botão {names}" if len(slots) == 1 else
-                   f"Botões {names} (mesma função)")
+        names = ", ".join(self.button_titles[i] for i in slots)
+        self.toast(names if len(slots) == 1 else f"{names} (mesma função)")
 
     # ---------------------------------------------------------- ações
     def toast(self, msg):

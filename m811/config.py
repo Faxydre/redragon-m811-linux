@@ -157,6 +157,19 @@ class General:
 N_BUTTONS = 20
 OFF_BUTTONS = 8
 
+# Numeração da Redragon (impressa nas teclas laterais e usada no programa oficial)
+# -> posição na memória do mouse. Tirado do Cfg.ini do programa oficial (K1..K16).
+#   (número, posição, onde fica)
+LAYOUT = [
+    (1, 8, "Lateral 1"), (2, 9, "Lateral 2"), (3, 10, "Lateral 3"), (4, 11, "Lateral 4"),
+    (5, 12, "Lateral 5"), (6, 13, "Lateral 6"), (7, 14, "Lateral 7"), (8, 15, "Lateral 8"),
+    (9, 0, "Clique esquerdo"), (10, 1, "Clique direito"), (11, 2, "Roda"),
+    (12, 4, "Basculante lateral, frente"), (13, 3, "Basculante lateral, trás"),
+    (14, 5, "Atrás da roda, primeiro"), (15, 6, "Atrás da roda, segundo"),
+]
+SLOT_TO_NUMBER = {slot: num for num, slot, _ in LAYOUT}
+NUMBER_TO_SLOT = {num: slot for num, slot, _ in LAYOUT}
+
 T_MOUSE = 0x11
 T_KEY = 0x21
 T_MEDIA = 0x22
