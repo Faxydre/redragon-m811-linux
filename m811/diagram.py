@@ -14,6 +14,44 @@ from gi.repository import GLib, Gtk  # noqa: E402
 W, H = 400, 250  # tamanho do desenho em unidades lógicas
 R = 10            # raio das bolinhas numeradas
 
+# ---------------------------------------------------------------- contornos
+# vista de cima, frente para cima: frente reta, aba do polegar à esquerda,
+# aba menor à direita e traseira em "V"
+TOP_BODY = [
+    (56, 14), (126, 14), (140, 26), (144, 92), (158, 116), (154, 150),
+    (132, 204), (94, 236), (64, 218), (44, 192), (22, 172), (18, 140),
+    (30, 116), (38, 98), (42, 28),
+]
+TOP_SEAM_L = [(82, 130), (62, 130), (40, 108)]   # fim do clique esquerdo
+TOP_SEAM_R = [(102, 130), (122, 130), (146, 104)]  # fim do clique direito
+TOP_CHANNEL = (80, 18, 24, 114)                   # canal da roda e dos botões 14/15
+
+# lado esquerdo, frente para a esquerda: frente baixa, corcova atrás,
+# traseira caindo e a base do polegar saliente
+SIDE_BODY = [
+    (200, 200), (196, 150), (206, 116), (236, 94), (300, 82), (350, 76),
+    (374, 90), (386, 120), (388, 168), (396, 198), (382, 208), (212, 208),
+]
+SIDE_PANEL = [(240, 100), (366, 92), (372, 192), (246, 198)]  # painel do polegar
+
+# número -> forma clicável: ("circle", cx, cy, r) ou ("rect", x, y, w, h)
+SHAPES = {
+    9: ("circle", 60, 72, 11),
+    10: ("circle", 124, 72, 11),
+    11: ("rect", 84, 28, 16, 42),
+    14: ("rect", 84, 80, 16, 18),
+    15: ("rect", 84, 102, 16, 18),
+}
+# grade 4 x 2: pares em cima, ímpares embaixo (frente à esquerda)
+_GX, _GY, _KW, _KH, _GAP = 250, 134, 26, 24, 8
+for _col in range(4):
+    _x = _GX + _col * (_KW + _GAP)
+    SHAPES[2 * _col + 2] = ("rect", _x, _GY, _KW, _KH)
+    SHAPES[2 * _col + 1] = ("rect", _x, _GY + _KH + _GAP, _KW, _KH)
+# basculante acima da grade: frente (12, texturizada) e trás (13, pontuda)
+SHAPES[12] = ("rect", 250, 106, 56, 20)
+SHAPES[13] = ("rect", 310, 103, 62, 22)
+
 
 def _rounded_rect(cr, x, y, w, h, r):
     cr.new_sub_path()
@@ -24,34 +62,43 @@ def _rounded_rect(cr, x, y, w, h, r):
     cr.close_path()
 
 
-# número -> forma clicável: ("circle", cx, cy, r) ou ("rect", x, y, w, h)
-SHAPES = {
-    # vista de cima (frente para cima)
-    9: ("circle", 58, 72, 11),
-    10: ("circle", 122, 72, 11),
-    11: ("rect", 82, 34, 16, 36),
-    14: ("rect", 82, 84, 16, 18),
-    15: ("rect", 82, 106, 16, 18),
-}
-# lado esquerdo (frente para a esquerda): grade 4 x 2, pares em cima, ímpares embaixo
-_GX, _GY, _KW, _KH, _GAP = 226, 118, 30, 26, 8
-for _col in range(4):
-    _x = _GX + _col * (_KW + _GAP)
-    SHAPES[2 * _col + 2] = ("rect", _x, _GY, _KW, _KH)
-    SHAPES[2 * _col + 1] = ("rect", _x, _GY + _KH + _GAP, _KW, _KH)
-# tecla basculante acima da grade: frente (12) e trás (13)
-SHAPES[12] = ("rect", 226, 84, 66, 22)
-SHAPES[13] = ("rect", 296, 84, 50, 22)
+def _poly(cr, pts, r=6):
+    """Polígono fechado com cantos levemente arredondados."""
+    cr.new_path()
+    n = len(pts)
+    for i in range(n):
+        p0, p1, p2 = pts[i - 1], pts[i], pts[(i + 1) % n]
+        d1 = math.hypot(p1[0] - p0[0], p1[1] - p0[1]) or 1
+        d2 = math.hypot(p2[0] - p1[0], p2[1] - p1[1]) or 1
+        k1, k2 = min(r, d1 / 2) / d1, min(r, d2 / 2) / d2
+        a = (p1[0] - (p1[0] - p0[0]) * k1, p1[1] - (p1[1] - p0[1]) * k1)
+        b = (p1[0] + (p2[0] - p1[0]) * k2, p1[1] + (p2[1] - p1[1]) * k2)
+        if i == 0:
+            cr.move_to(*a)
+        else:
+            cr.line_to(*a)
+        cr.curve_to(p1[0], p1[1], p1[0], p1[1], *b)
+    cr.close_path()
 
 
-def _path(cr, shape):
+def _polyline(cr, pts):
+    cr.new_path()
+    cr.move_to(*pts[0])
+    for p in pts[1:]:
+        cr.line_to(*p)
+
+
+def _key_path(cr, num, shape):
     cr.new_path()
     if shape[0] == "circle":
-        _, x, y, r = shape
-        cr.arc(x, y, r, 0, 2 * math.pi)
+        return
+    _, x, y, w, h = shape
+    if num == 13:
+        # parte de trás da basculante, com a ponta voltada para trás
+        _poly(cr, [(x, y + 3), (x + w - 12, y), (x + w, y + h / 2),
+                   (x + w - 12, y + h), (x, y + h - 2)], 4)
     else:
-        _, x, y, w, h = shape
-        _rounded_rect(cr, x, y, w, h, 5)
+        _rounded_rect(cr, x, y, w, h, 4)
 
 
 def _center(shape):
@@ -140,48 +187,40 @@ class MouseDiagram(Gtk.DrawingArea):
         s, ox, oy = self._transform(width, height)
         cr.translate(ox, oy)
         cr.scale(s, s)
+        cr.set_line_join(1)  # ROUND
 
         def ink(alpha):
             cr.set_source_rgba(fg.red, fg.green, fg.blue, alpha)
 
-        cr.set_line_width(1.6)
+        def body(pts, r):
+            _poly(cr, pts, r)
+            ink(0.08)
+            cr.fill_preserve()
+            ink(0.55)
+            cr.set_line_width(1.6)
+            cr.stroke()
 
         # --- vista de cima
-        cr.new_path()
-        cr.move_to(90, 14)
-        cr.curve_to(140, 14, 152, 60, 150, 112)
-        cr.curve_to(148, 175, 130, 222, 90, 226)
-        cr.curve_to(50, 222, 28, 180, 26, 120)
-        cr.curve_to(24, 60, 40, 14, 90, 14)
-        cr.close_path()
-        ink(0.08)
+        body(TOP_BODY, 10)
+        for seam in (TOP_SEAM_L, TOP_SEAM_R):
+            _polyline(cr, seam)
+            ink(0.35)
+            cr.set_line_width(1.2)
+            cr.stroke()
+        _rounded_rect(cr, *TOP_CHANNEL, 6)
+        ink(0.12)
         cr.fill_preserve()
-        ink(0.55)
-        cr.stroke()
-        cr.move_to(90, 14)
-        cr.line_to(90, 132)
-        cr.move_to(28, 100)
-        cr.curve_to(60, 140, 120, 140, 150, 100)
         ink(0.35)
         cr.stroke()
 
-        # --- lado esquerdo (frente à esquerda)
-        cr.new_path()
-        cr.move_to(204, 200)
-        cr.curve_to(198, 120, 220, 64, 290, 52)
-        cr.curve_to(350, 42, 384, 70, 388, 120)
-        cr.curve_to(392, 170, 380, 196, 366, 210)
-        cr.line_to(214, 210)
-        cr.curve_to(207, 209, 204, 205, 204, 200)
-        cr.close_path()
-        ink(0.08)
+        # --- lado esquerdo
+        body(SIDE_BODY, 12)
+        _poly(cr, SIDE_PANEL, 14)
+        ink(0.07)
         cr.fill_preserve()
-        ink(0.55)
+        ink(0.3)
+        cr.set_line_width(1.0)
         cr.stroke()
-        # área do polegar
-        _rounded_rect(cr, 216, 76, 142, 114, 14)
-        ink(0.06)
-        cr.fill()
 
         # legendas
         cr.select_font_face("Sans")
@@ -190,18 +229,27 @@ class MouseDiagram(Gtk.DrawingArea):
         for text, x in (("vista de cima", 90), ("lado esquerdo (frente à esquerda)", 296)):
             cr.new_path()
             ext = cr.text_extents(text)
-            cr.move_to(x - ext.width / 2, 246)
+            cr.move_to(x - ext.width / 2, 248)
             cr.show_text(text)
 
         # teclas (formato real, desenhadas de leve)
         for num, shape in SHAPES.items():
-            if shape[0] == "rect":
-                _path(cr, shape)
-                ink(0.14)
-                cr.fill_preserve()
-                ink(0.35)
-                cr.set_line_width(1.0)
-                cr.stroke()
+            if shape[0] != "rect":
+                continue
+            _key_path(cr, num, shape)
+            ink(0.16)
+            cr.fill_preserve()
+            ink(0.4)
+            cr.set_line_width(1.0)
+            cr.stroke()
+        # textura da parte da frente da basculante
+        _, x, y, w, h = SHAPES[12]
+        ink(0.3)
+        for i in range(6):
+            for j in range(2):
+                cr.new_path()
+                cr.arc(x + 9 + i * 7.5, y + 7 + j * 6, 0.9, 0, 2 * math.pi)
+                cr.fill()
 
         # marcadores numerados (bolinha escura com número branco)
         accent = self._accent()
@@ -220,9 +268,13 @@ class MouseDiagram(Gtk.DrawingArea):
             ink(0.7)
             cr.set_line_width(1.2)
             cr.stroke()
-            cr.set_source_rgba(0, 0, 0, 1) if num in self.lit else cr.set_source_rgba(1, 1, 1, 1)
+            if num in self.lit:
+                cr.set_source_rgba(0, 0, 0, 1)
+            else:
+                cr.set_source_rgba(1, 1, 1, 1)
             text = str(num)
             ext = cr.text_extents(text)
+            cr.new_path()
             cr.move_to(x - ext.width / 2 - ext.x_bearing, y + ext.height / 2)
             cr.show_text(text)
             cr.new_path()
