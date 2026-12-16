@@ -8,7 +8,7 @@ url="https://github.com/rhayannss/redragon-m811-linux"
 license=('GPL-3.0-or-later')
 depends=('python' 'python-gobject' 'gtk4' 'libadwaita')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('fe037d3a7d08e8146703e8e292ef2e95e15ddf6931a5357455b9260b6156fc3f')
+sha256sums=('9c6b591dbd5c244a2ca2c5a035cdb0f24cc389901047ca6d5ff0957aa0ff7da0')
 
 package() {
   cd "$pkgname-$pkgver"
