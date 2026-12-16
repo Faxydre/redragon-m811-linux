@@ -47,6 +47,39 @@ def set_enabled(on):
         json.dump(data, f, indent=2)
 
 
+SERVICE = "redragon-m811-battery.service"
+
+
+def _systemctl(*args):
+    import subprocess
+    try:
+        return subprocess.run(["systemctl", "--user", *args, SERVICE], capture_output=True,
+                              text=True, timeout=15)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+
+def service_enabled():
+    """O serviço está ativado para iniciar com a sessão?"""
+    r = _systemctl("is-enabled")
+    return bool(r and r.stdout.strip() == "enabled")
+
+
+def set_service(on):
+    """Liga (e inicia agora) ou desliga (e para agora) o serviço. Devolve True se deu certo."""
+    set_enabled(on)
+    if on:
+        # "unmask" desfaz o bloqueio abaixo; "enable --now" ativa e já inicia
+        _systemctl("unmask")
+        r = _systemctl("enable", "--now")
+    else:
+        # o "make install" ativa o serviço para todos os usuários (--global), e isso o
+        # usuário não desfaz com "disable"; "mask" bloqueia só para ele
+        _systemctl("disable", "--now")
+        r = _systemctl("mask")
+    return bool(r and r.returncode == 0)
+
+
 def official_app_running():
     """O programa oficial (Wine) também fala com o mouse; não dá para travar com ele."""
     for pid in os.listdir("/proc"):

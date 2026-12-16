@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: redragon-m811-linux\n"
 "Report-Msgid-Bugs-To: https://github.com/rhayannss/redragon-m811-linux/"
 "issues\n"
-"POT-Creation-Date: 2026-12-16 13:31-0300\n"
+"POT-Creation-Date: 2026-12-16 13:33-0300\n"
 "PO-Revision-Date: 2026-12-16 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Italian\n"
@@ -16,32 +16,33 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: m811/battery.py:120
+#: m811/battery.py:153
 msgid "Mouse battery critically low"
 msgstr "Batteria del mouse quasi scarica"
 
-#: m811/battery.py:121 m811/battery.py:143
+#: m811/battery.py:154 m811/battery.py:176
 msgid "Mouse battery low"
 msgstr "Batteria del mouse scarica"
 
-#: m811/battery.py:122 m811/battery.py:144
+#: m811/battery.py:155 m811/battery.py:177
 #, python-brace-format
 msgid "The Redragon M811 battery is at {n}%. Connect the cable to charge it."
-msgstr "La batteria del Redragon M811 è al {n}%. Collega il cavo per ricaricarla."
+msgstr ""
+"La batteria del Redragon M811 è al {n}%. Collega il cavo per ricaricarla."
 
-#: m811/battery.py:134
+#: m811/battery.py:167
 msgid "Warns when the mouse battery is low."
 msgstr "Avvisa quando la batteria del mouse è scarica."
 
-#: m811/battery.py:135
+#: m811/battery.py:168
 msgid "check once and exit"
 msgstr "controlla una volta ed esce"
 
-#: m811/battery.py:136
+#: m811/battery.py:169
 msgid "send a test notification"
 msgstr "invia una notifica di prova"
 
-#: m811/cli.py:25 m811/cli.py:47 m811/gui.py:660
+#: m811/cli.py:25 m811/cli.py:47 m811/gui.py:662
 msgid ""
 "Wireless: the mouse doesn't send its button settings. Connect the cable once "
 "so the app can read them."
@@ -59,7 +60,7 @@ msgstr "Dispositivo: {path} (258a:{pid})  firmware {fw}"
 msgid "Wireless, battery {n}%"
 msgstr "Wireless, batteria {n}%"
 
-#: m811/cli.py:39 m811/gui.py:721
+#: m811/cli.py:39 m811/gui.py:723
 msgid "Wired"
 msgstr "Via cavo"
 
@@ -95,7 +96,7 @@ msgstr "Profilo salvato in {path}"
 msgid "Profile written to the mouse."
 msgstr "Profilo scritto sul mouse."
 
-#: m811/cli.py:86 m811/gui.py:1055
+#: m811/cli.py:86 m811/gui.py:1059
 msgid "Factory defaults restored"
 msgstr "Impostazioni di fabbrica ripristinate"
 
@@ -490,7 +491,7 @@ msgstr "lato sinistro (parte anteriore a sinistra)"
 msgid "top view"
 msgstr "vista dall'alto"
 
-#: m811/gui.py:60 m811/gui.py:1018 m811/gui.py:1048
+#: m811/gui.py:60 m811/gui.py:1020 m811/gui.py:1052
 msgid "Cancel"
 msgstr "Annulla"
 
@@ -589,7 +590,7 @@ msgstr "Premi il tasto sulla tastiera"
 msgid "Hold {key}"
 msgstr "Tieni premuto {key}"
 
-#: m811/gui.py:273 m811/gui.py:617
+#: m811/gui.py:273 m811/gui.py:619
 msgid "Speed"
 msgstr "Velocità"
 
@@ -671,22 +672,22 @@ msgid "Language"
 msgstr "Lingua"
 
 #: m811/gui.py:471
-msgid "Low battery warning"
-msgstr "Avviso batteria scarica"
+msgid "Low battery warning (works with the app closed)"
+msgstr "Avviso batteria scarica (funziona ad app chiusa)"
 
-#: m811/gui.py:474
+#: m811/gui.py:475
 msgid "About"
 msgstr "Informazioni"
 
-#: m811/gui.py:478
+#: m811/gui.py:479
 msgid "Convert"
 msgstr "Converti"
 
-#: m811/gui.py:490
+#: m811/gui.py:491
 msgid "Apply"
 msgstr "Applica"
 
-#: m811/gui.py:537
+#: m811/gui.py:539
 msgid ""
 "From 50 to 26000, in steps of 50. The mouse's DPI button cycles through the "
 "active levels."
@@ -694,43 +695,43 @@ msgstr ""
 "Da 50 a 26000, a passi di 50. Il pulsante DPI del mouse scorre tra i livelli "
 "attivi."
 
-#: m811/gui.py:540
+#: m811/gui.py:542
 msgid "Active levels"
 msgstr "Livelli attivi"
 
-#: m811/gui.py:546
+#: m811/gui.py:548
 #, python-brace-format
 msgid "Level {n}"
 msgstr "Livello {n}"
 
-#: m811/gui.py:549
+#: m811/gui.py:551
 msgid "Light color for this level"
 msgstr "Colore della luce per questo livello"
 
-#: m811/gui.py:556
+#: m811/gui.py:558
 msgid "Report rate"
 msgstr "Frequenza di polling"
 
-#: m811/gui.py:557
+#: m811/gui.py:559
 msgid "Polling rate"
 msgstr "Frequenza di polling"
 
-#: m811/gui.py:561
+#: m811/gui.py:563
 msgid "Performance"
 msgstr "Prestazioni"
 
-#: m811/gui.py:565
+#: m811/gui.py:567
 msgid ""
 "Click a number to edit that button. The numbering is the same as Redragon's."
 msgstr ""
 "Fai clic su un numero per modificare quel pulsante. La numerazione è la "
 "stessa di Redragon."
 
-#: m811/gui.py:573 m811/gui.py:604
+#: m811/gui.py:575 m811/gui.py:606
 msgid "Buttons"
 msgstr "Pulsanti"
 
-#: m811/gui.py:574
+#: m811/gui.py:576
 msgid ""
 "Press a button on the mouse to find it in the list (left and right clicks "
 "are ignored)."
@@ -738,47 +739,47 @@ msgstr ""
 "Premi un pulsante del mouse per trovarlo nell'elenco (i clic sinistro e "
 "destro vengono ignorati)."
 
-#: m811/gui.py:589
+#: m811/gui.py:591
 msgid "Other memory positions"
 msgstr "Altre posizioni di memoria"
 
-#: m811/gui.py:590
+#: m811/gui.py:592
 msgid ""
 "No known physical button (position 8 is the official software's 16th button)"
 msgstr ""
 "Nessun pulsante fisico noto (la posizione 8 è il 16° pulsante del software "
 "ufficiale)"
 
-#: m811/gui.py:594
+#: m811/gui.py:596
 #, python-brace-format
 msgid "Memory position {n}"
 msgstr "Posizione di memoria {n}"
 
-#: m811/gui.py:608 m811/gui.py:626
+#: m811/gui.py:610 m811/gui.py:628
 msgid "Lighting"
 msgstr "Illuminazione"
 
-#: m811/gui.py:609
+#: m811/gui.py:611
 msgid "Effect"
 msgstr "Effetto"
 
-#: m811/gui.py:614
+#: m811/gui.py:616
 msgid "Brightness"
 msgstr "Luminosità"
 
-#: m811/gui.py:619
+#: m811/gui.py:621
 msgid "Color"
 msgstr "Colore"
 
-#: m811/gui.py:629
+#: m811/gui.py:631
 msgid "Mouse not found"
 msgstr "Mouse non trovato"
 
-#: m811/gui.py:630
+#: m811/gui.py:632
 msgid "Try again"
 msgstr "Riprova"
 
-#: m811/gui.py:657
+#: m811/gui.py:659
 msgid ""
 "Wireless: the mouse doesn't send its button settings, so the last ones seen "
 "are shown."
@@ -786,90 +787,90 @@ msgstr ""
 "Wireless: il mouse non invia la configurazione dei pulsanti; viene mostrata "
 "l'ultima nota."
 
-#: m811/gui.py:717
+#: m811/gui.py:719
 #, python-brace-format
 msgid "Battery {n}%"
 msgstr "Batteria {n}%"
 
-#: m811/gui.py:719
+#: m811/gui.py:721
 msgid "Wireless"
 msgstr "Wireless"
 
-#: m811/gui.py:722
+#: m811/gui.py:724
 #, python-brace-format
 msgid "Firmware {version}"
 msgstr "Firmware {version}"
 
-#: m811/gui.py:759
+#: m811/gui.py:761
 #, python-brace-format
 msgid "Macro: {keys}"
 msgstr "Macro: {keys}"
 
-#: m811/gui.py:767
+#: m811/gui.py:769
 msgid "1 button uses the Windows multimedia format, which Linux ignores"
 msgstr "1 pulsante usa il formato multimediale di Windows, che Linux ignora"
 
-#: m811/gui.py:768
+#: m811/gui.py:770
 #, python-brace-format
 msgid "{n} buttons use the Windows multimedia format, which Linux ignores"
 msgstr ""
 "{n} pulsanti usano il formato multimediale di Windows, che Linux ignora"
 
-#: m811/gui.py:775
+#: m811/gui.py:777
 msgid "Converted. Click Apply to save it to the mouse"
 msgstr "Convertito. Fai clic su Applica per salvarlo sul mouse"
 
-#: m811/gui.py:916
+#: m811/gui.py:918
 #, python-brace-format
 msgid "{names} (same function)"
 msgstr "{names} (stessa funzione)"
 
-#: m811/gui.py:931
+#: m811/gui.py:933
 #, python-brace-format
 msgid "Error while saving: {error}"
 msgstr "Errore durante il salvataggio: {error}"
 
-#: m811/gui.py:950
+#: m811/gui.py:952
 msgid "Saved, but the mouse returned different values"
 msgstr "Salvato, ma il mouse ha restituito valori diversi"
 
-#: m811/gui.py:963
+#: m811/gui.py:965
 msgid "Settings applied"
 msgstr "Impostazioni applicate"
 
-#: m811/gui.py:967
+#: m811/gui.py:969
 msgid "M811 profile (*.json)"
 msgstr "Profilo M811 (*.json)"
 
-#: m811/gui.py:973
+#: m811/gui.py:975
 msgid "m811-profile"
 msgstr "profilo-m811"
 
-#: m811/gui.py:983
+#: m811/gui.py:985
 msgid "Connect the cable once so the app can read the buttons first"
 msgstr "Collega prima il cavo una volta perché l'app legga i pulsanti"
 
-#: m811/gui.py:995
+#: m811/gui.py:997
 msgid "Profile exported"
 msgstr "Profilo esportato"
 
-#: m811/gui.py:996
+#: m811/gui.py:998
 msgid "Export profile"
 msgstr "Esporta profilo"
 
-#: m811/gui.py:1011
+#: m811/gui.py:1013
 msgid "Profile loaded. Click Apply to save it to the mouse"
 msgstr "Profilo caricato. Fai clic su Applica per salvarlo sul mouse"
 
-#: m811/gui.py:1012
+#: m811/gui.py:1014
 msgid "Import profile"
 msgstr "Importa profilo"
 
-#: m811/gui.py:1015
+#: m811/gui.py:1017
 msgid "Restore original settings?"
 msgstr "Ripristinare le impostazioni originali?"
 
-#: m811/gui.py:1016
+#: m811/gui.py:1018
 msgid ""
 "Saves to the mouse the settings it had the first time this program was "
 "opened."
@@ -877,28 +878,34 @@ msgstr ""
 "Salva sul mouse le impostazioni che aveva la prima volta che questo "
 "programma è stato aperto."
 
-#: m811/gui.py:1019 m811/gui.py:1049
+#: m811/gui.py:1021 m811/gui.py:1053
 msgid "Restore"
 msgstr "Ripristina"
 
-#: m811/gui.py:1030
+#: m811/gui.py:1032
 msgid "Original settings restored"
 msgstr "Impostazioni originali ripristinate"
 
-#: m811/gui.py:1038
-#, python-brace-format
-msgid "You'll be notified at {low}% and {critical}% (wireless)"
-msgstr "Riceverai un avviso al {low}% e al {critical}% (wireless)"
+#: m811/gui.py:1039
+msgid "Couldn't change the battery service (systemctl --user)"
+msgstr "Impossibile modificare il servizio batteria (systemctl --user)"
 
-#: m811/gui.py:1040
+#: m811/gui.py:1042
+#, python-brace-format
+msgid ""
+"Warning on: you'll be notified at {low}% and {critical}%, even with the app "
+"closed"
+msgstr "Avviso attivo: riceverai un avviso al {low}% e al {critical}%, anche ad app chiusa"
+
+#: m811/gui.py:1044
 msgid "Low battery warning turned off"
 msgstr "Avviso batteria scarica disattivato"
 
-#: m811/gui.py:1043
+#: m811/gui.py:1047
 msgid "Restore factory defaults?"
 msgstr "Ripristinare le impostazioni di fabbrica?"
 
-#: m811/gui.py:1044
+#: m811/gui.py:1048
 msgid ""
 "DPI 1000/2000/4000/8000/26000, 1000 Hz, colorful lighting, side buttons 1–8 "
 "as the number keys and the buttons behind the wheel as DPI +/−. Your button "
@@ -909,7 +916,7 @@ msgstr ""
 "La configurazione dei pulsanti andrà persa; esporta prima un profilo se vuoi "
 "conservarla."
 
-#: m811/gui.py:1080
+#: m811/gui.py:1084
 msgid ""
 "Native configurator for the Redragon M811 Aatrox mouse (258a:002e). "
 "Independent project, not affiliated with Redragon."
@@ -917,7 +924,7 @@ msgstr ""
 "Configuratore nativo per il mouse Redragon M811 Aatrox (258a:002e). Progetto "
 "indipendente, non affiliato a Redragon."
 
-#: m811/gui.py:1083
+#: m811/gui.py:1087
 msgid "translator-credits"
 msgstr ""
 
@@ -953,6 +960,13 @@ msgstr "Questo file non è un profilo di redragon-m811-linux."
 #: m811/profile.py:46
 msgid "The profile is damaged."
 msgstr "Il profilo è danneggiato."
+
+#~ msgid "Low battery warning"
+#~ msgstr "Avviso batteria scarica"
+
+#, python-brace-format
+#~ msgid "You'll be notified at {low}% and {critical}% (wireless)"
+#~ msgstr "Riceverai un avviso al {low}% e al {critical}% (wireless)"
 
 #~ msgid "Macros can only be saved with the cable connected."
 #~ msgstr "Le macro si possono salvare solo con il cavo collegato."

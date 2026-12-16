@@ -468,7 +468,8 @@ class Window(Adw.ApplicationWindow):
             langs.append(i18n.native_name(code), f"win.language::{code}")
         menu.append_submenu(_("Language"), langs)
         section = Gio.Menu()
-        section.append(_("Low battery warning"), "win.battery-warning")
+        section.append(_("Low battery warning (works with the app closed)"),
+                       "win.battery-warning")
         menu.append_section(None, section)
         section = Gio.Menu()
         section.append(_("About"), "win.about")
@@ -512,7 +513,8 @@ class Window(Adw.ApplicationWindow):
         lang.connect("activate", self.on_language)
         self.add_action(lang)
         warn = Gio.SimpleAction.new_stateful("battery-warning", None,
-                                             GLib.Variant("b", battery.enabled()))
+                                             GLib.Variant("b", battery.enabled()
+                                                          and battery.service_enabled()))
         warn.connect("activate", self.on_battery_warning)
         self.add_action(warn)
 
@@ -1033,9 +1035,11 @@ class Window(Adw.ApplicationWindow):
 
     def on_battery_warning(self, action, _param):
         on = not action.get_state().get_boolean()
+        if not battery.set_service(on):
+            self.toast(_("Couldn't change the battery service (systemctl --user)"))
+            return
         action.set_state(GLib.Variant("b", on))
-        battery.set_enabled(on)
-        self.toast(_("You'll be notified at {low}% and {critical}% (wireless)").format(
+        self.toast(_("Warning on: you'll be notified at {low}% and {critical}%, even with the app closed").format(
             low=battery.LOW, critical=battery.CRITICAL) if on
             else _("Low battery warning turned off"))
 

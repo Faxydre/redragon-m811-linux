@@ -21,7 +21,8 @@ Interface em GTK4/libadwaita e uma linha de comando (`m811ctl`).
 - **Sem fio e com cabo**: troca sozinho entre os dois e mostra a bateria no rodapé
 - **Aviso de bateria baixa**: um serviço em segundo plano (`m811-battery`) manda uma
   notificação em 20% e em 10%, mesmo com o app fechado; liga/desliga no menu do app.
-  O `make install` já o ativa; em pacotes: `systemctl --user enable --now redragon-m811-battery`
+  O `make install` já o ativa; a opção do menu liga e desliga o serviço de verdade
+  (`systemctl --user enable` / `disable` + `mask`)
 - **Identificar botão**: aperte um botão do mouse e ele acende na tela
 - **Perfis**: exportar e importar `.json`
 - **Padrão de fábrica**: menu → Restaurar padrão de fábrica (ou `m811ctl factory`)
