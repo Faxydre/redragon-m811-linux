@@ -11,6 +11,10 @@ try:
 except (ImportError, ValueError):
     HAVE_GTK = False
 
+# nos testes automáticos do GitHub este teste não pode ser pulado sem aviso
+if os.environ.get("M811_REQUIRE_GUI") and not HAVE_GTK:
+    raise RuntimeError("M811_REQUIRE_GUI: GTK 4/libadwaita ou a tela não estão disponíveis")
+
 
 @unittest.skipUnless(HAVE_GTK, "precisa de GTK 4 e de uma tela")
 class TestDialogos(unittest.TestCase):

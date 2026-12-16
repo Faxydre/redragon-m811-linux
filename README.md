@@ -1,5 +1,18 @@
 # redragon-m811-linux
 
+[![Testes](https://github.com/rhayannss/redragon-m811-linux/actions/workflows/testes.yml/badge.svg)](https://github.com/rhayannss/redragon-m811-linux/actions/workflows/testes.yml)
+
+<table>
+  <tr>
+    <td><img src="docs/img/perf.png" alt="DPI e polling / DPI and polling rate"></td>
+    <td><img src="docs/img/buttons.png" alt="Botões com o desenho do mouse / Buttons with the mouse drawing"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/botao.png" alt="Editar um botão / Editing a button"></td>
+    <td><img src="docs/img/macro.png" alt="Editor de macro / Macro editor"></td>
+  </tr>
+</table>
+
 ## English
 
 Native Linux configurator for the **Redragon Aatrox Pro (M811RGB-PRO)** mouse, also sold as

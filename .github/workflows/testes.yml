@@ -1,0 +1,48 @@
+name: Testes
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Dependências
+        run: >
+          pacman -Syu --noconfirm --needed git make python python-gobject gtk4 libadwaita
+          gettext desktop-file-utils xorg-server-xvfb ttf-dejavu
+
+      - uses: actions/checkout@v4
+
+      - name: Sintaxe do Python
+        run: python3 -m py_compile m811/*.py tools/*.py bin/*
+
+      - name: Testes (inclusive a interface, numa tela virtual)
+        env:
+          M811_REQUIRE_GUI: "1"
+          GSK_RENDERER: cairo
+          NO_AT_BRIDGE: "1"
+        run: xvfb-run -a python3 -m unittest discover -s tests -v
+
+      - name: Traduções completas e com os mesmos {campos}
+        run: |
+          python3 tools/i18n.py update
+          python3 tools/i18n.py check --strict
+
+      - name: Atalho do menu
+        run: desktop-file-validate data/io.github.rhayannss.RedragonM811.desktop
+
+      - name: make install num diretório temporário
+        run: |
+          make install DESTDIR="$PWD/pkg"
+          for f in usr/bin/redragon-m811 usr/bin/m811ctl usr/bin/m811-battery \
+                   usr/share/redragon-m811/m811/gui.py usr/share/redragon-m811/m811/locale/pt_BR.po \
+                   usr/lib/udev/rules.d/60-redragon-m811.rules \
+                   usr/lib/systemd/user/redragon-m811-battery.service \
+                   usr/share/applications/io.github.rhayannss.RedragonM811.desktop; do
+            test -f "pkg/$f" || { echo "faltou $f"; exit 1; }
+          done
+          M811_LIBDIR="$PWD/pkg/usr/share/redragon-m811" pkg/usr/bin/m811ctl --help
