@@ -14,7 +14,7 @@ from .config import (BINDABLE_KEYS, LAYOUT, LED_MODES, LEVEL_MAX,  # noqa: E402
                      MAX_DPI_LEVELS, MEDIA, MEDIA_NAMES, MODIFIERS, MOUSE_FUNCS,
                      NUMBER_TO_SLOT, PALETTE_NAMES, POLLING, SLOT_TO_NUMBER, T_KEY, T_MACRO,
                      T_MEDIA, T_MOUSE, Binding, Buttons, General, key_name)
-from .device import CONFIG_INTERFACE, DeviceNotFound, Mouse, list_hidraw  # noqa: E402
+from .device import CONFIG_INTERFACE, DeviceNotFound, Mouse, find_hidraw, list_hidraw  # noqa: E402
 from .diagram import MouseDiagram  # noqa: E402
 from .i18n import _  # noqa: E402
 from .keymap import MODIFIER_BITS, hid_from_gdk_keycode  # noqa: E402
@@ -445,7 +445,8 @@ class Window(Adw.ApplicationWindow):
         self.view.add_top_bar(self.wireless_banner)
         self.buttons_known = True
         self.battery_text = ""
-        GLib.timeout_add_seconds(60, self._poll_status)
+        self.last_battery = 0
+        GLib.timeout_add_seconds(5, self._watch_device)
 
         bottom = Gtk.ActionBar()
         self.apply_btn = Gtk.Button(label=_("Apply"), css_classes=["suggested-action", "pill"])
@@ -628,6 +629,31 @@ class Window(Adw.ApplicationWindow):
         if known and self.wireless_banner.get_revealed() and self.buttons is not None:
             self.wireless_banner.set_revealed(False)
 
+    def _reconnect(self):
+        if self.mouse:
+            self.mouse.close()
+        self.mouse = None
+        self._stop_identify()
+        self.load()
+
+    def _watch_device(self):
+        """A cada 5 s: troca para o cabo quando ele é ligado (o receptor continua
+        respondendo, então a conexão antiga não cai) e atualiza a bateria a cada minuto."""
+        try:
+            path, _pid = find_hidraw()
+        except DeviceNotFound:
+            path = None
+        if self.mouse is None:
+            if path is not None and self.view.get_content() is self.empty:
+                self.load()
+            return True
+        if path is not None and path != self.mouse.path:
+            self._reconnect()
+            return True
+        if time.monotonic() - self.last_battery >= 60:
+            self._poll_status()
+        return True
+
     def _poll_status(self, reconnect=True):
         """Atualiza o rodapé com firmware e bateria; reconecta se o mouse mudou."""
         if self.mouse is None:
@@ -635,14 +661,10 @@ class Window(Adw.ApplicationWindow):
         try:
             wireless, level = self.mouse.battery()
         except OSError:
-            if not reconnect:
-                return True
-            # cabo ↔ sem fio troca o dispositivo: tenta abrir de novo
-            self.mouse.close()
-            self.mouse = None
-            self._stop_identify()
-            self.load()
+            if reconnect:
+                self._reconnect()   # o dispositivo sumiu (cabo ↔ sem fio)
             return True
+        self.last_battery = time.monotonic()
         if wireless and level is not None:
             bat = _("Battery {n}%").format(n=level)
         elif wireless:
