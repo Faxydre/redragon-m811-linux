@@ -440,6 +440,12 @@ class Window(Adw.ApplicationWindow):
         self.banner = Adw.Banner(button_label=_("Convert"))
         self.banner.connect("button-clicked", lambda *_a: self.on_convert_media())
         self.view.add_top_bar(self.banner)
+        # sem fio o mouse não deixa ler os botões (ver Mouse.read_buttons_safe)
+        self.wireless_banner = Adw.Banner()
+        self.view.add_top_bar(self.wireless_banner)
+        self.buttons_known = True
+        self.battery_text = ""
+        GLib.timeout_add_seconds(60, self._poll_status)
 
         bottom = Gtk.ActionBar()
         self.apply_btn = Gtk.Button(label=_("Apply"), css_classes=["suggested-action", "pill"])
@@ -545,6 +551,7 @@ class Window(Adw.ApplicationWindow):
                 exp.add_row(row)
         others.add(exp)
         page.add(others)
+        self.buttons_page = page
         self.stack.add_titled_with_icon(page, "buttons", _("Buttons"), "input-keyboard-symbolic")
 
         # Iluminação
@@ -581,7 +588,7 @@ class Window(Adw.ApplicationWindow):
         try:
             if self.mouse is None:
                 self.mouse = Mouse()
-            g0, b0 = self.mouse.read_general(), self.mouse.read_buttons()
+            g0, b0 = self.mouse.read_general(), self.mouse.read_buttons_safe()
             self.firmware = self.mouse.firmware()
         except (DeviceNotFound, PermissionError, OSError) as e:
             if self.mouse:
@@ -591,13 +598,60 @@ class Window(Adw.ApplicationWindow):
             self.view.set_content(self.empty)
             self.bottom.set_visible(False)
             return
-        profile.ensure_original_backup(g0, b0, self.firmware)
+        if b0 is not None:
+            profile.ensure_original_backup(g0, b0, self.firmware)
+            profile.remember_buttons(b0)
+            self.wireless_banner.set_revealed(False)
+        else:
+            b0 = profile.remembered_buttons()
+            if b0 is not None:
+                self.wireless_banner.set_title(_("Wireless: the mouse doesn't send its button "
+                                                 "settings, so the last ones seen are shown."))
+            else:
+                self.wireless_banner.set_title(_("Wireless: the mouse doesn't send its button "
+                                                 "settings. Connect the cable once so the app "
+                                                 "can read them."))
+            self.wireless_banner.set_revealed(True)
+        self._set_buttons_known(b0 is not None)
+        if b0 is None:
+            b0 = bytes([0x08, 0x12]) + bytes(86)
         self._start_identify()
         self.pending_macros = {}
         self._show(General(g0), Buttons(b0))
-        self.status_label.set_label(_("Firmware {version}").format(version=self.firmware))
+        self._poll_status(reconnect=False)
         self.view.set_content(self.stack)
         self.bottom.set_visible(True)
+
+    def _set_buttons_known(self, known):
+        self.buttons_known = known
+        self.buttons_page.set_sensitive(known)
+        if known and self.wireless_banner.get_revealed() and self.buttons is not None:
+            self.wireless_banner.set_revealed(False)
+
+    def _poll_status(self, reconnect=True):
+        """Atualiza o rodapé com firmware e bateria; reconecta se o mouse mudou."""
+        if self.mouse is None:
+            return True
+        try:
+            wireless, level = self.mouse.battery()
+        except OSError:
+            if not reconnect:
+                return True
+            # cabo ↔ sem fio troca o dispositivo: tenta abrir de novo
+            self.mouse.close()
+            self.mouse = None
+            self._stop_identify()
+            self.load()
+            return True
+        if wireless and level is not None:
+            bat = _("Battery {n}%").format(n=level)
+        elif wireless:
+            bat = _("Wireless")
+        else:
+            bat = _("Wired")
+        self.status_label.set_label(f"{bat} · " + _("Firmware {version}").format(
+            version=self.firmware))
+        return True
 
     def _show(self, general, buttons, from_device=True):
         self.loading = True
@@ -627,6 +681,8 @@ class Window(Adw.ApplicationWindow):
         return self.pending_macros.get(idx) or self.macros.get(idx)
 
     def _describe(self, slot):
+        if not self.buttons_known:
+            return "—"
         b = self.buttons[slot]
         m = self._macro_for(b)
         if m and m.events:
@@ -697,6 +753,8 @@ class Window(Adw.ApplicationWindow):
         g.led_mode = self._current_mode()
         g.stream, g.steady, g.breathing = (self.led_params[1], self.led_params[2],
                                            self.led_params[3])
+        if not self.buttons_known:
+            return g, None, {}
         b = Buttons(self.buttons.bytes())
         b.validate()
         # só grava as macros que algum botão ainda usa
@@ -794,7 +852,8 @@ class Window(Adw.ApplicationWindow):
     def _write(self, general, buttons, macros, msg):
         try:
             self.mouse.write_config(general, buttons, macros)
-            g1, b1 = self.mouse.read_general(), self.mouse.read_buttons()
+            g1 = self.mouse.read_general()
+            b1 = self.mouse.read_buttons_safe() if buttons is not None else None
         except (OSError, ValueError) as e:
             self.toast(_("Error while saving: {error}").format(error=e))
             if self.mouse:
@@ -805,7 +864,15 @@ class Window(Adw.ApplicationWindow):
             self.macros.update(macros)
             macros_mod.save_store(self.macros)
         self.pending_macros = {}
-        ok = g1[:154] == bytes(general[:154]) and b1[:88] == bytes(buttons[:88])
+        if buttons is not None:
+            self._set_buttons_known(True)
+            if b1 is None:
+                b1 = bytes(buttons[:88])   # sem fio: não dá para conferir os botões
+            profile.remember_buttons(b1)
+            ok = g1[:154] == bytes(general[:154]) and b1[:88] == bytes(buttons[:88])
+        else:
+            b1 = self.buttons.bytes()
+            ok = g1[:154] == bytes(general[:154])
         self._show(General(g1), Buttons(b1))
         self.toast(msg if ok else _("Saved, but the mouse returned different values"))
 
@@ -819,7 +886,8 @@ class Window(Adw.ApplicationWindow):
         except ValueError as e:
             self.toast(str(e))
             return
-        self._write(g.bytes(), b.bytes(), macros, _("Settings applied"))
+        self._write(g.bytes(), b.bytes() if b is not None else None, macros,
+                    _("Settings applied"))
 
     def _file_dialog(self, title, save):
         dlg = Gtk.FileDialog(title=title)
@@ -837,6 +905,9 @@ class Window(Adw.ApplicationWindow):
             g, b, _m = self._collect()
         except ValueError as e:
             self.toast(str(e))
+            return
+        if b is None:
+            self.toast(_("Connect the cable once so the app can read the buttons first"))
             return
         used = {b[i].raw[1] for i in range(len(b)) if b[i].kind == T_MACRO}
         macros = {idx: m for idx in used if (m := self.pending_macros.get(idx)
@@ -862,6 +933,7 @@ class Window(Adw.ApplicationWindow):
                 self.toast(str(e))
                 return
             self.pending_macros = dict(macros)
+            self._set_buttons_known(True)
             self._show(General(g), Buttons(b), from_device=False)
             self.toast(_("Profile loaded. Click Apply to save it to the mouse"))
         self._file_dialog(_("Import profile"), False).open(self, None, done)

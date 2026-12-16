@@ -24,7 +24,12 @@ Não há checksum.
 | `0x11` | report 08, 154 bytes | configuração geral (gravar com tamanho `0x92`) |
 | `0x12` | report 08, 88 bytes | mapa de botões (gravar com tamanho `0x50`) |
 | `0x30` | — | gravação de macro |
-| `0x90` | report 05 | estado do receptor sem fio (`10 02`), consultado a cada ~30 s |
+| `0x90` | report 05 | conexão e bateria: `10 02` no cabo, `11 <nível %>` sem fio (ex.: `11 63` = 99 %); consultado a cada ~30 s |
+
+**Sem fio** (receptor `258a:002f`; no cabo é `002e`) o firmware, o status, o bloco geral e
+todas as gravações funcionam, mas a **leitura** do bloco de botões (`0x12`) falha com `EPIPE`
+(testado com pausas de até 1 s e com o tamanho exato de 88 bytes). O app guarda a última
+cópia lida no cabo ou gravada (`~/.local/state/redragon-m811/buttons.json`).
 
 O botão **Apply** do programa oficial faz sempre: ler `0x11` → gravar `0x11` → gravar `0x12`.
 

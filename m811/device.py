@@ -12,7 +12,8 @@ import time
 from .i18n import _
 
 VENDOR = 0x258A
-PRODUCTS = (0x002E, 0x002F)  # Aatrox M811 (receptor 2.4G / cabo)
+PID_WIRED, PID_WIRELESS = 0x002E, 0x002F   # M811 no cabo / pelo receptor 2.4G
+PRODUCTS = (PID_WIRED, PID_WIRELESS)
 CONFIG_INTERFACE = 1         # a interface 0 é só o mouse; a 1 tem a configuração
 
 REPORT_CMD = 0x05
@@ -161,6 +162,22 @@ class Mouse:
     def status(self):
         return self.query(CMD_STATUS)
 
+    @property
+    def wireless(self):
+        return self.pid == PID_WIRELESS
+
+    def battery(self):
+        """(sem_fio, nível em %) a partir do status 0x90.
+
+        Observado: no cabo `05 90 10 02`, sem fio `05 90 11 63` (0x63 = 99 %).
+        No cabo o nível não vem (o mouse está carregando): devolve None."""
+        st = self.status()
+        if len(st) < 4 or st[1] != CMD_STATUS:
+            return None, None
+        wireless = bool(st[2] & 0x01)
+        level = st[3] if wireless and st[3] <= 100 else None
+        return wireless, level
+
     def read_general(self):
         return self.read_block(CMD_GENERAL)
 
@@ -174,11 +191,25 @@ class Mouse:
         self._set(report)
         time.sleep(PAUSE)
 
+    def read_buttons_safe(self):
+        """Bloco de botões, ou None se não der para ler.
+
+        Pelo receptor sem fio o mouse recusa a leitura do bloco 0x12 (EPIPE),
+        embora aceite gravá-lo; aí quem chama usa a cópia guardada (profile.py)."""
+        try:
+            return self.read_buttons()
+        except OSError:
+            if not self.wireless:
+                raise
+            return None
+
     def write_config(self, general, buttons, macros=None):
         """Grava tudo na mesma ordem que o programa oficial (Apply):
         bloco geral, macros e por fim o bloco de botões que aponta para elas.
-        macros: {índice: macro.Macro}"""
+        macros: {índice: macro.Macro}. buttons=None grava só o bloco geral."""
         self.write_block(CMD_GENERAL, general, GENERAL_LEN)
+        if buttons is None:
+            return
         for index, macro in sorted((macros or {}).items()):
             self.write_macro(macro.report(index))
         self.write_block(CMD_BUTTONS, buttons, BUTTONS_LEN)

@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: redragon-m811-linux\n"
 "Report-Msgid-Bugs-To: https://github.com/rhayannss/redragon-m811-linux/"
 "issues\n"
-"POT-Creation-Date: 2026-12-16 12:42-0300\n"
+"POT-Creation-Date: 2026-12-16 12:51-0300\n"
 "PO-Revision-Date: 2026-12-16 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Italian\n"
@@ -16,75 +16,94 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: m811/cli.py:24
+#: m811/cli.py:25 m811/cli.py:47 m811/gui.py:611
+msgid ""
+"Wireless: the mouse doesn't send its button settings. Connect the cable once "
+"so the app can read them."
+msgstr "Wireless: il mouse non invia la configurazione dei pulsanti. Collega il cavo una volta perché l'app possa leggerla."
+
+#: m811/cli.py:33
 #, python-brace-format
 msgid "Device: {path} (258a:{pid})  firmware {fw}"
 msgstr "Dispositivo: {path} (258a:{pid})  firmware {fw}"
 
-#: m811/cli.py:26
+#: m811/cli.py:37
+#, python-brace-format
+msgid "Wireless, battery {n}%"
+msgstr "Wireless, batteria {n}%"
+
+#: m811/cli.py:39 m811/gui.py:651
+msgid "Wired"
+msgstr "Via cavo"
+
+#: m811/cli.py:40
 #, python-brace-format
 msgid "Polling: {hz} Hz (code {code})"
 msgstr "Frequenza di polling: {hz} Hz (codice {code})"
 
-#: m811/cli.py:31
+#: m811/cli.py:45
 #, python-brace-format
 msgid "Lighting: {mode}"
 msgstr "Illuminazione: {mode}"
 
-#: m811/cli.py:32
+#: m811/cli.py:51
+msgid "(buttons: last settings seen; the mouse doesn't send them wirelessly)"
+msgstr "(pulsanti: ultima configurazione nota; in wireless il mouse non la invia)"
+
+#: m811/cli.py:52
 msgid "Buttons (Redragon numbering):"
 msgstr "Pulsanti (numerazione Redragon):"
 
-#: m811/cli.py:36
+#: m811/cli.py:56
 msgid "Other memory positions:"
 msgstr "Altre posizioni di memoria:"
 
-#: m811/cli.py:43
+#: m811/cli.py:63
 #, python-brace-format
 msgid "Profile saved to {path}"
 msgstr "Profilo salvato in {path}"
 
-#: m811/cli.py:52
+#: m811/cli.py:73
 msgid "Profile written to the mouse."
 msgstr "Profilo scritto sul mouse."
 
-#: m811/cli.py:97
+#: m811/cli.py:118
 msgid "Lighting updated."
 msgstr "Illuminazione aggiornata."
 
-#: m811/cli.py:103
+#: m811/cli.py:124
 msgid "Configures the Redragon M811 Aatrox mouse (258a:002e)."
 msgstr "Configura il mouse Redragon M811 Aatrox (258a:002e)."
 
-#: m811/cli.py:107
+#: m811/cli.py:128
 msgid "show the current settings"
 msgstr "mostra le impostazioni attuali"
 
-#: m811/cli.py:109
+#: m811/cli.py:130
 msgid "save the mouse settings to a .json profile"
 msgstr "salva le impostazioni del mouse in un profilo .json"
 
-#: m811/cli.py:112
+#: m811/cli.py:133
 msgid "write a .json profile to the mouse"
 msgstr "scrive un profilo .json sul mouse"
 
-#: m811/cli.py:116
+#: m811/cli.py:137
 msgid "restore the settings saved on the first run"
 msgstr "ripristina le impostazioni salvate alla prima esecuzione"
 
-#: m811/cli.py:118
+#: m811/cli.py:139
 msgid "set the DPI levels (1 to 5 values, 50–26000)"
 msgstr "imposta i livelli DPI (da 1 a 5 valori, 50–26000)"
 
-#: m811/cli.py:121
+#: m811/cli.py:142
 msgid "report rate"
 msgstr "frequenza di polling"
 
-#: m811/cli.py:124
+#: m811/cli.py:145
 msgid "lighting mode"
 msgstr "modalità di illuminazione"
 
-#: m811/cli.py:135
+#: m811/cli.py:156
 #, python-brace-format
 msgid "error: {error}"
 msgstr "errore: {error}"
@@ -376,7 +395,7 @@ msgstr "Altro ({code})"
 msgid "At least one button must be \"Left click\"."
 msgstr "Almeno un pulsante deve essere «Clic sinistro»."
 
-#: m811/device.py:92
+#: m811/device.py:93
 msgid ""
 "Redragon M811 mouse (258a:002e/002f) not found. Is the receiver or cable "
 "connected?"
@@ -384,7 +403,7 @@ msgstr ""
 "Mouse Redragon M811 (258a:002e/002f) non trovato. Il ricevitore o il cavo "
 "sono collegati?"
 
-#: m811/device.py:108
+#: m811/device.py:109
 #, python-brace-format
 msgid ""
 "No permission to access {path}. Install the udev rule (60-redragon-"
@@ -406,7 +425,7 @@ msgstr "lato sinistro (parte anteriore a sinistra)"
 msgid "top view"
 msgstr "vista dall'alto"
 
-#: m811/gui.py:59 m811/gui.py:873
+#: m811/gui.py:59 m811/gui.py:943
 msgid "Cancel"
 msgstr "Annulla"
 
@@ -578,11 +597,11 @@ msgstr "Informazioni"
 msgid "Convert"
 msgstr "Converti"
 
-#: m811/gui.py:445
+#: m811/gui.py:451
 msgid "Apply"
 msgstr "Applica"
 
-#: m811/gui.py:482
+#: m811/gui.py:488
 msgid ""
 "From 50 to 26000, in steps of 50. The mouse's DPI button cycles through the "
 "active levels."
@@ -590,43 +609,43 @@ msgstr ""
 "Da 50 a 26000, a passi di 50. Il pulsante DPI del mouse scorre tra i livelli "
 "attivi."
 
-#: m811/gui.py:485
+#: m811/gui.py:491
 msgid "Active levels"
 msgstr "Livelli attivi"
 
-#: m811/gui.py:491
+#: m811/gui.py:497
 #, python-brace-format
 msgid "Level {n}"
 msgstr "Livello {n}"
 
-#: m811/gui.py:494
+#: m811/gui.py:500
 msgid "Light color for this level"
 msgstr "Colore della luce per questo livello"
 
-#: m811/gui.py:501
+#: m811/gui.py:507
 msgid "Report rate"
 msgstr "Frequenza di polling"
 
-#: m811/gui.py:502
+#: m811/gui.py:508
 msgid "Polling rate"
 msgstr "Frequenza di polling"
 
-#: m811/gui.py:506
+#: m811/gui.py:512
 msgid "Performance"
 msgstr "Prestazioni"
 
-#: m811/gui.py:510
+#: m811/gui.py:516
 msgid ""
 "Click a number to edit that button. The numbering is the same as Redragon's."
 msgstr ""
 "Fai clic su un numero per modificare quel pulsante. La numerazione è la "
 "stessa di Redragon."
 
-#: m811/gui.py:518 m811/gui.py:548
+#: m811/gui.py:524 m811/gui.py:555
 msgid "Buttons"
 msgstr "Pulsanti"
 
-#: m811/gui.py:519
+#: m811/gui.py:525
 msgid ""
 "Press a button on the mouse to find it in the list (left and right clicks "
 "are ignored)."
@@ -634,121 +653,140 @@ msgstr ""
 "Premi un pulsante del mouse per trovarlo nell'elenco (i clic sinistro e "
 "destro vengono ignorati)."
 
-#: m811/gui.py:534
+#: m811/gui.py:540
 msgid "Other memory positions"
 msgstr "Altre posizioni di memoria"
 
-#: m811/gui.py:535
+#: m811/gui.py:541
 msgid ""
 "No known physical button (position 8 is the official software's 16th button)"
 msgstr ""
 "Nessun pulsante fisico noto (la posizione 8 è il 16° pulsante del software "
 "ufficiale)"
 
-#: m811/gui.py:539
+#: m811/gui.py:545
 #, python-brace-format
 msgid "Memory position {n}"
 msgstr "Posizione di memoria {n}"
 
-#: m811/gui.py:552 m811/gui.py:570
+#: m811/gui.py:559 m811/gui.py:577
 msgid "Lighting"
 msgstr "Illuminazione"
 
-#: m811/gui.py:553
+#: m811/gui.py:560
 msgid "Effect"
 msgstr "Effetto"
 
-#: m811/gui.py:558
+#: m811/gui.py:565
 msgid "Brightness"
 msgstr "Luminosità"
 
-#: m811/gui.py:561
+#: m811/gui.py:568
 msgid "Speed"
 msgstr "Velocità"
 
-#: m811/gui.py:563
+#: m811/gui.py:570
 msgid "Color"
 msgstr "Colore"
 
-#: m811/gui.py:573
+#: m811/gui.py:580
 msgid "Mouse not found"
 msgstr "Mouse non trovato"
 
-#: m811/gui.py:574
+#: m811/gui.py:581
 msgid "Try again"
 msgstr "Riprova"
 
-#: m811/gui.py:598
+#: m811/gui.py:608
+msgid ""
+"Wireless: the mouse doesn't send its button settings, so the last ones seen "
+"are shown."
+msgstr "Wireless: il mouse non invia la configurazione dei pulsanti; viene mostrata l'ultima nota."
+
+#: m811/gui.py:647
+#, python-brace-format
+msgid "Battery {n}%"
+msgstr "Batteria {n}%"
+
+#: m811/gui.py:649
+msgid "Wireless"
+msgstr "Wireless"
+
+#: m811/gui.py:652
 #, python-brace-format
 msgid "Firmware {version}"
 msgstr "Firmware {version}"
 
-#: m811/gui.py:633
+#: m811/gui.py:687
 #, python-brace-format
 msgid "Macro: {keys}"
 msgstr "Macro: {keys}"
 
-#: m811/gui.py:641
+#: m811/gui.py:695
 msgid "1 button uses the Windows multimedia format, which Linux ignores"
 msgstr "1 pulsante usa il formato multimediale di Windows, che Linux ignora"
 
-#: m811/gui.py:642
+#: m811/gui.py:696
 #, python-brace-format
 msgid "{n} buttons use the Windows multimedia format, which Linux ignores"
 msgstr ""
 "{n} pulsanti usano il formato multimediale di Windows, che Linux ignora"
 
-#: m811/gui.py:649
+#: m811/gui.py:703
 msgid "Converted. Click Apply to save it to the mouse"
 msgstr "Convertito. Fai clic su Applica per salvarlo sul mouse"
 
-#: m811/gui.py:788
+#: m811/gui.py:844
 #, python-brace-format
 msgid "{names} (same function)"
 msgstr "{names} (stessa funzione)"
 
-#: m811/gui.py:799
+#: m811/gui.py:856
 #, python-brace-format
 msgid "Error while saving: {error}"
 msgstr "Errore durante il salvataggio: {error}"
 
-#: m811/gui.py:810
+#: m811/gui.py:875
 msgid "Saved, but the mouse returned different values"
 msgstr "Salvato, ma il mouse ha restituito valori diversi"
 
-#: m811/gui.py:822
+#: m811/gui.py:888
 msgid "Settings applied"
 msgstr "Impostazioni applicate"
 
-#: m811/gui.py:826
+#: m811/gui.py:892
 msgid "M811 profile (*.json)"
 msgstr "Profilo M811 (*.json)"
 
-#: m811/gui.py:832
+#: m811/gui.py:898
 msgid "m811-profile"
 msgstr "profilo-m811"
 
-#: m811/gui.py:851
+#: m811/gui.py:908
+msgid "Connect the cable once so the app can read the buttons first"
+msgstr "Collega prima il cavo una volta perché l'app legga i pulsanti"
+
+#: m811/gui.py:920
 msgid "Profile exported"
 msgstr "Profilo esportato"
 
-#: m811/gui.py:852
+#: m811/gui.py:921
 msgid "Export profile"
 msgstr "Esporta profilo"
 
-#: m811/gui.py:866
+#: m811/gui.py:936
 msgid "Profile loaded. Click Apply to save it to the mouse"
 msgstr "Profilo caricato. Fai clic su Applica per salvarlo sul mouse"
 
-#: m811/gui.py:867
+#: m811/gui.py:937
 msgid "Import profile"
 msgstr "Importa profilo"
 
-#: m811/gui.py:870
+#: m811/gui.py:940
 msgid "Restore original settings?"
 msgstr "Ripristinare le impostazioni originali?"
 
-#: m811/gui.py:871
+#: m811/gui.py:941
 msgid ""
 "Saves to the mouse the settings it had the first time this program was "
 "opened."
@@ -756,15 +794,15 @@ msgstr ""
 "Salva sul mouse le impostazioni che aveva la prima volta che questo "
 "programma è stato aperto."
 
-#: m811/gui.py:874
+#: m811/gui.py:944
 msgid "Restore"
 msgstr "Ripristina"
 
-#: m811/gui.py:885
+#: m811/gui.py:955
 msgid "Original settings restored"
 msgstr "Impostazioni originali ripristinate"
 
-#: m811/gui.py:910
+#: m811/gui.py:980
 msgid ""
 "Native configurator for the Redragon M811 Aatrox mouse (258a:002e). "
 "Independent project, not affiliated with Redragon."
@@ -772,7 +810,7 @@ msgstr ""
 "Configuratore nativo per il mouse Redragon M811 Aatrox (258a:002e). Progetto "
 "indipendente, non affiliato a Redragon."
 
-#: m811/gui.py:913
+#: m811/gui.py:983
 msgid "translator-credits"
 msgstr ""
 

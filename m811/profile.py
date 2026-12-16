@@ -58,3 +58,28 @@ def ensure_original_backup(general, buttons, firmware=""):
     if not os.path.exists(path):
         save(path, general, buttons, firmware)
     return path
+
+
+# ------------------------------------------------------------ cópia dos botões
+# Sem fio o mouse não deixa ler o bloco de botões; guardamos o último lido ou
+# gravado (no cabo ou pelo app) para poder editar sem fio.
+def _buttons_cache_path():
+    return os.path.join(state_dir(), "buttons.json")
+
+
+def remember_buttons(buttons):
+    data = {"saved": time.strftime("%Y-%m-%d %H:%M:%S"), "buttons": bytes(buttons[:88]).hex()}
+    path = _buttons_cache_path()
+    with open(path + ".tmp", "w") as f:
+        json.dump(data, f, indent=2)
+    os.replace(path + ".tmp", path)
+
+
+def remembered_buttons():
+    """Último bloco de botões conhecido, ou None."""
+    try:
+        with open(_buttons_cache_path()) as f:
+            raw = bytes.fromhex(json.load(f)["buttons"])
+    except (OSError, ValueError, KeyError):
+        return None
+    return raw if len(raw) == 88 and raw[:2] == b"\x08\x12" else None

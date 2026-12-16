@@ -11,24 +11,44 @@ from .i18n import _
 MODE_BY_NAME = {"streaming": 1, "steady": 2, "breathing": 3}
 
 
-def _open():
+def _open(need_buttons=True):
+    """Abre o mouse. Sem fio os botões vêm da última cópia guardada (o mouse não os envia)."""
     m = Mouse()
-    g0, b0 = m.read_general(), m.read_buttons()
-    profile.ensure_original_backup(g0, b0, m.firmware())
-    return m, General(g0), Buttons(b0)
+    g0, b0 = m.read_general(), m.read_buttons_safe()
+    if b0 is not None:
+        profile.ensure_original_backup(g0, b0, m.firmware())
+        profile.remember_buttons(b0)
+    else:
+        b0 = profile.remembered_buttons()
+        if b0 is None and need_buttons:
+            m.close()
+            raise ValueError(_("Wireless: the mouse doesn't send its button settings. "
+                               "Connect the cable once so the app can read them."))
+    return m, General(g0), Buttons(b0) if b0 is not None else None
 
 
 def cmd_info(args):
-    m, g, b = _open()
+    m, g, b = _open(need_buttons=False)
     with m:
         print(_("Device: {path} (258a:{pid})  firmware {fw}").format(
             path=m.path, pid=f"{m.pid:04x}", fw=m.firmware()))
+        wireless, level = m.battery()
+    if wireless:
+        print(_("Wireless, battery {n}%").format(n=level if level is not None else "?"))
+    else:
+        print(_("Wired"))
     print(_("Polling: {hz} Hz (code {code})").format(hz=g.polling_hz or "?",
                                                       code=g.polling_code))
     print("DPI:", "  ".join(f"[{i + 1}{'*' if i + 1 == g.dpi_active else ''}] {d}"
                             for i, d in enumerate(g.dpi_levels)))
     mode = _(LED_MODES[g.led_mode]) if g.led_mode in LED_MODES else f"? ({g.led_mode})"
     print(_("Lighting: {mode}").format(mode=mode))
+    if b is None:
+        print(_("Wireless: the mouse doesn't send its button settings. "
+                "Connect the cable once so the app can read them."))
+        return
+    if m.wireless:
+        print(_("(buttons: last settings seen; the mouse doesn't send them wirelessly)"))
     print(_("Buttons (Redragon numbering):"))
     for num, slot, where in LAYOUT:
         print(f"  {num:2d} {_(where):<28} {b[slot].describe()}")
@@ -46,9 +66,10 @@ def cmd_save(args):
 def cmd_load(args):
     general, buttons, macros = profile.load(args.file)
     Buttons(buttons).validate()
-    m, _g, _b = _open()
+    m, _g, _b = _open(need_buttons=False)
     with m:
         m.write_config(general, buttons, macros)
+    profile.remember_buttons(buttons)
     print(_("Profile written to the mouse."))
 
 
@@ -58,27 +79,27 @@ def cmd_restore(args):
 
 
 def _apply(m, g, b):
-    b.validate()
+    # dpi/polling/luz só mexem no bloco geral; os botões não precisam ser regravados
     with m:
-        m.write_config(g.bytes(), b.bytes())
+        m.write_config(g.bytes(), None)
 
 
 def cmd_dpi(args):
-    m, g, b = _open()
+    m, g, b = _open(need_buttons=False)
     g.dpi_levels = args.levels
     _apply(m, g, b)
     print("DPI:", g.dpi_levels)
 
 
 def cmd_polling(args):
-    m, g, b = _open()
+    m, g, b = _open(need_buttons=False)
     g.polling_hz = args.hz
     _apply(m, g, b)
     print(f"Polling: {args.hz} Hz")
 
 
 def cmd_light(args):
-    m, g, b = _open()
+    m, g, b = _open(need_buttons=False)
     mode = MODE_BY_NAME[args.mode]
     g.led_mode = mode
     if mode == 1:

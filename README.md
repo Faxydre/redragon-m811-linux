@@ -17,6 +17,8 @@ Interface em GTK4/libadwaita e uma linha de comando (`m811ctl`).
   com Ctrl/Shift/Alt/Super e teclas multimídia (volume, play/pausa, faixas, navegador…)
 - **Macros**: grave teclas e cliques com o tempo entre eles, ajuste os atrasos e escolha se a
   macro roda N vezes, enquanto o botão estiver apertado ou até apertar outro botão
+- **Bateria** (sem fio) no rodapé. Sem fio o mouse não envia a configuração dos botões:
+  o app usa a última lida pelo cabo, então conecte o cabo pelo menos uma vez
 - **Identificar botão**: aperte um botão do mouse e ele acende na tela
 - **Perfis**: exportar e importar `.json`
 - **Restaurar**: na primeira execução, o app guarda a configuração que o mouse tinha
