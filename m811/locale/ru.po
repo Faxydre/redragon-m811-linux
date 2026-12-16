@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: redragon-m811-linux\n"
 "Report-Msgid-Bugs-To: https://github.com/rhayannss/redragon-m811-linux/"
 "issues\n"
-"POT-Creation-Date: 2026-12-16 14:15-0300\n"
+"POT-Creation-Date: 2026-12-16 14:26-0300\n"
 "PO-Revision-Date: 2026-12-16 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Russian\n"
@@ -192,278 +192,282 @@ msgstr "Пурпурный"
 msgid "Use 1 to {n} DPI levels."
 msgstr "Используйте от 1 до {n} уровней DPI."
 
-#: m811/config.py:167
+#: m811/config.py:169
 msgid "Side 1"
 msgstr "Боковая 1"
 
-#: m811/config.py:167
+#: m811/config.py:169
 msgid "Side 2"
 msgstr "Боковая 2"
 
-#: m811/config.py:167
+#: m811/config.py:169
 msgid "Side 3"
 msgstr "Боковая 3"
 
-#: m811/config.py:167
+#: m811/config.py:169
 msgid "Side 4"
 msgstr "Боковая 4"
 
-#: m811/config.py:168
+#: m811/config.py:170
 msgid "Side 5"
 msgstr "Боковая 5"
 
-#: m811/config.py:168
+#: m811/config.py:170
 msgid "Side 6"
 msgstr "Боковая 6"
 
-#: m811/config.py:168
+#: m811/config.py:170
 msgid "Side 7"
 msgstr "Боковая 7"
 
-#: m811/config.py:168
+#: m811/config.py:170
 msgid "Side 8"
 msgstr "Боковая 8"
 
-#: m811/config.py:169 m811/config.py:190 m811/macro.py:39
+#: m811/config.py:171 m811/config.py:193 m811/macro.py:39
 msgid "Left click"
 msgstr "Левый щелчок"
 
-#: m811/config.py:169 m811/config.py:190 m811/macro.py:39
+#: m811/config.py:171 m811/config.py:193 m811/macro.py:39
 msgid "Right click"
 msgstr "Правый щелчок"
 
-#: m811/config.py:169
+#: m811/config.py:171
 msgid "Wheel"
 msgstr "Колесо"
 
-#: m811/config.py:170
+#: m811/config.py:172
 msgid "Side rocker, front"
 msgstr "Боковая качелька, передняя"
 
-#: m811/config.py:170
+#: m811/config.py:172
 msgid "Side rocker, rear"
 msgstr "Боковая качелька, задняя"
 
-#: m811/config.py:171
+#: m811/config.py:173
 msgid "Behind the wheel, first"
 msgstr "За колесом, первая"
 
-#: m811/config.py:171
+#: m811/config.py:173
 msgid "Behind the wheel, second"
 msgstr "За колесом, вторая"
 
-#: m811/config.py:184
+#: m811/config.py:174
+msgid "Profile button, underneath"
+msgstr "Кнопка профиля, снизу"
+
+#: m811/config.py:187
 msgid "DPI +"
 msgstr "DPI +"
 
-#: m811/config.py:184
+#: m811/config.py:187
 msgid "DPI loop"
 msgstr "Циклическое переключение DPI"
 
-#: m811/config.py:184
+#: m811/config.py:187
 msgid "DPI −"
 msgstr "DPI −"
 
-#: m811/config.py:185
+#: m811/config.py:188
 msgid "Disabled"
 msgstr "Отключено"
 
-#: m811/config.py:185
+#: m811/config.py:188
 msgid "Lighting on/off"
 msgstr "Вкл./выкл. подсветку"
 
-#: m811/config.py:185
+#: m811/config.py:188
 msgid "Profile switch"
 msgstr "Сменить профиль"
 
-#: m811/config.py:190 m811/macro.py:39
+#: m811/config.py:193 m811/macro.py:39
 msgid "Middle click"
 msgstr "Средний щелчок"
 
-#: m811/config.py:191 m811/macro.py:40
+#: m811/config.py:194 m811/macro.py:40
 msgid "Back"
 msgstr "Назад"
 
-#: m811/config.py:191 m811/macro.py:40
+#: m811/config.py:194 m811/macro.py:40
 msgid "Forward"
 msgstr "Вперёд"
 
-#: m811/config.py:197 m811/config.py:224
+#: m811/config.py:200 m811/config.py:227
 msgid "Next track"
 msgstr "Следующий трек"
 
-#: m811/config.py:198 m811/config.py:223
+#: m811/config.py:201 m811/config.py:226
 msgid "Previous track"
 msgstr "Предыдущий трек"
 
-#: m811/config.py:199 m811/config.py:222
+#: m811/config.py:202 m811/config.py:225
 msgid "Stop playback"
 msgstr "Остановить воспроизведение"
 
-#: m811/config.py:200 m811/config.py:221
+#: m811/config.py:203 m811/config.py:224
 msgid "Play/Pause"
 msgstr "Воспроизведение/пауза"
 
-#: m811/config.py:201 m811/config.py:227
+#: m811/config.py:204 m811/config.py:230
 msgid "Mute"
 msgstr "Выключить звук"
 
-#: m811/config.py:202 m811/config.py:225
+#: m811/config.py:205 m811/config.py:228
 msgid "Volume up"
 msgstr "Громче"
 
-#: m811/config.py:203 m811/config.py:226
+#: m811/config.py:206 m811/config.py:229
 msgid "Volume down"
 msgstr "Тише"
 
-#: m811/config.py:204
+#: m811/config.py:207
 msgid "Media player"
 msgstr "Медиапроигрыватель"
 
-#: m811/config.py:205
+#: m811/config.py:208
 msgid "File manager"
 msgstr "Файловый менеджер"
 
-#: m811/config.py:206
+#: m811/config.py:209
 msgid "Email"
 msgstr "Эл. почта"
 
-#: m811/config.py:207 m811/config.py:234
+#: m811/config.py:210 m811/config.py:237
 msgid "Calculator"
 msgstr "Калькулятор"
 
-#: m811/config.py:208 m811/config.py:232
+#: m811/config.py:211 m811/config.py:235
 msgid "Search"
 msgstr "Поиск"
 
-#: m811/config.py:209 m811/config.py:228
+#: m811/config.py:212 m811/config.py:231
 msgid "Web browser"
 msgstr "Веб-браузер"
 
-#: m811/config.py:210 m811/config.py:229
+#: m811/config.py:213 m811/config.py:232
 msgid "Browser back"
 msgstr "Браузер: назад"
 
-#: m811/config.py:211 m811/config.py:230
+#: m811/config.py:214 m811/config.py:233
 msgid "Browser forward"
 msgstr "Браузер: вперёд"
 
-#: m811/config.py:212 m811/config.py:231
+#: m811/config.py:215 m811/config.py:234
 msgid "Browser stop"
 msgstr "Браузер: остановить"
 
-#: m811/config.py:213 m811/config.py:233
+#: m811/config.py:216 m811/config.py:236
 msgid "Browser refresh"
 msgstr "Браузер: обновить"
 
-#: m811/config.py:214
+#: m811/config.py:217
 msgid "Favorites"
 msgstr "Избранное"
 
-#: m811/config.py:235
+#: m811/config.py:238
 msgid "Lock screen"
 msgstr "Заблокировать экран"
 
-#: m811/config.py:252
+#: m811/config.py:255
 msgid "Space"
 msgstr "Пробел"
 
-#: m811/config.py:257
+#: m811/config.py:260
 msgid "Left arrow"
 msgstr "Стрелка влево"
 
-#: m811/config.py:257
+#: m811/config.py:260
 msgid "Right arrow"
 msgstr "Стрелка вправо"
 
-#: m811/config.py:258
+#: m811/config.py:261
 msgid "Down arrow"
 msgstr "Стрелка вниз"
 
-#: m811/config.py:258
+#: m811/config.py:261
 msgid "Up arrow"
 msgstr "Стрелка вверх"
 
-#: m811/config.py:262
+#: m811/config.py:265
 msgid "\\ (ISO key)"
 msgstr "\\ (клавиша ISO)"
 
-#: m811/config.py:263
+#: m811/config.py:266
 msgid "/ (ABNT2 key)"
 msgstr "/ (клавиша ABNT2)"
 
-#: m811/config.py:264
+#: m811/config.py:267
 msgid "Left Alt"
 msgstr "Левый Alt"
 
-#: m811/config.py:264
+#: m811/config.py:267
 msgid "Left Ctrl"
 msgstr "Левый Ctrl"
 
-#: m811/config.py:264
+#: m811/config.py:267
 msgid "Left Shift"
 msgstr "Левый Shift"
 
-#: m811/config.py:264
+#: m811/config.py:267
 msgid "Left Super"
 msgstr "Левый Super"
 
-#: m811/config.py:265
+#: m811/config.py:268
 msgid "Right Alt"
 msgstr "Правый Alt"
 
-#: m811/config.py:265
+#: m811/config.py:268
 msgid "Right Ctrl"
 msgstr "Правый Ctrl"
 
-#: m811/config.py:265
+#: m811/config.py:268
 msgid "Right Shift"
 msgstr "Правый Shift"
 
-#: m811/config.py:266
+#: m811/config.py:269
 msgid "Right Super"
 msgstr "Правый Super"
 
-#: m811/config.py:277
+#: m811/config.py:280
 #, python-brace-format
 msgid "key {code}"
 msgstr "клавиша {code}"
 
-#: m811/config.py:299
+#: m811/config.py:302
 #, python-brace-format
 msgid "multimedia {code}"
 msgstr "мультимедиа {code}"
 
-#: m811/config.py:300
+#: m811/config.py:303
 #, python-brace-format
 msgid "{name} (Windows format, does not work on Linux)"
 msgstr "{name} (формат Windows, не работает в Linux)"
 
-#: m811/config.py:307 m811/gui.py:235
+#: m811/config.py:310 m811/gui.py:235
 msgid "Three click"
 msgstr "Тройной щелчок"
 
-#: m811/config.py:308
+#: m811/config.py:311
 #, python-brace-format
 msgid "Fire key (speed {speed}, {times} times)"
 msgstr "Кнопка стрельбы (скорость {speed}, {times} раз)"
 
-#: m811/config.py:310
+#: m811/config.py:313
 #, python-brace-format
 msgid "DPI function ({code})"
 msgstr "Функция DPI ({code})"
 
-#: m811/config.py:312
+#: m811/config.py:315
 #, python-brace-format
 msgid "Macro {n}"
 msgstr "Макрос {n}"
 
-#: m811/config.py:313
+#: m811/config.py:316
 #, python-brace-format
 msgid "Other ({code})"
 msgstr "Другое ({code})"
 
-#: m811/config.py:386
+#: m811/config.py:389
 msgid "At least one button must be \"Left click\"."
 msgstr "Хотя бы одной кнопке должен быть назначен «Левый щелчок»."
 
@@ -750,11 +754,8 @@ msgid "Other memory positions"
 msgstr "Другие ячейки памяти"
 
 #: m811/gui.py:592
-msgid ""
-"No known physical button (position 8 is the official software's 16th button)"
-msgstr ""
-"Нет известной физической кнопки (ячейка 8 — это 16-я кнопка в официальной "
-"программе)"
+msgid "Spare slots: the mouse has 16 buttons, no button uses these"
+msgstr "Запасные ячейки: у мыши 16 кнопок, эти не использует ни одна"
 
 #: m811/gui.py:596
 #, python-brace-format
@@ -967,6 +968,13 @@ msgstr "Этот файл не является профилем redragon-m811-l
 #: m811/profile.py:46
 msgid "The profile is damaged."
 msgstr "Профиль повреждён."
+
+#~ msgid ""
+#~ "No known physical button (position 8 is the official software's 16th "
+#~ "button)"
+#~ msgstr ""
+#~ "Нет известной физической кнопки (ячейка 8 — это 16-я кнопка в официальной "
+#~ "программе)"
 
 #~ msgid "Low battery warning"
 #~ msgstr "Предупреждение о низком заряде"

@@ -43,8 +43,10 @@ class TestGeneral(unittest.TestCase):
 class TestLayout(unittest.TestCase):
     def test_numeracao_redragon(self):
         from m811.config import LAYOUT, NUMBER_TO_SLOT
-        self.assertEqual(sorted(n for n, _, _ in LAYOUT), list(range(1, 16)))
-        self.assertEqual(len({s for _, s, _ in LAYOUT}), 15)
+        self.assertEqual(sorted(n for n, _, _ in LAYOUT), list(range(1, 17)))
+        self.assertEqual(len({s for _, s, _ in LAYOUT}), 16)
+        # 16 = botão de perfil embaixo do mouse = posição 8 da memória (índice 7)
+        self.assertEqual(NUMBER_TO_SLOT[16], 7)
         # tecla lateral 1 = posição 9 (Volume − na captura do programa oficial)
         self.assertTrue(Buttons(BUTTONS)[NUMBER_TO_SLOT[1]].describe().startswith("Volume down"))
         self.assertEqual(Buttons(BUTTONS)[NUMBER_TO_SLOT[9]].describe(), "Left click")

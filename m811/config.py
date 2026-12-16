@@ -162,6 +162,8 @@ OFF_BUTTONS = 8
 
 # Numeração da Redragon (impressa nas teclas laterais e usada no programa oficial)
 # -> posição na memória do mouse. Tirado do Cfg.ini do programa oficial (K1..K16).
+# O 16 é o "Profile Button" embaixo do mouse; o programa oficial não o mostra.
+# As posições 17–20 da memória sobram (o chip reserva 20, o mouse tem 16 botões).
 #   (número, posição, onde fica)
 LAYOUT = [
     (1, 8, N_("Side 1")), (2, 9, N_("Side 2")), (3, 10, N_("Side 3")), (4, 11, N_("Side 4")),
@@ -169,6 +171,7 @@ LAYOUT = [
     (9, 0, N_("Left click")), (10, 1, N_("Right click")), (11, 2, N_("Wheel")),
     (12, 4, N_("Side rocker, front")), (13, 3, N_("Side rocker, rear")),
     (14, 5, N_("Behind the wheel, first")), (15, 6, N_("Behind the wheel, second")),
+    (16, 7, N_("Profile button, underneath")),
 ]
 SLOT_TO_NUMBER = {slot: num for num, slot, _ in LAYOUT}
 NUMBER_TO_SLOT = {num: slot for num, slot, _ in LAYOUT}

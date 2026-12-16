@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: redragon-m811-linux\n"
 "Report-Msgid-Bugs-To: https://github.com/rhayannss/redragon-m811-linux/"
 "issues\n"
-"POT-Creation-Date: 2026-12-16 14:15-0300\n"
+"POT-Creation-Date: 2026-12-16 14:26-0300\n"
 "PO-Revision-Date: 2026-12-16 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: French\n"
@@ -193,278 +193,282 @@ msgstr "Magenta"
 msgid "Use 1 to {n} DPI levels."
 msgstr "Utilisez de 1 à {n} niveaux de DPI."
 
-#: m811/config.py:167
+#: m811/config.py:169
 msgid "Side 1"
 msgstr "Latéral 1"
 
-#: m811/config.py:167
+#: m811/config.py:169
 msgid "Side 2"
 msgstr "Latéral 2"
 
-#: m811/config.py:167
+#: m811/config.py:169
 msgid "Side 3"
 msgstr "Latéral 3"
 
-#: m811/config.py:167
+#: m811/config.py:169
 msgid "Side 4"
 msgstr "Latéral 4"
 
-#: m811/config.py:168
+#: m811/config.py:170
 msgid "Side 5"
 msgstr "Latéral 5"
 
-#: m811/config.py:168
+#: m811/config.py:170
 msgid "Side 6"
 msgstr "Latéral 6"
 
-#: m811/config.py:168
+#: m811/config.py:170
 msgid "Side 7"
 msgstr "Latéral 7"
 
-#: m811/config.py:168
+#: m811/config.py:170
 msgid "Side 8"
 msgstr "Latéral 8"
 
-#: m811/config.py:169 m811/config.py:190 m811/macro.py:39
+#: m811/config.py:171 m811/config.py:193 m811/macro.py:39
 msgid "Left click"
 msgstr "Clic gauche"
 
-#: m811/config.py:169 m811/config.py:190 m811/macro.py:39
+#: m811/config.py:171 m811/config.py:193 m811/macro.py:39
 msgid "Right click"
 msgstr "Clic droit"
 
-#: m811/config.py:169
+#: m811/config.py:171
 msgid "Wheel"
 msgstr "Molette"
 
-#: m811/config.py:170
+#: m811/config.py:172
 msgid "Side rocker, front"
 msgstr "Bascule latérale, avant"
 
-#: m811/config.py:170
+#: m811/config.py:172
 msgid "Side rocker, rear"
 msgstr "Bascule latérale, arrière"
 
-#: m811/config.py:171
+#: m811/config.py:173
 msgid "Behind the wheel, first"
 msgstr "Derrière la molette, premier"
 
-#: m811/config.py:171
+#: m811/config.py:173
 msgid "Behind the wheel, second"
 msgstr "Derrière la molette, second"
 
-#: m811/config.py:184
+#: m811/config.py:174
+msgid "Profile button, underneath"
+msgstr "Bouton de profil, dessous"
+
+#: m811/config.py:187
 msgid "DPI +"
 msgstr "DPI +"
 
-#: m811/config.py:184
+#: m811/config.py:187
 msgid "DPI loop"
 msgstr "Cycle DPI"
 
-#: m811/config.py:184
+#: m811/config.py:187
 msgid "DPI −"
 msgstr "DPI −"
 
-#: m811/config.py:185
+#: m811/config.py:188
 msgid "Disabled"
 msgstr "Désactivé"
 
-#: m811/config.py:185
+#: m811/config.py:188
 msgid "Lighting on/off"
 msgstr "Éclairage on/off"
 
-#: m811/config.py:185
+#: m811/config.py:188
 msgid "Profile switch"
 msgstr "Changer de profil"
 
-#: m811/config.py:190 m811/macro.py:39
+#: m811/config.py:193 m811/macro.py:39
 msgid "Middle click"
 msgstr "Clic du milieu"
 
-#: m811/config.py:191 m811/macro.py:40
+#: m811/config.py:194 m811/macro.py:40
 msgid "Back"
 msgstr "Précédent"
 
-#: m811/config.py:191 m811/macro.py:40
+#: m811/config.py:194 m811/macro.py:40
 msgid "Forward"
 msgstr "Suivant"
 
-#: m811/config.py:197 m811/config.py:224
+#: m811/config.py:200 m811/config.py:227
 msgid "Next track"
 msgstr "Piste suivante"
 
-#: m811/config.py:198 m811/config.py:223
+#: m811/config.py:201 m811/config.py:226
 msgid "Previous track"
 msgstr "Piste précédente"
 
-#: m811/config.py:199 m811/config.py:222
+#: m811/config.py:202 m811/config.py:225
 msgid "Stop playback"
 msgstr "Arrêter la lecture"
 
-#: m811/config.py:200 m811/config.py:221
+#: m811/config.py:203 m811/config.py:224
 msgid "Play/Pause"
 msgstr "Lecture/Pause"
 
-#: m811/config.py:201 m811/config.py:227
+#: m811/config.py:204 m811/config.py:230
 msgid "Mute"
 msgstr "Couper le son"
 
-#: m811/config.py:202 m811/config.py:225
+#: m811/config.py:205 m811/config.py:228
 msgid "Volume up"
 msgstr "Augmenter le volume"
 
-#: m811/config.py:203 m811/config.py:226
+#: m811/config.py:206 m811/config.py:229
 msgid "Volume down"
 msgstr "Baisser le volume"
 
-#: m811/config.py:204
+#: m811/config.py:207
 msgid "Media player"
 msgstr "Lecteur multimédia"
 
-#: m811/config.py:205
+#: m811/config.py:208
 msgid "File manager"
 msgstr "Gestionnaire de fichiers"
 
-#: m811/config.py:206
+#: m811/config.py:209
 msgid "Email"
 msgstr "Courriel"
 
-#: m811/config.py:207 m811/config.py:234
+#: m811/config.py:210 m811/config.py:237
 msgid "Calculator"
 msgstr "Calculatrice"
 
-#: m811/config.py:208 m811/config.py:232
+#: m811/config.py:211 m811/config.py:235
 msgid "Search"
 msgstr "Rechercher"
 
-#: m811/config.py:209 m811/config.py:228
+#: m811/config.py:212 m811/config.py:231
 msgid "Web browser"
 msgstr "Navigateur web"
 
-#: m811/config.py:210 m811/config.py:229
+#: m811/config.py:213 m811/config.py:232
 msgid "Browser back"
 msgstr "Navigateur : précédent"
 
-#: m811/config.py:211 m811/config.py:230
+#: m811/config.py:214 m811/config.py:233
 msgid "Browser forward"
 msgstr "Navigateur : suivant"
 
-#: m811/config.py:212 m811/config.py:231
+#: m811/config.py:215 m811/config.py:234
 msgid "Browser stop"
 msgstr "Navigateur : arrêter"
 
-#: m811/config.py:213 m811/config.py:233
+#: m811/config.py:216 m811/config.py:236
 msgid "Browser refresh"
 msgstr "Navigateur : actualiser"
 
-#: m811/config.py:214
+#: m811/config.py:217
 msgid "Favorites"
 msgstr "Favoris"
 
-#: m811/config.py:235
+#: m811/config.py:238
 msgid "Lock screen"
 msgstr "Verrouiller l’écran"
 
-#: m811/config.py:252
+#: m811/config.py:255
 msgid "Space"
 msgstr "Espace"
 
-#: m811/config.py:257
+#: m811/config.py:260
 msgid "Left arrow"
 msgstr "Flèche gauche"
 
-#: m811/config.py:257
+#: m811/config.py:260
 msgid "Right arrow"
 msgstr "Flèche droite"
 
-#: m811/config.py:258
+#: m811/config.py:261
 msgid "Down arrow"
 msgstr "Flèche bas"
 
-#: m811/config.py:258
+#: m811/config.py:261
 msgid "Up arrow"
 msgstr "Flèche haut"
 
-#: m811/config.py:262
+#: m811/config.py:265
 msgid "\\ (ISO key)"
 msgstr "\\ (touche ISO)"
 
-#: m811/config.py:263
+#: m811/config.py:266
 msgid "/ (ABNT2 key)"
 msgstr "/ (touche ABNT2)"
 
-#: m811/config.py:264
+#: m811/config.py:267
 msgid "Left Alt"
 msgstr "Alt gauche"
 
-#: m811/config.py:264
+#: m811/config.py:267
 msgid "Left Ctrl"
 msgstr "Ctrl gauche"
 
-#: m811/config.py:264
+#: m811/config.py:267
 msgid "Left Shift"
 msgstr "Maj gauche"
 
-#: m811/config.py:264
+#: m811/config.py:267
 msgid "Left Super"
 msgstr "Super gauche"
 
-#: m811/config.py:265
+#: m811/config.py:268
 msgid "Right Alt"
 msgstr "Alt droite"
 
-#: m811/config.py:265
+#: m811/config.py:268
 msgid "Right Ctrl"
 msgstr "Ctrl droite"
 
-#: m811/config.py:265
+#: m811/config.py:268
 msgid "Right Shift"
 msgstr "Maj droite"
 
-#: m811/config.py:266
+#: m811/config.py:269
 msgid "Right Super"
 msgstr "Super droite"
 
-#: m811/config.py:277
+#: m811/config.py:280
 #, python-brace-format
 msgid "key {code}"
 msgstr "touche {code}"
 
-#: m811/config.py:299
+#: m811/config.py:302
 #, python-brace-format
 msgid "multimedia {code}"
 msgstr "multimédia {code}"
 
-#: m811/config.py:300
+#: m811/config.py:303
 #, python-brace-format
 msgid "{name} (Windows format, does not work on Linux)"
 msgstr "{name} (format Windows, ne fonctionne pas sous Linux)"
 
-#: m811/config.py:307 m811/gui.py:235
+#: m811/config.py:310 m811/gui.py:235
 msgid "Three click"
 msgstr "Triple clic"
 
-#: m811/config.py:308
+#: m811/config.py:311
 #, python-brace-format
 msgid "Fire key (speed {speed}, {times} times)"
 msgstr "Touche de tir (vitesse {speed}, {times} fois)"
 
-#: m811/config.py:310
+#: m811/config.py:313
 #, python-brace-format
 msgid "DPI function ({code})"
 msgstr "Fonction DPI ({code})"
 
-#: m811/config.py:312
+#: m811/config.py:315
 #, python-brace-format
 msgid "Macro {n}"
 msgstr "Macro {n}"
 
-#: m811/config.py:313
+#: m811/config.py:316
 #, python-brace-format
 msgid "Other ({code})"
 msgstr "Autre ({code})"
 
-#: m811/config.py:386
+#: m811/config.py:389
 msgid "At least one button must be \"Left click\"."
 msgstr "Au moins un bouton doit être « Clic gauche »."
 
@@ -751,11 +755,8 @@ msgid "Other memory positions"
 msgstr "Autres positions mémoire"
 
 #: m811/gui.py:592
-msgid ""
-"No known physical button (position 8 is the official software's 16th button)"
-msgstr ""
-"Aucun bouton physique connu (la position 8 est le 16ᵉ bouton du logiciel "
-"officiel)"
+msgid "Spare slots: the mouse has 16 buttons, no button uses these"
+msgstr "Emplacements inutilisés : la souris a 16 boutons, aucun n'utilise ceux-ci"
 
 #: m811/gui.py:596
 #, python-brace-format
@@ -970,6 +971,13 @@ msgstr "Ce fichier n’est pas un profil redragon-m811-linux."
 #: m811/profile.py:46
 msgid "The profile is damaged."
 msgstr "Le profil est endommagé."
+
+#~ msgid ""
+#~ "No known physical button (position 8 is the official software's 16th "
+#~ "button)"
+#~ msgstr ""
+#~ "Aucun bouton physique connu (la position 8 est le 16ᵉ bouton du logiciel "
+#~ "officiel)"
 
 #~ msgid "Low battery warning"
 #~ msgstr "Alerte de batterie faible"

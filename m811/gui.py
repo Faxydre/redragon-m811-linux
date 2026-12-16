@@ -589,8 +589,8 @@ class Window(Adw.ApplicationWindow):
         page.add(grp)
         others = Adw.PreferencesGroup()
         exp = Adw.ExpanderRow(title=_("Other memory positions"),
-                              subtitle=_("No known physical button (position 8 is the "
-                                         "official software's 16th button)"))
+                              subtitle=_("Spare slots: the mouse has 16 buttons, no button "
+                                         "uses these"))
         for slot in range(20):
             if self.button_rows[slot] is None:
                 title = _("Memory position {n}").format(n=slot + 1)

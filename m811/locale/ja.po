@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: redragon-m811-linux\n"
 "Report-Msgid-Bugs-To: https://github.com/rhayannss/redragon-m811-linux/"
 "issues\n"
-"POT-Creation-Date: 2026-12-16 14:15-0300\n"
+"POT-Creation-Date: 2026-12-16 14:26-0300\n"
 "PO-Revision-Date: 2026-12-16 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Japanese\n"
@@ -191,278 +191,282 @@ msgstr "マゼンタ"
 msgid "Use 1 to {n} DPI levels."
 msgstr "DPI レベルは 1〜{n} 個にしてください。"
 
-#: m811/config.py:167
+#: m811/config.py:169
 msgid "Side 1"
 msgstr "サイド 1"
 
-#: m811/config.py:167
+#: m811/config.py:169
 msgid "Side 2"
 msgstr "サイド 2"
 
-#: m811/config.py:167
+#: m811/config.py:169
 msgid "Side 3"
 msgstr "サイド 3"
 
-#: m811/config.py:167
+#: m811/config.py:169
 msgid "Side 4"
 msgstr "サイド 4"
 
-#: m811/config.py:168
+#: m811/config.py:170
 msgid "Side 5"
 msgstr "サイド 5"
 
-#: m811/config.py:168
+#: m811/config.py:170
 msgid "Side 6"
 msgstr "サイド 6"
 
-#: m811/config.py:168
+#: m811/config.py:170
 msgid "Side 7"
 msgstr "サイド 7"
 
-#: m811/config.py:168
+#: m811/config.py:170
 msgid "Side 8"
 msgstr "サイド 8"
 
-#: m811/config.py:169 m811/config.py:190 m811/macro.py:39
+#: m811/config.py:171 m811/config.py:193 m811/macro.py:39
 msgid "Left click"
 msgstr "左クリック"
 
-#: m811/config.py:169 m811/config.py:190 m811/macro.py:39
+#: m811/config.py:171 m811/config.py:193 m811/macro.py:39
 msgid "Right click"
 msgstr "右クリック"
 
-#: m811/config.py:169
+#: m811/config.py:171
 msgid "Wheel"
 msgstr "ホイール"
 
-#: m811/config.py:170
+#: m811/config.py:172
 msgid "Side rocker, front"
 msgstr "サイドロッカー (前)"
 
-#: m811/config.py:170
+#: m811/config.py:172
 msgid "Side rocker, rear"
 msgstr "サイドロッカー (後)"
 
-#: m811/config.py:171
+#: m811/config.py:173
 msgid "Behind the wheel, first"
 msgstr "ホイール後方 (1 つ目)"
 
-#: m811/config.py:171
+#: m811/config.py:173
 msgid "Behind the wheel, second"
 msgstr "ホイール後方 (2 つ目)"
 
-#: m811/config.py:184
+#: m811/config.py:174
+msgid "Profile button, underneath"
+msgstr "プロファイルボタン（底面）"
+
+#: m811/config.py:187
 msgid "DPI +"
 msgstr "DPI +"
 
-#: m811/config.py:184
+#: m811/config.py:187
 msgid "DPI loop"
 msgstr "DPI ループ"
 
-#: m811/config.py:184
+#: m811/config.py:187
 msgid "DPI −"
 msgstr "DPI −"
 
-#: m811/config.py:185
+#: m811/config.py:188
 msgid "Disabled"
 msgstr "無効"
 
-#: m811/config.py:185
+#: m811/config.py:188
 msgid "Lighting on/off"
 msgstr "ライティング オン/オフ"
 
-#: m811/config.py:185
+#: m811/config.py:188
 msgid "Profile switch"
 msgstr "プロファイル切替"
 
-#: m811/config.py:190 m811/macro.py:39
+#: m811/config.py:193 m811/macro.py:39
 msgid "Middle click"
 msgstr "中クリック"
 
-#: m811/config.py:191 m811/macro.py:40
+#: m811/config.py:194 m811/macro.py:40
 msgid "Back"
 msgstr "戻る"
 
-#: m811/config.py:191 m811/macro.py:40
+#: m811/config.py:194 m811/macro.py:40
 msgid "Forward"
 msgstr "進む"
 
-#: m811/config.py:197 m811/config.py:224
+#: m811/config.py:200 m811/config.py:227
 msgid "Next track"
 msgstr "次のトラック"
 
-#: m811/config.py:198 m811/config.py:223
+#: m811/config.py:201 m811/config.py:226
 msgid "Previous track"
 msgstr "前のトラック"
 
-#: m811/config.py:199 m811/config.py:222
+#: m811/config.py:202 m811/config.py:225
 msgid "Stop playback"
 msgstr "再生停止"
 
-#: m811/config.py:200 m811/config.py:221
+#: m811/config.py:203 m811/config.py:224
 msgid "Play/Pause"
 msgstr "再生/一時停止"
 
-#: m811/config.py:201 m811/config.py:227
+#: m811/config.py:204 m811/config.py:230
 msgid "Mute"
 msgstr "ミュート"
 
-#: m811/config.py:202 m811/config.py:225
+#: m811/config.py:205 m811/config.py:228
 msgid "Volume up"
 msgstr "音量を上げる"
 
-#: m811/config.py:203 m811/config.py:226
+#: m811/config.py:206 m811/config.py:229
 msgid "Volume down"
 msgstr "音量を下げる"
 
-#: m811/config.py:204
+#: m811/config.py:207
 msgid "Media player"
 msgstr "メディアプレーヤー"
 
-#: m811/config.py:205
+#: m811/config.py:208
 msgid "File manager"
 msgstr "ファイルマネージャー"
 
-#: m811/config.py:206
+#: m811/config.py:209
 msgid "Email"
 msgstr "メール"
 
-#: m811/config.py:207 m811/config.py:234
+#: m811/config.py:210 m811/config.py:237
 msgid "Calculator"
 msgstr "電卓"
 
-#: m811/config.py:208 m811/config.py:232
+#: m811/config.py:211 m811/config.py:235
 msgid "Search"
 msgstr "検索"
 
-#: m811/config.py:209 m811/config.py:228
+#: m811/config.py:212 m811/config.py:231
 msgid "Web browser"
 msgstr "ウェブブラウザー"
 
-#: m811/config.py:210 m811/config.py:229
+#: m811/config.py:213 m811/config.py:232
 msgid "Browser back"
 msgstr "ブラウザー: 戻る"
 
-#: m811/config.py:211 m811/config.py:230
+#: m811/config.py:214 m811/config.py:233
 msgid "Browser forward"
 msgstr "ブラウザー: 進む"
 
-#: m811/config.py:212 m811/config.py:231
+#: m811/config.py:215 m811/config.py:234
 msgid "Browser stop"
 msgstr "ブラウザー: 中止"
 
-#: m811/config.py:213 m811/config.py:233
+#: m811/config.py:216 m811/config.py:236
 msgid "Browser refresh"
 msgstr "ブラウザー: 更新"
 
-#: m811/config.py:214
+#: m811/config.py:217
 msgid "Favorites"
 msgstr "お気に入り"
 
-#: m811/config.py:235
+#: m811/config.py:238
 msgid "Lock screen"
 msgstr "画面をロック"
 
-#: m811/config.py:252
+#: m811/config.py:255
 msgid "Space"
 msgstr "スペース"
 
-#: m811/config.py:257
+#: m811/config.py:260
 msgid "Left arrow"
 msgstr "左矢印"
 
-#: m811/config.py:257
+#: m811/config.py:260
 msgid "Right arrow"
 msgstr "右矢印"
 
-#: m811/config.py:258
+#: m811/config.py:261
 msgid "Down arrow"
 msgstr "下矢印"
 
-#: m811/config.py:258
+#: m811/config.py:261
 msgid "Up arrow"
 msgstr "上矢印"
 
-#: m811/config.py:262
+#: m811/config.py:265
 msgid "\\ (ISO key)"
 msgstr "\\ (ISO キー)"
 
-#: m811/config.py:263
+#: m811/config.py:266
 msgid "/ (ABNT2 key)"
 msgstr "/ (ABNT2 キー)"
 
-#: m811/config.py:264
+#: m811/config.py:267
 msgid "Left Alt"
 msgstr "左 Alt"
 
-#: m811/config.py:264
+#: m811/config.py:267
 msgid "Left Ctrl"
 msgstr "左 Ctrl"
 
-#: m811/config.py:264
+#: m811/config.py:267
 msgid "Left Shift"
 msgstr "左 Shift"
 
-#: m811/config.py:264
+#: m811/config.py:267
 msgid "Left Super"
 msgstr "左 Super"
 
-#: m811/config.py:265
+#: m811/config.py:268
 msgid "Right Alt"
 msgstr "右 Alt"
 
-#: m811/config.py:265
+#: m811/config.py:268
 msgid "Right Ctrl"
 msgstr "右 Ctrl"
 
-#: m811/config.py:265
+#: m811/config.py:268
 msgid "Right Shift"
 msgstr "右 Shift"
 
-#: m811/config.py:266
+#: m811/config.py:269
 msgid "Right Super"
 msgstr "右 Super"
 
-#: m811/config.py:277
+#: m811/config.py:280
 #, python-brace-format
 msgid "key {code}"
 msgstr "キー {code}"
 
-#: m811/config.py:299
+#: m811/config.py:302
 #, python-brace-format
 msgid "multimedia {code}"
 msgstr "マルチメディア {code}"
 
-#: m811/config.py:300
+#: m811/config.py:303
 #, python-brace-format
 msgid "{name} (Windows format, does not work on Linux)"
 msgstr "{name} (Windows 形式、Linux では動作しません)"
 
-#: m811/config.py:307 m811/gui.py:235
+#: m811/config.py:310 m811/gui.py:235
 msgid "Three click"
 msgstr "トリプルクリック"
 
-#: m811/config.py:308
+#: m811/config.py:311
 #, python-brace-format
 msgid "Fire key (speed {speed}, {times} times)"
 msgstr "連射キー（速度 {speed}、{times} 回）"
 
-#: m811/config.py:310
+#: m811/config.py:313
 #, python-brace-format
 msgid "DPI function ({code})"
 msgstr "DPI 機能 ({code})"
 
-#: m811/config.py:312
+#: m811/config.py:315
 #, python-brace-format
 msgid "Macro {n}"
 msgstr "マクロ {n}"
 
-#: m811/config.py:313
+#: m811/config.py:316
 #, python-brace-format
 msgid "Other ({code})"
 msgstr "その他 ({code})"
 
-#: m811/config.py:386
+#: m811/config.py:389
 msgid "At least one button must be \"Left click\"."
 msgstr "少なくとも 1 つのボタンを「左クリック」にする必要があります。"
 
@@ -748,10 +752,8 @@ msgid "Other memory positions"
 msgstr "その他のメモリー位置"
 
 #: m811/gui.py:592
-msgid ""
-"No known physical button (position 8 is the official software's 16th button)"
-msgstr ""
-"対応する物理ボタンは不明です (位置 8 は公式ソフトウェアの 16 番目のボタン)"
+msgid "Spare slots: the mouse has 16 buttons, no button uses these"
+msgstr "予備スロット：マウスのボタンは 16 個で、これらを使うボタンはありません"
 
 #: m811/gui.py:596
 #, python-brace-format
@@ -964,6 +966,12 @@ msgstr "このファイルは redragon-m811-linux のプロファイルではあ
 #: m811/profile.py:46
 msgid "The profile is damaged."
 msgstr "プロファイルが破損しています。"
+
+#~ msgid ""
+#~ "No known physical button (position 8 is the official software's 16th "
+#~ "button)"
+#~ msgstr ""
+#~ "対応する物理ボタンは不明です (位置 8 は公式ソフトウェアの 16 番目のボタン)"
 
 #~ msgid "Low battery warning"
 #~ msgstr "バッテリー残量低下の通知"
