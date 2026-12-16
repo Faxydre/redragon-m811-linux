@@ -1,5 +1,38 @@
 # redragon-m811-linux
 
+## English
+
+Native Linux configurator for the **Redragon Aatrox Pro (M811RGB-PRO)** mouse, also sold as
+**M811 Aatrox Wireless** (USB `258a:002e` wired / `258a:002f` 2.4G receiver, Sinowealth chip).
+No Wine, no Windows software. GTK4/libadwaita app plus a command line tool (`m811ctl`).
+
+- DPI (1–5 levels, 50–26000) and level colors, polling rate (125–1000 Hz), lighting
+- Button remapping with the Redragon numbering and a drawing of the mouse: mouse functions,
+  DPI +/−/loop, keyboard keys with modifiers, multimedia keys (in a format Linux accepts),
+  fire key and **macros** (recorder with editable delays)
+- Works wired and wireless; shows the battery level and warns when it is low, even with the app
+  closed
+- Profiles (import/export), restore of the original and factory settings
+- Translated into English, Portuguese, Spanish, French, German, Italian, Russian, Chinese and
+  Japanese ([how to add a language](docs/TRADUZIR.md))
+
+```sh
+git clone https://github.com/rhayannss/redragon-m811-linux
+cd redragon-m811-linux
+sudo make install        # needs Python 3, PyGObject, GTK 4, libadwaita >= 1.5
+```
+
+Then reconnect the receiver/cable and open **Redragon Aatrox Pro** from the app menu.
+
+> **Not for the older wired M811** with a Holtek chip (`04d9:fc6d`): that one uses a different
+> protocol (see [mouse_m908](https://github.com/dokutan/mouse_m908)). Check with `lsusb`.
+
+Independent project, not affiliated with Redragon. The protocol was reverse engineered by
+watching the official software; it is documented (in Portuguese) in
+[docs/PROTOCOLO.md](docs/PROTOCOLO.md). License: GPL-3.0-or-later.
+
+## Português
+
 Configurador **nativo para Linux** do mouse **Redragon Aatrox Pro (M811RGB-PRO, também vendido como M811 Aatrox Wireless)**
 (sem fio e com fio, USB `258a:002e` / `258a:002f`, chip Sinowealth). Funciona sem Wine e sem o
 programa do Windows.
