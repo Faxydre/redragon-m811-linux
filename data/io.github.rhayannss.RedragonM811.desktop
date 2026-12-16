@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Redragon M811
+GenericName=Configurador do mouse
+Comment=Configurar DPI, botões e iluminação do mouse Redragon M811 Aatrox
+Exec=redragon-m811
+Icon=io.github.rhayannss.RedragonM811
+Categories=Settings;HardwareSettings;GTK;
+Keywords=mouse;redragon;aatrox;dpi;rgb;
+StartupNotify=true

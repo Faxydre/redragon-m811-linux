@@ -5,3 +5,4 @@ __pycache__/
 *.pkg.tar.*
 /pkg/
 /src/
+.claude/

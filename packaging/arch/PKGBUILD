@@ -1,0 +1,17 @@
+# Maintainer: rhayannss
+pkgname=redragon-m811-linux
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Configurador nativo (GTK4) para o mouse Redragon M811 Aatrox"
+arch=('any')
+url="https://github.com/rhayannss/redragon-m811-linux"
+license=('GPL-3.0-or-later')
+depends=('python' 'python-gobject' 'gtk4' 'libadwaita')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" PREFIX=/usr install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

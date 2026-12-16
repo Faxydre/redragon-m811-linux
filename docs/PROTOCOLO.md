@@ -1,0 +1,72 @@
+# Protocolo do Redragon M811 Aatrox (258a:002e / 258a:002f)
+
+Descoberto gravando os *feature reports* que o configurador oficial para Windows
+(`OemDrv.exe`, firmware `2911`, sensor PAW3395) envia ao mouse rodando no Wine.
+Nada aqui vem de documentação do fabricante.
+
+## Transporte
+
+Interface USB **1** do receptor (a interface 0 é só o mouse). No Linux, é o
+`/dev/hidrawN` cuja pasta em `/sys/class/hidraw/hidrawN/device/..` termina em `.1`.
+
+| Report | Tamanho | Uso |
+|---|---|---|
+| `0x05` | 8 bytes | comando: `05 <cmd> 00 00 00 00 00 00` |
+| `0x08` | 520 bytes | dados: leitura e gravação dos blocos |
+
+Leitura de um bloco: `SET_FEATURE 05 <cmd>` → espera ~40 ms → `GET_FEATURE 08`.
+Gravação: `SET_FEATURE` de 520 bytes `08 <cmd> 00 <tamanho> 00 00 00 00 <dados…>`, com zeros no resto.
+Não há checksum.
+
+| Cmd | Resposta | Conteúdo |
+|---|---|---|
+| `0x01` | report 05 | versão do firmware em ASCII nos bytes 2–5 (`"2911"`) |
+| `0x11` | report 08, 154 bytes | configuração geral (gravar com tamanho `0x92`) |
+| `0x12` | report 08, 88 bytes | mapa de botões (gravar com tamanho `0x50`) |
+| `0x30` | — | gravação de macro |
+| `0x90` | report 05 | estado do receptor sem fio (`10 02`), consultado a cada ~30 s |
+
+O botão **Apply** do programa oficial faz sempre: ler `0x11` → gravar `0x11` → gravar `0x12`.
+
+## Bloco geral (`0x11`)
+
+Offsets contados a partir do início do report (byte 0 = `08`).
+
+| Offset | Significado | Confirmado |
+|---|---|---|
+| 10 | polling: `04` = 125 Hz, `03` = próximo valor do controle | parcial |
+| 11 | nibble baixo = quantidade de níveis de DPI; nibble alto = nível ativo | sim |
+| 13–28 | 8 níveis de DPI, 2 bytes little-endian cada; **DPI = (valor + 1) × 50** | sim (50 → `00 00`, 26000 → `07 02`) |
+| 29–44 | sempre zero (provável DPI do eixo Y, não usado) | — |
+| 45–68 | cor de cada nível de DPI, 8 × RGB | sim (bate com a tela do programa) |
+| 69 | efeito de luz: `01` Colorful Streaming, `02` Steady, `03` Breathing | sim |
+| 70 | Streaming: brilho (nibble alto) / velocidade (nibble baixo) | por analogia |
+| 72 | Steady: brilho (nibble alto, 0–4) / índice da cor (nibble baixo) | sim |
+| 76 | Breathing: brilho (nibble alto) / velocidade (nibble baixo, 0–4) | sim |
+| 77 | quantidade de cores do Breathing (`07`) | — |
+| 78–98 | paleta de 7 cores RGB | — |
+| 152 | `a5`, constante | — |
+
+Ao desativar um nível de DPI, o programa oficial diminui a quantidade no byte 11
+e zera o valor do nível.
+
+## Bloco de botões (`0x12`)
+
+20 entradas de 4 bytes a partir do offset 8. A entrada *i* é o "botão *i*+1" do programa oficial.
+
+| Tipo | Formato | Exemplo |
+|---|---|---|
+| `0x11` | botão do mouse (máscara) | `11 01` esquerdo, `11 02` direito, `11 04` meio, `11 08` voltar, `11 10` avançar |
+| `0x21` | tecla: `21 <modificadores> <uso HID> 00` | `21 00 4b 00` = Page Up |
+| `0x22` | multimídia (máscara de 3 bytes) | `22 04 00 00`; tabela ainda a mapear |
+| `0x50` | funções de DPI | `50 06`, `50 01`; a mapear |
+| `0x70` | macro: `70 <nº> <modo> <repetições>` | `70 01 01 01` |
+
+Regra do programa oficial: pelo menos um botão precisa ser "clique esquerdo".
+
+## Macro (`0x30`)
+
+`08 30 02 00 00 00 00 00` + `01 00 <nº de eventos>` + eventos de 3 bytes:
+`<flags|atraso_alto> <atraso_baixo> <uso HID>`, com `0x50`/`0x51` = tecla pressionada e
+`0xD0`/`0xD1` = tecla solta (o bit baixo é o 9º bit do atraso em ms).
+Ainda não suportado pelo app.

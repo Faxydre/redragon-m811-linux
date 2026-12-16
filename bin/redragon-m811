@@ -1,0 +1,5 @@
+#!/usr/bin/env python3
+import os, sys
+sys.path.insert(0, os.environ.get("M811_LIBDIR", "@LIBDIR@"))
+from m811.gui import main
+sys.exit(main())

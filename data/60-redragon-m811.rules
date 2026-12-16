@@ -1,0 +1,4 @@
+# Redragon M811 Aatrox (Sinowealth 258a:002e / 258a:002f)
+# Dá ao usuário logado acesso ao hidraw do mouse, para configurar sem root.
+KERNEL=="hidraw*", ATTRS{idVendor}=="258a", ATTRS{idProduct}=="002e", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="258a", ATTRS{idProduct}=="002f", TAG+="uaccess"
