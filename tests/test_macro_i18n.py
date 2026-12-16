@@ -1,0 +1,101 @@
+import glob
+import os
+import re
+import tempfile
+import unittest
+
+from m811 import i18n
+from m811.config import T_MACRO, Binding, Buttons
+from m811.macro import MAX_EVENTS, Event, Macro
+
+# macro gravada pelo programa oficial (índice 1, 26 eventos), só os bytes úteis
+CAPTURED = bytes.fromhex(
+    "0830020000000000 01 00 1a"
+    "510504 d04404 502007 509c16 d06016 503f09 d08d07 d00c09".replace(" ", ""))
+
+
+class TestMacro(unittest.TestCase):
+    def test_eventos_capturados(self):
+        data = CAPTURED + bytes(3 * 18)
+        data = data[:11] + data[11:]
+        ev = [Event.decode(data[11 + 3 * i:14 + 3 * i]) for i in range(8)]
+        # 0x51 0x05: bit baixo do comando é o 9º bit do atraso -> 261 ms
+        self.assertEqual((ev[0].down, ev[0].code, ev[0].delay), (True, 0x04, 261))
+        self.assertEqual((ev[1].down, ev[1].delay), (False, 68))
+
+    def test_ida_e_volta(self):
+        m = Macro([Event(True, 0x04, 261), Event(False, 0x04, 1),
+                   Event(True, 0x01, 50, mouse=True), Event(False, 0x01, 511, mouse=True)])
+        rep = m.report(3)
+        self.assertEqual(len(rep), 520)
+        self.assertEqual(rep[:11], bytes([8, 0x30, 2, 0, 0, 0, 0, 0, 3, 0, 4]))
+        self.assertEqual(rep[11:14], bytes([0x51, 0x05, 0x04]))
+        self.assertEqual(rep[17:20], bytes([0x10, 50, 0x01]))
+        self.assertEqual(rep[20:23], bytes([0x91, 0xFF, 0x01]))
+        self.assertEqual(Macro.from_report(rep).events, m.events)
+
+    def test_atraso_nunca_zero(self):
+        # atraso 0 faz o mouse ignorar o evento
+        self.assertEqual(Event(True, 4, 0).encode()[1], 1)
+
+    def test_limites(self):
+        with self.assertRaises(ValueError):
+            Macro().report(1)
+        with self.assertRaises(ValueError):
+            Macro([Event(True, 4)] * (MAX_EVENTS + 1)).report(1)
+
+    def test_binding(self):
+        b = Binding.macro(5, 1, 3)
+        self.assertEqual(b.raw, bytes([T_MACRO, 5, 1, 3]))
+        self.assertEqual(Binding.macro(5, 4, 9).raw, bytes([T_MACRO, 5, 4, 0]))
+
+    def test_perfil_com_macro(self):
+        from m811 import profile
+        from tests.test_config import BUTTONS, GENERAL
+        m = Macro([Event(True, 4), Event(False, 4)], "teste")
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "p.json")
+            profile.save(path, GENERAL, BUTTONS, "2911", {2: m})
+            g, b, macros = profile.load(path)
+        self.assertEqual((g, b), (GENERAL, BUTTONS))
+        self.assertEqual(macros[2].events, m.events)
+        Buttons(b).validate()
+
+
+class TestI18n(unittest.TestCase):
+    def tearDown(self):
+        i18n.setup("en")
+
+    def test_po_validos(self):
+        pos = glob.glob(os.path.join(i18n.LOCALE_DIR, "*.po"))
+        self.assertTrue(pos)
+        for po in pos:
+            for msgid, msgstr in i18n.parse_po(po).items():
+                self.assertEqual(set(re.findall(r"\{\w+\}", msgid)),
+                                 set(re.findall(r"\{\w+\}", msgstr)),
+                                 f"{os.path.basename(po)}: {msgid!r}")
+
+    def test_idioma_do_sistema(self):
+        env = dict(os.environ)
+        try:
+            for var in ("LANGUAGE", "LC_ALL", "LC_MESSAGES"):
+                os.environ.pop(var, None)
+            os.environ["LANG"] = "pt_BR.UTF-8"
+            self.assertEqual(i18n.setup("auto"), "pt_BR")
+            self.assertEqual(i18n._("Apply"), "Aplicar")
+            os.environ["LANG"] = "pt_PT.UTF-8"   # sem pt_PT: cai no pt_BR
+            self.assertEqual(i18n.setup("auto"), "pt_BR")
+            os.environ["LANG"] = "xx_YY.UTF-8"   # idioma inexistente: inglês
+            self.assertEqual(i18n.setup("auto"), "en")
+            self.assertEqual(i18n._("Apply"), "Apply")
+        finally:
+            os.environ.clear()
+            os.environ.update(env)
+
+    def test_escolha_manual(self):
+        self.assertEqual(i18n.setup("pt_BR"), "pt_BR")
+        self.assertEqual(Binding.mouse(1).describe(), "Clique esquerdo")
+
+
+if __name__ == "__main__":
+    unittest.main()

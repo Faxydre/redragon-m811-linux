@@ -5,6 +5,8 @@ todo o resto do bloco é preservado byte a byte.
 """
 from dataclasses import dataclass
 
+from .i18n import N_, _
+
 # ---------------------------------------------------------------- bloco geral
 OFF_POLLING = 10
 OFF_DPI_INFO = 11        # nibble baixo: quantidade de níveis; alto: nível ativo
@@ -23,10 +25,11 @@ DPI_MIN, DPI_MAX, DPI_STEP = 50, 26000, 50
 # código -> Hz (4 = 125 Hz confirmado; os demais seguem a ordem do controle)
 POLLING = {1: 1000, 2: 500, 3: 250, 4: 125}
 
-LED_MODES = {1: "Colorful Streaming", 2: "Steady", 3: "Breathing"}
+LED_MODES = {1: N_("Colorful Streaming"), 2: N_("Steady"), 3: N_("Breathing")}
 LEVEL_MAX = 4            # brilho e velocidade vão de 0 a 4
 
-PALETTE_NAMES = ["Vermelho", "Verde", "Azul", "Amarelo", "Ciano", "Laranja", "Magenta"]
+PALETTE_NAMES = [N_("Red"), N_("Green"), N_("Blue"), N_("Yellow"), N_("Cyan"), N_("Orange"),
+                 N_("Magenta")]
 
 
 def dpi_to_raw(dpi):
@@ -46,7 +49,7 @@ class General:
     def __init__(self, block):
         self.b = bytearray(block[:154])
         if len(self.b) < 154:
-            raise ValueError("bloco geral curto demais")
+            raise ValueError("general block too short")
 
     def bytes(self):
         return bytes(self.b)
@@ -86,7 +89,7 @@ class General:
     def dpi_levels(self, levels):
         levels = list(levels)
         if not 1 <= len(levels) <= MAX_DPI_LEVELS:
-            raise ValueError(f"use de 1 a {MAX_DPI_LEVELS} níveis de DPI")
+            raise ValueError(_("Use 1 to {n} DPI levels.").format(n=MAX_DPI_LEVELS))
         for i in range(MAX_DPI_LEVELS):
             lo = OFF_DPI + 2 * i
             if i < len(levels):
@@ -116,7 +119,7 @@ class General:
     @led_mode.setter
     def led_mode(self, mode):
         if mode not in LED_MODES:
-            raise ValueError("modo de luz inválido")
+            raise ValueError("invalid lighting mode")
         self.b[OFF_LED_MODE] = mode
 
     def _get_pair(self, off):
@@ -161,11 +164,11 @@ OFF_BUTTONS = 8
 # -> posição na memória do mouse. Tirado do Cfg.ini do programa oficial (K1..K16).
 #   (número, posição, onde fica)
 LAYOUT = [
-    (1, 8, "Lateral 1"), (2, 9, "Lateral 2"), (3, 10, "Lateral 3"), (4, 11, "Lateral 4"),
-    (5, 12, "Lateral 5"), (6, 13, "Lateral 6"), (7, 14, "Lateral 7"), (8, 15, "Lateral 8"),
-    (9, 0, "Clique esquerdo"), (10, 1, "Clique direito"), (11, 2, "Roda"),
-    (12, 4, "Basculante lateral, frente"), (13, 3, "Basculante lateral, trás"),
-    (14, 5, "Atrás da roda, primeiro"), (15, 6, "Atrás da roda, segundo"),
+    (1, 8, N_("Side 1")), (2, 9, N_("Side 2")), (3, 10, N_("Side 3")), (4, 11, N_("Side 4")),
+    (5, 12, N_("Side 5")), (6, 13, N_("Side 6")), (7, 14, N_("Side 7")), (8, 15, N_("Side 8")),
+    (9, 0, N_("Left click")), (10, 1, N_("Right click")), (11, 2, N_("Wheel")),
+    (12, 4, N_("Side rocker, front")), (13, 3, N_("Side rocker, rear")),
+    (14, 5, N_("Behind the wheel, first")), (15, 6, N_("Behind the wheel, second")),
 ]
 SLOT_TO_NUMBER = {slot: num for num, slot, _ in LAYOUT}
 NUMBER_TO_SLOT = {num: slot for num, slot, _ in LAYOUT}
@@ -176,52 +179,52 @@ T_MEDIA = 0x22
 T_DPI = 0x50
 T_MACRO = 0x70
 
-MOUSE_FUNCS = {0x01: "Clique esquerdo", 0x02: "Clique direito", 0x04: "Clique do meio",
-               0x08: "Voltar", 0x10: "Avançar"}
+MOUSE_FUNCS = {0x01: N_("Left click"), 0x02: N_("Right click"), 0x04: N_("Middle click"),
+               0x08: N_("Back"), 0x10: N_("Forward")}
 
 # Teclas multimídia no formato do Windows (tipo 0x22): máscara de 3 bytes, ordem
 # dos bits tirada do descritor HID do mouse (report 0x02, Consumer Page).
 # O descritor marca esses campos como "constantes", então o Linux os IGNORA.
 WIN_MEDIA = [
-    ((0x01, 0, 0), "Próxima faixa"),
-    ((0x02, 0, 0), "Faixa anterior"),
-    ((0x04, 0, 0), "Parar reprodução"),
-    ((0x08, 0, 0), "Play/Pausa"),
-    ((0x10, 0, 0), "Mudo"),
-    ((0x40, 0, 0), "Volume +"),
-    ((0x80, 0, 0), "Volume −"),
-    ((0, 0x01, 0), "Player de mídia"),
-    ((0, 0x02, 0), "Gerenciador de arquivos"),
-    ((0, 0x10, 0), "E-mail"),
-    ((0, 0x20, 0), "Calculadora"),
-    ((0, 0, 0x01), "Pesquisar"),
-    ((0, 0, 0x02), "Navegador"),
-    ((0, 0, 0x04), "Voltar (navegador)"),
-    ((0, 0, 0x08), "Avançar (navegador)"),
-    ((0, 0, 0x10), "Parar (navegador)"),
-    ((0, 0, 0x20), "Atualizar (navegador)"),
-    ((0, 0, 0x40), "Favoritos"),
+    ((0x01, 0, 0), N_("Next track")),
+    ((0x02, 0, 0), N_("Previous track")),
+    ((0x04, 0, 0), N_("Stop playback")),
+    ((0x08, 0, 0), N_("Play/Pause")),
+    ((0x10, 0, 0), N_("Mute")),
+    ((0x40, 0, 0), N_("Volume up")),
+    ((0x80, 0, 0), N_("Volume down")),
+    ((0, 0x01, 0), N_("Media player")),
+    ((0, 0x02, 0), N_("File manager")),
+    ((0, 0x10, 0), N_("Email")),
+    ((0, 0x20, 0), N_("Calculator")),
+    ((0, 0, 0x01), N_("Search")),
+    ((0, 0, 0x02), N_("Web browser")),
+    ((0, 0, 0x04), N_("Browser back")),
+    ((0, 0, 0x08), N_("Browser forward")),
+    ((0, 0, 0x10), N_("Browser stop")),
+    ((0, 0, 0x20), N_("Browser refresh")),
+    ((0, 0, 0x40), N_("Favorites")),
 ]
 WIN_MEDIA_NAMES = {bytes(m): n for m, n in WIN_MEDIA}
 
 # Teclas multimídia que FUNCIONAM no Linux: enviadas como tecla do teclado (tipo 0x21)
 # com os códigos E8–FB, que o kernel traduz (tabela hid_keyboard em hid-input.c).
 MEDIA = [
-    (0xE8, "Play/Pausa"),
-    (0xE9, "Parar reprodução"),
-    (0xEA, "Faixa anterior"),
-    (0xEB, "Próxima faixa"),
-    (0xED, "Volume +"),
-    (0xEE, "Volume −"),
-    (0xEF, "Mudo"),
-    (0xF0, "Navegador"),
-    (0xF1, "Voltar (navegador)"),
-    (0xF2, "Avançar (navegador)"),
-    (0xF3, "Parar (navegador)"),
-    (0xF4, "Pesquisar"),
-    (0xFA, "Atualizar (navegador)"),
-    (0xFB, "Calculadora"),
-    (0xF9, "Bloquear tela"),
+    (0xE8, N_("Play/Pause")),
+    (0xE9, N_("Stop playback")),
+    (0xEA, N_("Previous track")),
+    (0xEB, N_("Next track")),
+    (0xED, N_("Volume up")),
+    (0xEE, N_("Volume down")),
+    (0xEF, N_("Mute")),
+    (0xF0, N_("Web browser")),
+    (0xF1, N_("Browser back")),
+    (0xF2, N_("Browser forward")),
+    (0xF3, N_("Browser stop")),
+    (0xF4, N_("Search")),
+    (0xFA, N_("Browser refresh")),
+    (0xFB, N_("Calculator")),
+    (0xF9, N_("Lock screen")),
 ]
 MEDIA_NAMES = {code: n for code, n in MEDIA}
 # equivalente Linux de cada função do formato Windows (quando existe)
@@ -238,22 +241,32 @@ for _i, _c in enumerate("ABCDEFGHIJKLMNOPQRSTUVWXYZ"):
 for _i, _c in enumerate("1234567890"):
     HID_KEYS[0x1E + _i] = _c
 HID_KEYS.update({
-    0x28: "Enter", 0x29: "Esc", 0x2A: "Backspace", 0x2B: "Tab", 0x2C: "Espaço",
+    0x28: "Enter", 0x29: "Esc", 0x2A: "Backspace", 0x2B: "Tab", 0x2C: N_("Space"),
     0x2D: "-", 0x2E: "=", 0x2F: "[", 0x30: "]", 0x31: "\\", 0x33: ";", 0x34: "'",
     0x35: "`", 0x36: ",", 0x37: ".", 0x38: "/", 0x39: "Caps Lock",
     0x46: "Print Screen", 0x47: "Scroll Lock", 0x48: "Pause",
     0x49: "Insert", 0x4A: "Home", 0x4B: "Page Up", 0x4C: "Delete", 0x4D: "End",
-    0x4E: "Page Down", 0x4F: "Seta direita", 0x50: "Seta esquerda",
-    0x51: "Seta abaixo", 0x52: "Seta acima", 0x53: "Num Lock",
+    0x4E: "Page Down", 0x4F: N_("Right arrow"), 0x50: N_("Left arrow"),
+    0x51: N_("Down arrow"), 0x52: N_("Up arrow"), 0x53: "Num Lock",
     0x54: "Num /", 0x55: "Num *", 0x56: "Num -", 0x57: "Num +", 0x58: "Num Enter",
     0x59: "Num 1", 0x5A: "Num 2", 0x5B: "Num 3", 0x5C: "Num 4", 0x5D: "Num 5",
     0x5E: "Num 6", 0x5F: "Num 7", 0x60: "Num 8", 0x61: "Num 9", 0x62: "Num 0",
-    0x63: "Num .", 0x65: "Menu",
+    0x63: "Num .", 0x64: N_("\\ (ISO key)"), 0x65: "Menu", 0x85: "Num ,",
+    0x87: N_("/ (ABNT2 key)"),
+    0xE0: N_("Left Ctrl"), 0xE1: N_("Left Shift"), 0xE2: N_("Left Alt"), 0xE3: N_("Left Super"),
+    0xE4: N_("Right Ctrl"), 0xE5: N_("Right Shift"), 0xE6: N_("Right Alt"),
+    0xE7: N_("Right Super"),
 })
 for _i in range(12):
     HID_KEYS[0x3A + _i] = f"F{_i + 1}"
 for _i in range(12):
     HID_KEYS[0x68 + _i] = f"F{_i + 13}"
+# teclas que dá para escolher num botão (os modificadores entram como opção à parte)
+BINDABLE_KEYS = [c for c in sorted(HID_KEYS) if c < 0xE0]
+
+
+def key_name(code):
+    return _(HID_KEYS.get(code, "")) or _("key {code}").format(code=f"0x{code:02x}")
 
 
 @dataclass
@@ -267,20 +280,21 @@ class Binding:
     def describe(self):
         t, a, b, c = self.raw
         if t == T_MOUSE and a in MOUSE_FUNCS:
-            return MOUSE_FUNCS[a]
+            return _(MOUSE_FUNCS[a])
         if t == T_KEY and a == 0 and b in MEDIA_NAMES:
-            return MEDIA_NAMES[b]
+            return _(MEDIA_NAMES[b])
         if t == T_KEY:
             mods = [n for m, n in MODIFIERS if a & m]
-            return "+".join(mods + [HID_KEYS.get(b, f"tecla {b:#04x}")])
+            return "+".join(mods + [key_name(b)])
         if t == T_MEDIA:
-            name = WIN_MEDIA_NAMES.get(self.raw[1:], f"multimídia {self.raw[1:].hex(' ')}")
-            return f"{name} (formato do Windows, não funciona no Linux)"
+            name = WIN_MEDIA_NAMES.get(self.raw[1:])
+            name = _(name) if name else _("multimedia {code}").format(code=self.raw[1:].hex(" "))
+            return _("{name} (Windows format, does not work on Linux)").format(name=name)
         if t == T_DPI:
-            return f"Função DPI ({a:#04x})"
+            return _("DPI function ({code})").format(code=f"0x{a:02x}")
         if t == T_MACRO:
-            return f"Macro {a}"
-        return f"Outro ({self.raw.hex(' ')})"
+            return _("Macro {n}").format(n=a)
+        return _("Other ({code})").format(code=self.raw.hex(" "))
 
     @staticmethod
     def mouse(func):
@@ -302,12 +316,17 @@ class Binding:
     def key(code, mods=0):
         return Binding(bytes([T_KEY, mods, code, 0]))
 
+    @staticmethod
+    def macro(index, mode, option=1):
+        """Botão que executa a macro gravada no índice dado (ver macro.py)."""
+        return Binding(bytes([T_MACRO, index, mode, option if mode == 1 else 0]))
+
 
 class Buttons:
     def __init__(self, block):
         self.b = bytearray(block[:OFF_BUTTONS + 4 * N_BUTTONS])
         if len(self.b) < OFF_BUTTONS + 4 * N_BUTTONS:
-            raise ValueError("bloco de botões curto demais")
+            raise ValueError("button block too short")
 
     def bytes(self):
         return bytes(self.b)
@@ -336,4 +355,4 @@ class Buttons:
     def validate(self):
         # mesma regra do programa oficial: algum botão precisa ser clique esquerdo
         if not any(self[i].raw[:2] == bytes([T_MOUSE, 0x01]) for i in range(N_BUTTONS)):
-            raise ValueError('Pelo menos um botão precisa ser "Clique esquerdo".')
+            raise ValueError(_('At least one button must be "Left click".'))

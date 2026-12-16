@@ -2,10 +2,11 @@
 import argparse
 import sys
 
-from . import profile
-from .config import (LAYOUT, SLOT_TO_NUMBER, Buttons, General, LED_MODES, LEVEL_MAX,
-                     PALETTE_NAMES, POLLING)
+from . import i18n, profile
+from .config import (LAYOUT, LED_MODES, LEVEL_MAX, PALETTE_NAMES, POLLING, SLOT_TO_NUMBER,
+                     Buttons, General)
 from .device import DeviceNotFound, Mouse
+from .i18n import _
 
 MODE_BY_NAME = {"streaming": 1, "steady": 2, "breathing": 3}
 
@@ -20,38 +21,39 @@ def _open():
 def cmd_info(args):
     m, g, b = _open()
     with m:
-        print(f"Dispositivo: {m.path} (258a:{m.pid:04x})  firmware {m.firmware()}")
-    print(f"Polling: {g.polling_hz or '?'} Hz (código {g.polling_code})")
+        print(_("Device: {path} (258a:{pid})  firmware {fw}").format(
+            path=m.path, pid=f"{m.pid:04x}", fw=m.firmware()))
+    print(_("Polling: {hz} Hz (code {code})").format(hz=g.polling_hz or "?",
+                                                      code=g.polling_code))
     print("DPI:", "  ".join(f"[{i + 1}{'*' if i + 1 == g.dpi_active else ''}] {d}"
                             for i, d in enumerate(g.dpi_levels)))
-    mode = LED_MODES.get(g.led_mode, f"? ({g.led_mode})")
-    print(f"Luz: {mode} | streaming brilho/vel {g.stream} | steady brilho/cor {g.steady}"
-          f" | breathing brilho/vel {g.breathing}")
-    print("Botões (numeração da Redragon):")
+    mode = _(LED_MODES[g.led_mode]) if g.led_mode in LED_MODES else f"? ({g.led_mode})"
+    print(_("Lighting: {mode}").format(mode=mode))
+    print(_("Buttons (Redragon numbering):"))
     for num, slot, where in LAYOUT:
-        print(f"  {num:2d} {where:<28} {b[slot].describe()}")
+        print(f"  {num:2d} {_(where):<28} {b[slot].describe()}")
     extra = [i for i in range(len(b)) if i not in SLOT_TO_NUMBER]
-    print("Outras posições da memória:", ", ".join(f"{i + 1}={b[i].describe()}" for i in extra))
+    print(_("Other memory positions:"), ", ".join(f"{i + 1}={b[i].describe()}" for i in extra))
 
 
 def cmd_save(args):
     m, g, b = _open()
     with m:
-        profile.save(args.arquivo, g.bytes(), b.bytes(), m.firmware())
-    print(f"Perfil salvo em {args.arquivo}")
+        profile.save(args.file, g.bytes(), b.bytes(), m.firmware())
+    print(_("Profile saved to {path}").format(path=args.file))
 
 
 def cmd_load(args):
-    general, buttons = profile.load(args.arquivo)
+    general, buttons, macros = profile.load(args.file)
     Buttons(buttons).validate()
-    m, _, _ = _open()
+    m, _g, _b = _open()
     with m:
-        m.write_config(general, buttons)
-    print("Perfil gravado no mouse.")
+        m.write_config(general, buttons, macros)
+    print(_("Profile written to the mouse."))
 
 
 def cmd_restore(args):
-    args.arquivo = profile.original_backup_path()
+    args.file = profile.original_backup_path()
     cmd_load(args)
 
 
@@ -63,7 +65,7 @@ def _apply(m, g, b):
 
 def cmd_dpi(args):
     m, g, b = _open()
-    g.dpi_levels = args.niveis
+    g.dpi_levels = args.levels
     _apply(m, g, b)
     print("DPI:", g.dpi_levels)
 
@@ -77,51 +79,60 @@ def cmd_polling(args):
 
 def cmd_light(args):
     m, g, b = _open()
-    mode = MODE_BY_NAME[args.modo]
+    mode = MODE_BY_NAME[args.mode]
     g.led_mode = mode
     if mode == 1:
         bri, spd = g.stream
-        g.stream = (args.brilho if args.brilho is not None else bri,
-                    args.velocidade if args.velocidade is not None else spd)
+        g.stream = (args.brightness if args.brightness is not None else bri,
+                    args.speed if args.speed is not None else spd)
     elif mode == 2:
         bri, col = g.steady
-        g.steady = (args.brilho if args.brilho is not None else bri,
-                    args.cor if args.cor is not None else col)
+        g.steady = (args.brightness if args.brightness is not None else bri,
+                    args.color if args.color is not None else col)
     else:
         bri, spd = g.breathing
-        g.breathing = (args.brilho if args.brilho is not None else bri,
-                       args.velocidade if args.velocidade is not None else spd)
+        g.breathing = (args.brightness if args.brightness is not None else bri,
+                       args.speed if args.speed is not None else spd)
     _apply(m, g, b)
-    print("Iluminação atualizada.")
+    print(_("Lighting updated."))
 
 
 def main(argv=None):
+    i18n.setup()
     p = argparse.ArgumentParser(prog="m811ctl",
-                                description="Configura o mouse Redragon M811 Aatrox (258a:002e).")
+                                description=_("Configures the Redragon M811 Aatrox mouse "
+                                              "(258a:002e)."))
     sub = p.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("info", help="mostra a configuração atual").set_defaults(f=cmd_info)
-    s = sub.add_parser("salvar", help="salva a configuração do mouse num perfil .json")
-    s.add_argument("arquivo"); s.set_defaults(f=cmd_save)
-    s = sub.add_parser("carregar", help="grava um perfil .json no mouse")
-    s.add_argument("arquivo"); s.set_defaults(f=cmd_load)
-    sub.add_parser("restaurar", help="volta a configuração salva na primeira execução"
+    # os nomes antigos em português continuam aceitos como apelidos
+    sub.add_parser("info", help=_("show the current settings")).set_defaults(f=cmd_info)
+    s = sub.add_parser("save", aliases=["salvar"],
+                       help=_("save the mouse settings to a .json profile"))
+    s.add_argument("file")
+    s.set_defaults(f=cmd_save)
+    s = sub.add_parser("load", aliases=["carregar"], help=_("write a .json profile to the mouse"))
+    s.add_argument("file")
+    s.set_defaults(f=cmd_load)
+    sub.add_parser("restore", aliases=["restaurar"],
+                   help=_("restore the settings saved on the first run")
                    ).set_defaults(f=cmd_restore)
-    s = sub.add_parser("dpi", help="define os níveis de DPI (1 a 5 valores, 50–26000)")
-    s.add_argument("niveis", type=int, nargs="+"); s.set_defaults(f=cmd_dpi)
-    s = sub.add_parser("polling", help="taxa de atualização")
-    s.add_argument("hz", type=int, choices=sorted(POLLING.values())); s.set_defaults(f=cmd_polling)
-    s = sub.add_parser("luz", help="modo de iluminação")
-    s.add_argument("modo", choices=MODE_BY_NAME)
-    s.add_argument("--brilho", type=int, choices=range(LEVEL_MAX + 1))
-    s.add_argument("--velocidade", type=int, choices=range(LEVEL_MAX + 1))
-    s.add_argument("--cor", type=int, choices=range(len(PALETTE_NAMES)),
-                   help="steady: " + ", ".join(f"{i}={n}" for i, n in enumerate(PALETTE_NAMES)))
+    s = sub.add_parser("dpi", help=_("set the DPI levels (1 to 5 values, 50–26000)"))
+    s.add_argument("levels", type=int, nargs="+")
+    s.set_defaults(f=cmd_dpi)
+    s = sub.add_parser("polling", help=_("report rate"))
+    s.add_argument("hz", type=int, choices=sorted(POLLING.values()))
+    s.set_defaults(f=cmd_polling)
+    s = sub.add_parser("light", aliases=["luz"], help=_("lighting mode"))
+    s.add_argument("mode", choices=MODE_BY_NAME)
+    s.add_argument("--brightness", "--brilho", type=int, choices=range(LEVEL_MAX + 1))
+    s.add_argument("--speed", "--velocidade", type=int, choices=range(LEVEL_MAX + 1))
+    s.add_argument("--color", "--cor", type=int, choices=range(len(PALETTE_NAMES)),
+                   help="steady: " + ", ".join(f"{i}={_(n)}" for i, n in enumerate(PALETTE_NAMES)))
     s.set_defaults(f=cmd_light)
     args = p.parse_args(argv)
     try:
         args.f(args)
     except (DeviceNotFound, PermissionError, ValueError, OSError) as e:
-        print(f"erro: {e}", file=sys.stderr)
+        print(_("error: {error}").format(error=e), file=sys.stderr)
         return 1
     return 0
 

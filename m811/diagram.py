@@ -11,6 +11,8 @@ import gi
 gi.require_version("Gtk", "4.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
+from .i18n import _  # noqa: E402
+
 W, H = 400, 250  # tamanho do desenho em unidades lógicas
 R = 10            # raio das bolinhas numeradas
 
@@ -92,7 +94,7 @@ def _key_path(cr, num, shape):
     cr.new_path()
     if shape[0] == "circle":
         return
-    _, x, y, w, h = shape
+    _kind, x, y, w, h = shape
     if num == 13:
         # parte de trás da basculante, com a ponta voltada para trás
         _poly(cr, [(x, y + 3), (x + w - 12, y), (x + w, y + h / 2),
@@ -104,15 +106,15 @@ def _key_path(cr, num, shape):
 def _center(shape):
     if shape[0] == "circle":
         return shape[1], shape[2]
-    _, x, y, w, h = shape
+    _kind, x, y, w, h = shape
     return x + w / 2, y + h / 2
 
 
 def _inside(shape, px, py):
     if shape[0] == "circle":
-        _, x, y, r = shape
+        _kind, x, y, r = shape
         return (px - x) ** 2 + (py - y) ** 2 <= (r + 2) ** 2
-    _, x, y, w, h = shape
+    _kind, x, y, w, h = shape
     return x - 2 <= px <= x + w + 2 and y - 2 <= py <= y + h + 2
 
 
@@ -155,7 +157,7 @@ class MouseDiagram(Gtk.DrawingArea):
         if num != self.hover:
             self.hover = num
             self.set_cursor_from_name("pointer" if num else None)
-            self.set_tooltip_text(f"Botão {num}" if num else None)
+            self.set_tooltip_text(_("Button {n}").format(n=num) if num else None)
             self.queue_draw()
 
     def _on_motion(self, _c, x, y):
@@ -226,7 +228,7 @@ class MouseDiagram(Gtk.DrawingArea):
         cr.select_font_face("Sans")
         cr.set_font_size(10)
         ink(0.55)
-        for text, x in (("vista de cima", 90), ("lado esquerdo (frente à esquerda)", 296)):
+        for text, x in ((_("top view"), 90), (_("left side (front to the left)"), 296)):
             cr.new_path()
             ext = cr.text_extents(text)
             cr.move_to(x - ext.width / 2, 248)
@@ -243,7 +245,7 @@ class MouseDiagram(Gtk.DrawingArea):
             cr.set_line_width(1.0)
             cr.stroke()
         # textura da parte da frente da basculante
-        _, x, y, w, h = SHAPES[12]
+        _kind, x, y, w, h = SHAPES[12]
         ink(0.3)
         for i in range(6):
             for j in range(2):

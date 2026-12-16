@@ -4,11 +4,13 @@ LIBDIR = $(PREFIX)/share/redragon-m811
 UDEVDIR ?= $(PREFIX)/lib/udev/rules.d
 APPID = io.github.rhayannss.RedragonM811
 
-.PHONY: install uninstall run
+.PHONY: install uninstall run test i18n-update i18n-check
 
 install:
 	install -d $(DESTDIR)$(LIBDIR)/m811
 	install -m644 m811/*.py $(DESTDIR)$(LIBDIR)/m811/
+	install -d $(DESTDIR)$(LIBDIR)/m811/locale
+	install -m644 m811/locale/*.po $(DESTDIR)$(LIBDIR)/m811/locale/
 	for b in redragon-m811 m811ctl; do \
 	  sed 's|@LIBDIR@|$(LIBDIR)|' bin/$$b > $$b.tmp; \
 	  install -Dm755 $$b.tmp $(DESTDIR)$(PREFIX)/bin/$$b; rm -f $$b.tmp; \
@@ -30,3 +32,13 @@ uninstall:
 
 run:
 	M811_LIBDIR=$(CURDIR) python3 bin/redragon-m811
+
+test:
+	python3 -m unittest discover -s tests
+
+# traduções (veja docs/TRADUZIR.md)
+i18n-update:
+	python3 tools/i18n.py update
+
+i18n-check:
+	python3 tools/i18n.py check

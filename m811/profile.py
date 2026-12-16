@@ -3,8 +3,10 @@ import json
 import os
 import time
 
+from .i18n import _
+
 FORMAT = "redragon-m811-linux"
-VERSION = 1
+VERSION = 2  # 2: inclui macros
 
 
 def state_dir():
@@ -14,7 +16,7 @@ def state_dir():
     return path
 
 
-def save(path, general, buttons, firmware=""):
+def save(path, general, buttons, firmware="", macros=None):
     data = {
         "format": FORMAT,
         "version": VERSION,
@@ -22,6 +24,7 @@ def save(path, general, buttons, firmware=""):
         "saved": time.strftime("%Y-%m-%d %H:%M:%S"),
         "general": bytes(general[:154]).hex(),
         "buttons": bytes(buttons[:88]).hex(),
+        "macros": {str(i): m.to_json() for i, m in sorted((macros or {}).items())},
     }
     tmp = path + ".tmp"
     with open(tmp, "w") as f:
@@ -30,16 +33,19 @@ def save(path, general, buttons, firmware=""):
 
 
 def load(path):
+    """Devolve (bloco geral, bloco de botões, {índice: Macro})."""
+    from .macro import Macro
     with open(path) as f:
         data = json.load(f)
     if data.get("format") != FORMAT:
-        raise ValueError("Arquivo não é um perfil do redragon-m811-linux")
+        raise ValueError(_("This file is not a redragon-m811-linux profile."))
     general = bytes.fromhex(data["general"])
     buttons = bytes.fromhex(data["buttons"])
     if len(general) != 154 or len(buttons) != 88 or general[:2] != b"\x08\x11" \
             or buttons[:2] != b"\x08\x12":
-        raise ValueError("Perfil corrompido")
-    return general, buttons
+        raise ValueError(_("The profile is damaged."))
+    macros = {int(k): Macro.from_json(v) for k, v in data.get("macros", {}).items()}
+    return general, buttons, macros
 
 
 def original_backup_path():

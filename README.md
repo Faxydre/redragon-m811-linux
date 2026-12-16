@@ -15,12 +15,16 @@ Interface em GTK4/libadwaita e uma linha de comando (`m811ctl`).
 - **Iluminação**: Colorful Streaming, Steady e Breathing, com brilho, velocidade e cor
 - **Botões** (numeração da Redragon, com ilustração do mouse): funções do mouse, teclas do teclado
   com Ctrl/Shift/Alt/Super e teclas multimídia (volume, play/pausa, faixas, navegador…)
+- **Macros**: grave teclas e cliques com o tempo entre eles, ajuste os atrasos e escolha se a
+  macro roda N vezes, enquanto o botão estiver apertado ou até apertar outro botão
 - **Identificar botão**: aperte um botão do mouse e ele acende na tela
 - **Perfis**: exportar e importar `.json`
 - **Restaurar**: na primeira execução, o app guarda a configuração que o mouse tinha
   (`~/.local/state/redragon-m811/original.json`), e dá para voltar a ela pelo menu
 
-Ainda não suportado: criar macros (o app preserva as que já estão no mouse).
+- **Idiomas**: English, Português (Brasil), Español, Français, Deutsch, Italiano, Русский,
+  简体中文 e 日本語. Por padrão segue o idioma do sistema; dá para trocar em menu → Idioma.
+  Quer adicionar outro? Veja [docs/TRADUZIR.md](docs/TRADUZIR.md).
 
 > As teclas multimídia gravadas pelo programa do Windows não funcionam no Linux (o próprio
 > mouse as declara de um jeito que o kernel descarta). O app avisa e converte para um formato
@@ -56,10 +60,17 @@ Para testar sem instalar: `make run` (precisa da regra udev instalada ou de aces
 m811ctl info                       # mostra a configuração atual
 m811ctl dpi 800 1600 3200          # 3 níveis de DPI
 m811ctl polling 1000
-m811ctl luz steady --brilho 4 --cor 2
-m811ctl salvar meu-perfil.json
-m811ctl carregar meu-perfil.json
-m811ctl restaurar                  # volta a configuração original
+m811ctl light steady --brightness 4 --color 2
+m811ctl save meu-perfil.json
+m811ctl load meu-perfil.json       # grava também as macros do perfil
+m811ctl restore                    # volta a configuração original
+```
+
+Os nomes antigos em português (`luz`, `salvar`, `carregar`, `restaurar`, `--brilho`…)
+continuam funcionando.
+
+```sh
+make test                          # testes
 ```
 
 ## Licença

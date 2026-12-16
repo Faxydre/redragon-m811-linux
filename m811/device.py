@@ -9,6 +9,8 @@ import glob
 import os
 import time
 
+from .i18n import _
+
 VENDOR = 0x258A
 PRODUCTS = (0x002E, 0x002F)  # Aatrox M811 (receptor 2.4G / cabo)
 CONFIG_INTERFACE = 1         # a interface 0 é só o mouse; a 1 tem a configuração
@@ -87,7 +89,8 @@ def find_hidraw():
         iface = os.path.realpath(os.path.join(path, "device", ".."))
         if iface.rsplit(".", 1)[-1] == str(CONFIG_INTERFACE):
             return "/dev/" + os.path.basename(path), pid
-    raise DeviceNotFound("Mouse Redragon M811 (258a:002e/002f) não encontrado")
+    raise DeviceNotFound(_("Redragon M811 mouse (258a:002e/002f) not found. "
+                           "Is the receiver or cable connected?"))
 
 
 class Mouse:
@@ -102,8 +105,8 @@ class Mouse:
             self.fd = os.open(path, os.O_RDWR)
         except PermissionError as e:
             raise PermissionError(
-                f"Sem permissão em {path}. Instale a regra udev "
-                "(60-redragon-m811.rules) e reconecte o receptor.") from e
+                _("No permission to access {path}. Install the udev rule "
+                  "(60-redragon-m811.rules) and reconnect the receiver.").format(path=path)) from e
 
     def close(self):
         if self.fd is not None:
@@ -164,7 +167,18 @@ class Mouse:
     def read_buttons(self):
         return self.read_block(CMD_BUTTONS)
 
-    def write_config(self, general, buttons):
-        """Grava os dois blocos na mesma ordem que o programa oficial (Apply)."""
+    def write_macro(self, report):
+        """Grava uma macro (pacote completo de 520 bytes montado por macro.Macro.report)."""
+        if len(report) != DATA_SIZE or report[:3] != bytes([REPORT_DATA, CMD_MACRO, 0x02]):
+            raise ValueError("pacote de macro inválido")
+        self._set(report)
+        time.sleep(PAUSE)
+
+    def write_config(self, general, buttons, macros=None):
+        """Grava tudo na mesma ordem que o programa oficial (Apply):
+        bloco geral, macros e por fim o bloco de botões que aponta para elas.
+        macros: {índice: macro.Macro}"""
         self.write_block(CMD_GENERAL, general, GENERAL_LEN)
+        for index, macro in sorted((macros or {}).items()):
+            self.write_macro(macro.report(index))
         self.write_block(CMD_BUTTONS, buttons, BUTTONS_LEN)

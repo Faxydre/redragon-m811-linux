@@ -88,7 +88,35 @@ Testado: `EE`/`ED` mudam o volume e `E8` pausa/retoma a reprodução.
 
 ## Macro (`0x30`)
 
-`08 30 02 00 00 00 00 00` + `01 00 <nº de eventos>` + eventos de 3 bytes:
-`<flags|atraso_alto> <atraso_baixo> <uso HID>`, com `0x50`/`0x51` = tecla pressionada e
-`0xD0`/`0xD1` = tecla solta (o bit baixo é o 9º bit do atraso em ms).
-Ainda não suportado pelo app.
+Pacote de 520 bytes no report `0x08`, sem byte de tamanho em `[3]`:
+
+```
+08 30 02 00 00 00 00 00 <índice> 00 <nº de eventos> <eventos…>
+```
+
+Cada evento tem 3 bytes, `<comando | bit 8 do atraso> <atraso, 8 bits baixos> <código>`:
+
+| comando | evento | código |
+|---|---|---|
+| `0x50` | tecla apertada | uso HID do teclado |
+| `0xD0` | tecla solta | uso HID do teclado |
+| `0x10` | botão do mouse apertado | máscara (`01` esq., `02` dir., `04` meio, `08` voltar, `10` avançar) |
+| `0x90` | botão do mouse solto | máscara |
+
+- O atraso é a espera **depois** do evento, em ms (1 a 511). O programa oficial usa o bit
+  baixo do comando como 9º bit: `51 05` = 261 ms. Atraso `0` faz o mouse ignorar o evento.
+- No máximo 168 eventos (o mesmo limite do driver Sinowealth do libratbag).
+- O programa oficial grava a macro **antes** do bloco de botões (`08 12`).
+- As macros **não podem ser lidas de volta**; o app guarda uma cópia em
+  `~/.local/state/redragon-m811/macros.json` e também as inclui nos perfis exportados.
+
+No bloco de botões: `70 <índice> <modo> <opção>`.
+
+| modo | comportamento | opção |
+|---|---|---|
+| `1` | executa N vezes | N (1–255) |
+| `2` | repete até apertar outro botão | `0` |
+| `4` | repete enquanto o botão estiver pressionado | `0` |
+
+O app usa o índice = posição do botão na memória + 1, então cada botão tem sua macro.
+Capturado do programa oficial: índice 1, 26 eventos, botão `70 01 01 01`.

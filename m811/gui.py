@@ -1,5 +1,7 @@
 """Interface gráfica (GTK4 + libadwaita) do configurador do Redragon M811."""
+import os
 import sys
+import time
 
 import gi
 
@@ -7,18 +9,20 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
-from . import __version__, profile  # noqa: E402
-from .config import (HID_KEYS, LAYOUT, NUMBER_TO_SLOT, SLOT_TO_NUMBER, LED_MODES, LEVEL_MAX, MAX_DPI_LEVELS,  # noqa: E402
-                     MEDIA, MEDIA_NAMES, MODIFIERS, MOUSE_FUNCS, PALETTE_NAMES, POLLING, T_KEY,
-                     T_MEDIA, T_MOUSE, Binding, Buttons, General)
-from .diagram import MouseDiagram  # noqa: E402
+from . import __version__, i18n, macro as macros_mod, profile  # noqa: E402
+from .config import (BINDABLE_KEYS, LAYOUT, LED_MODES, LEVEL_MAX,  # noqa: E402
+                     MAX_DPI_LEVELS, MEDIA, MEDIA_NAMES, MODIFIERS, MOUSE_FUNCS,
+                     NUMBER_TO_SLOT, PALETTE_NAMES, POLLING, SLOT_TO_NUMBER, T_KEY, T_MACRO,
+                     T_MEDIA, T_MOUSE, Binding, Buttons, General, key_name)
 from .device import CONFIG_INTERFACE, DeviceNotFound, Mouse, list_hidraw  # noqa: E402
-import os  # noqa: E402
+from .diagram import MouseDiagram  # noqa: E402
+from .i18n import _  # noqa: E402
+from .keymap import MODIFIER_BITS, hid_from_gdk_keycode  # noqa: E402
+from .macro import MAX_DELAY, MAX_EVENTS, MIN_DELAY, MODE_REPEAT, MODES, Event, Macro  # noqa: E402
 
 APP_ID = "io.github.rhayannss.RedragonM811"
 
 POLLING_LIST = sorted(POLLING.values())
-KEY_LIST = sorted(HID_KEYS.items(), key=lambda kv: kv[0])
 
 
 def _rgba(rgb):
@@ -35,18 +39,173 @@ def _string_list(items):
     return Gtk.StringList.new(list(items))
 
 
+def _macro_index(slot):
+    """Cada botão usa sua própria macro: índice = posição na memória + 1."""
+    return slot + 1
+
+
+# ---------------------------------------------------------------- editor de macro
+class MacroEditor(Adw.Dialog):
+    def __init__(self, title, macro, on_done):
+        super().__init__(title=title, content_width=480, content_height=560)
+        self.events = [Event(e.down, e.code, e.delay, e.mouse) for e in macro.events]
+        self.on_done = on_done
+        self.recording = False
+        self.last_time = None
+        self.held = set()
+
+        view = Adw.ToolbarView()
+        header = Adw.HeaderBar(show_end_title_buttons=False, show_start_title_buttons=False)
+        cancel = Gtk.Button(label=_("Cancel"))
+        cancel.connect("clicked", lambda *_a: self.close())
+        header.pack_start(cancel)
+        done = Gtk.Button(label=_("Done"), css_classes=["suggested-action"])
+        done.connect("clicked", self._finish)
+        header.pack_end(done)
+        view.add_top_bar(header)
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
+                      margin_top=12, margin_bottom=12, margin_start=12, margin_end=12)
+        tools = Gtk.Box(spacing=6)
+        self.rec_btn = Gtk.ToggleButton(label=_("Record"), css_classes=["destructive-action"])
+        self.rec_btn.connect("toggled", self._on_record)
+        tools.append(self.rec_btn)
+        add_click = Gtk.MenuButton(label=_("Add click"))
+        menu = Gio.Menu()
+        for mask, name in macros_mod.MOUSE_BUTTONS.items():
+            menu.append(_(name), f"macro.click::{mask}")
+        add_click.set_menu_model(menu)
+        tools.append(add_click)
+        clear = Gtk.Button(label=_("Clear"))
+        clear.connect("clicked", lambda *_a: self._set_events([]))
+        tools.append(clear)
+        self.count_label = Gtk.Label(hexpand=True, xalign=1, css_classes=["dim-label"])
+        tools.append(self.count_label)
+        box.append(tools)
+
+        self.hint = Gtk.Label(wrap=True, xalign=0, css_classes=["dim-label"],
+                              label=_("Click Record and type: keys and the time between them "
+                                      "are saved. Delays can be adjusted afterwards (in ms)."))
+        box.append(self.hint)
+
+        self.list = Gtk.ListBox(css_classes=["boxed-list"], selection_mode=Gtk.SelectionMode.NONE)
+        self.list.set_placeholder(Gtk.Label(label=_("No events yet"), margin_top=24,
+                                            margin_bottom=24, css_classes=["dim-label"]))
+        scroller = Gtk.ScrolledWindow(vexpand=True, child=self.list,
+                                      hscrollbar_policy=Gtk.PolicyType.NEVER)
+        box.append(scroller)
+        view.set_content(box)
+        self.set_child(view)
+
+        group = Gio.SimpleActionGroup()
+        act = Gio.SimpleAction.new("click", GLib.VariantType.new("s"))
+        act.connect("activate", lambda _a, p: self._add_click(int(p.get_string())))
+        group.add_action(act)
+        self.insert_action_group("macro", group)
+
+        keys = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        keys.connect("key-pressed", self._on_key, True)
+        keys.connect("key-released", self._on_key, False)
+        self.add_controller(keys)
+        self._refresh()
+
+    # -------------------------------------------------------------- gravação
+    def _on_record(self, btn):
+        self.recording = btn.get_active()
+        btn.set_label(_("Stop") if self.recording else _("Record"))
+        self.last_time = None
+        self.held = set()
+        if self.recording:
+            self.grab_focus()
+
+    def _on_key(self, _ctrl, _keyval, keycode, _state, down):
+        if not self.recording:
+            return False
+        code = hid_from_gdk_keycode(keycode)
+        if code is None:
+            return True
+        # ignora a repetição automática de tecla segurada
+        if down and code in self.held:
+            return True
+        (self.held.add if down else self.held.discard)(code)
+        self._append(Event(down, code))
+        return True
+
+    def _append(self, ev):
+        if len(self.events) >= MAX_EVENTS:
+            return
+        now = time.monotonic()
+        if self.events and self.last_time is not None:
+            # o atraso fica no evento ANTERIOR (tempo de espera depois dele)
+            ms = int((now - self.last_time) * 1000)
+            self.events[-1].delay = max(MIN_DELAY, min(MAX_DELAY, ms))
+        self.last_time = now
+        self.events.append(ev)
+        self._refresh()
+
+    def _add_click(self, mask):
+        self.last_time = None
+        for down in (True, False):
+            if len(self.events) < MAX_EVENTS:
+                self.events.append(Event(down, mask, 50, mouse=True))
+        self._refresh()
+
+    def _set_events(self, events):
+        self.events = events
+        self.last_time = None
+        self._refresh()
+
+    # -------------------------------------------------------------- lista
+    def _refresh(self):
+        while (row := self.list.get_row_at_index(0)) is not None:
+            self.list.remove(row)
+        for i, ev in enumerate(self.events):
+            row = Adw.ActionRow(title=ev.label())
+            spin = Gtk.SpinButton.new_with_range(MIN_DELAY, MAX_DELAY, 1)
+            spin.set_value(ev.delay)
+            spin.set_valign(Gtk.Align.CENTER)
+            spin.set_tooltip_text(_("Wait after this event (ms)"))
+            spin.connect("value-changed", lambda s, e=ev: setattr(e, "delay", int(s.get_value())))
+            row.add_suffix(spin)
+            row.add_suffix(Gtk.Label(label="ms", css_classes=["dim-label"]))
+            rm = Gtk.Button(icon_name="user-trash-symbolic", valign=Gtk.Align.CENTER,
+                            css_classes=["flat"], tooltip_text=_("Remove"))
+            rm.connect("clicked", lambda _b, i=i: self._remove(i))
+            row.add_suffix(rm)
+            self.list.append(row)
+        self.count_label.set_label(_("{n} of {max} events").format(n=len(self.events),
+                                                                   max=MAX_EVENTS))
+
+    def _remove(self, i):
+        del self.events[i]
+        self._refresh()
+
+    def _finish(self, *_a):
+        # garante que nenhuma tecla fique "presa" apertada no fim da macro
+        pressed = {}
+        for ev in self.events:
+            pressed[(ev.mouse, ev.code)] = ev.down
+        for (mouse, code), down in pressed.items():
+            if down and len(self.events) < MAX_EVENTS:
+                self.events.append(Event(False, code, 20, mouse))
+        self.on_done(Macro(self.events))
+        self.close()
+
+
 # ---------------------------------------------------------------- diálogo botão
 class ButtonDialog(Adw.Dialog):
-    KIND_MOUSE, KIND_KEY, KIND_MEDIA, KIND_KEEP = range(4)
+    KIND_MOUSE, KIND_KEY, KIND_MEDIA, KIND_MACRO, KIND_KEEP = range(5)
 
-    def __init__(self, title, binding, on_done):
-        super().__init__(title=title, content_width=420)
+    def __init__(self, title, binding, macro, on_done):
+        super().__init__(title=title, content_width=440)
         self.original = binding
         self.on_done = on_done
+        self.macro = macro  # Macro conhecida deste botão (ou None)
+        self.capturing = False
 
         view = Adw.ToolbarView()
         header = Adw.HeaderBar()
-        ok = Gtk.Button(label="Concluir", css_classes=["suggested-action"])
+        ok = Gtk.Button(label=_("Done"), css_classes=["suggested-action"])
         ok.connect("clicked", self._finish)
         header.pack_end(ok)
         view.add_top_bar(header)
@@ -57,43 +216,62 @@ class ButtonDialog(Adw.Dialog):
         view.set_content(page)
         self.set_child(view)
 
-        kinds = ["Função do mouse", "Tecla do teclado", "Multimídia"]
-        media_codes = [c for c, _ in MEDIA]
+        kinds = [_("Mouse function"), _("Keyboard key"), _("Multimedia"), _("Macro")]
+        media_codes = [c for c, _n in MEDIA]
         # multimídia no formato do Windows é convertida para o equivalente do Linux
         linux = binding.linux_equivalent()
         media_code = (linux.raw[2] if linux else
                       binding.raw[2] if binding.kind == T_KEY and binding.raw[1] == 0
                       and binding.raw[2] in MEDIA_NAMES else None)
-        known = (media_code is not None or binding.kind == T_KEY
+        known = (media_code is not None or binding.kind in (T_KEY, T_MACRO)
                  or (binding.kind == T_MOUSE and binding.raw[1] in MOUSE_FUNCS))
         if not known:
-            kinds.append(f"Manter: {binding.describe()}")
-        self.kind_row = Adw.ComboRow(title="Tipo", model=_string_list(kinds))
+            kinds.append(_("Keep: {what}").format(what=binding.describe()))
+        self.kind_row = Adw.ComboRow(title=_("Type"), model=_string_list(kinds))
         group.add(self.kind_row)
 
-        self.mouse_row = Adw.ComboRow(title="Função",
-                                      model=_string_list(MOUSE_FUNCS.values()))
+        self.mouse_row = Adw.ComboRow(title=_("Function"),
+                                      model=_string_list(_(n) for n in MOUSE_FUNCS.values()))
         group.add(self.mouse_row)
 
-        self.key_row = Adw.ComboRow(title="Tecla",
-                                    model=_string_list(n for _, n in KEY_LIST),
+        # tecla: lista com busca + botão para detectar apertando a tecla
+        self.key_row = Adw.ComboRow(title=_("Key"),
+                                    model=_string_list(key_name(c) for c in BINDABLE_KEYS),
                                     enable_search=True)
+        self.detect_btn = Gtk.Button(label=_("Detect"), valign=Gtk.Align.CENTER,
+                                     tooltip_text=_("Press the key on the keyboard"))
+        self.detect_btn.connect("clicked", self._start_capture)
+        self.key_row.add_suffix(self.detect_btn)
         group.add(self.key_row)
 
-        self.media_row = Adw.ComboRow(title="Função", model=_string_list(n for _, n in MEDIA))
+        self.media_row = Adw.ComboRow(title=_("Function"),
+                                      model=_string_list(_(n) for _c, n in MEDIA))
         group.add(self.media_row)
 
         self.mod_rows = []
         for mask, name in MODIFIERS:
-            row = Adw.SwitchRow(title=f"Segurar {name}")
+            row = Adw.SwitchRow(title=_("Hold {key}").format(key=name))
             row.mask = mask
             self.mod_rows.append(row)
             group.add(row)
 
+        # macro
+        self.macro_row = Adw.ActionRow(title=_("Edit macro…"), activatable=True)
+        self.macro_row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
+        self.macro_row.connect("activated", self._edit_macro)
+        group.add(self.macro_row)
+        self.mode_row = Adw.ComboRow(title=_("When the button is pressed"),
+                                     model=_string_list(_(n) for _m, n in MODES))
+        group.add(self.mode_row)
+        self.count_row = Adw.SpinRow.new_with_range(1, 255, 1)
+        self.count_row.set_title(_("Times"))
+        group.add(self.count_row)
+        self.mode_row.connect("notify::selected", lambda *_a: self._sync())
+
         if linux:
-            group.set_description("Este botão estava no formato multimídia do Windows, que o "
-                                  "Linux ignora. Ao concluir, ele é gravado no formato que "
-                                  "funciona no Linux.")
+            group.set_description(_("This button used the Windows multimedia format, which "
+                                    "Linux ignores. When you finish, it is saved in a format "
+                                    "that works on Linux."))
 
         # estado inicial
         if media_code is not None:
@@ -104,15 +282,28 @@ class ButtonDialog(Adw.Dialog):
             self.mouse_row.set_selected(list(MOUSE_FUNCS).index(binding.raw[1]))
         elif binding.kind == T_KEY:
             self.kind_row.set_selected(self.KIND_KEY)
-            codes = [c for c, _ in KEY_LIST]
-            if binding.raw[2] in codes:
-                self.key_row.set_selected(codes.index(binding.raw[2]))
+            self._select_key(binding.raw[2])
             for row in self.mod_rows:
                 row.set_active(bool(binding.raw[1] & row.mask))
+        elif binding.kind == T_MACRO:
+            self.kind_row.set_selected(self.KIND_MACRO)
+            modes = [m for m, _n in MODES]
+            if binding.raw[2] in modes:
+                self.mode_row.set_selected(modes.index(binding.raw[2]))
+            self.count_row.set_value(max(1, binding.raw[3]))
         else:
             self.kind_row.set_selected(self.KIND_KEEP)
-        self.kind_row.connect("notify::selected", lambda *_: self._sync())
+        self.kind_row.connect("notify::selected", lambda *_a: self._sync())
+
+        keys = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        keys.connect("key-pressed", self._on_key)
+        self.add_controller(keys)
+        self._update_macro_row()
         self._sync()
+
+    def _select_key(self, code):
+        if code in BINDABLE_KEYS:
+            self.key_row.set_selected(BINDABLE_KEYS.index(code))
 
     def _sync(self):
         kind = self.kind_row.get_selected()
@@ -121,21 +312,88 @@ class ButtonDialog(Adw.Dialog):
         self.media_row.set_visible(kind == self.KIND_MEDIA)
         for row in self.mod_rows:
             row.set_visible(kind == self.KIND_KEY)
+        is_macro = kind == self.KIND_MACRO
+        self.macro_row.set_visible(is_macro)
+        self.mode_row.set_visible(is_macro)
+        self.count_row.set_visible(is_macro and MODES[self.mode_row.get_selected()][0]
+                                   == MODE_REPEAT)
 
-    def _finish(self, *_):
+    # -------------------------------------------------------------- detectar tecla
+    def _start_capture(self, *_a):
+        self.capturing = True
+        self.detect_btn.set_label(_("Press a key…"))
+        self.grab_focus()
+
+    def _on_key(self, _ctrl, _keyval, keycode, state):
+        if not self.capturing:
+            return False
+        code = hid_from_gdk_keycode(keycode)
+        if code is None:
+            return True
+        if code in MODIFIER_BITS:
+            # um modificador sozinho: espera a tecla principal
+            return True
+        self._select_key(code)
+        for row in self.mod_rows:
+            row.set_active(False)
+        mask = 0
+        if state & Gdk.ModifierType.CONTROL_MASK:
+            mask |= 0x01
+        if state & Gdk.ModifierType.SHIFT_MASK:
+            mask |= 0x02
+        if state & Gdk.ModifierType.ALT_MASK:
+            mask |= 0x04
+        if state & Gdk.ModifierType.SUPER_MASK:
+            mask |= 0x08
+        for row in self.mod_rows:
+            row.set_active(bool(mask & row.mask))
+        self.capturing = False
+        self.detect_btn.set_label(_("Detect"))
+        return True
+
+    # -------------------------------------------------------------- macro
+    def _update_macro_row(self):
+        if self.macro and self.macro.events:
+            self.macro_row.set_subtitle(_("{n} events: {keys}").format(
+                n=len(self.macro.events), keys=self.macro.summary()))
+        elif self.original.kind == T_MACRO:
+            self.macro_row.set_subtitle(_("Saved on the mouse by another program; the content "
+                                          "can't be read back. Record a new one to replace it."))
+        else:
+            self.macro_row.set_subtitle(_("Empty"))
+
+    def _edit_macro(self, *_a):
+        def done(macro):
+            self.macro = macro
+            self._update_macro_row()
+        MacroEditor(_("Macro"), self.macro or Macro(), done).present(self)
+
+    def _finish(self, *_a):
         kind = self.kind_row.get_selected()
+        new_macro = None
         if kind == self.KIND_MOUSE:
-            func = list(MOUSE_FUNCS)[self.mouse_row.get_selected()]
-            result = Binding.mouse(func)
+            result = Binding.mouse(list(MOUSE_FUNCS)[self.mouse_row.get_selected()])
         elif kind == self.KIND_KEY:
-            code = KEY_LIST[self.key_row.get_selected()][0]
+            code = BINDABLE_KEYS[self.key_row.get_selected()]
             mods = sum(r.mask for r in self.mod_rows if r.get_active())
             result = Binding.key(code, mods)
         elif kind == self.KIND_MEDIA:
             result = Binding.media(MEDIA[self.media_row.get_selected()][0])
+        elif kind == self.KIND_MACRO:
+            mode = MODES[self.mode_row.get_selected()][0]
+            count = int(self.count_row.get_value())
+            if self.macro and self.macro.events:
+                new_macro = self.macro
+                result = Binding.macro(0, mode, count)  # índice definido pela janela
+            elif self.original.kind == T_MACRO:
+                # mantém a macro que já está no mouse, só muda o modo
+                result = Binding.macro(self.original.raw[1], mode, count)
+            else:
+                self.macro_row.set_subtitle(_("Record the macro first."))
+                return
         else:
             result = self.original
-        self.on_done(result)
+        self.on_done(result, new_macro)
         self.close()
 
 
@@ -149,6 +407,8 @@ class Window(Adw.ApplicationWindow):
         self.buttons = None
         self.firmware = ""
         self.loading = False
+        self.macros = macros_mod.load_store()   # {índice: Macro} já gravadas por este app
+        self.pending_macros = {}                # {índice: Macro} a gravar no próximo Aplicar
 
         self.toasts = Adw.ToastOverlay()
         self.set_content(self.toasts)
@@ -161,19 +421,28 @@ class Window(Adw.ApplicationWindow):
         switcher = Adw.ViewSwitcher(stack=self.stack, policy=Adw.ViewSwitcherPolicy.WIDE)
         header.set_title_widget(switcher)
         menu = Gio.Menu()
-        menu.append("Recarregar do mouse", "win.reload")
-        menu.append("Importar perfil…", "win.import")
-        menu.append("Exportar perfil…", "win.export")
-        menu.append("Restaurar configuração original", "win.restore")
-        menu.append("Sobre", "win.about")
+        section = Gio.Menu()
+        section.append(_("Reload from mouse"), "win.reload")
+        section.append(_("Import profile…"), "win.import")
+        section.append(_("Export profile…"), "win.export")
+        section.append(_("Restore original settings"), "win.restore")
+        menu.append_section(None, section)
+        langs = Gio.Menu()
+        langs.append(_("Automatic (system language)"), "win.language::auto")
+        for code in i18n.available():
+            langs.append(i18n.native_name(code), f"win.language::{code}")
+        menu.append_submenu(_("Language"), langs)
+        section = Gio.Menu()
+        section.append(_("About"), "win.about")
+        menu.append_section(None, section)
         header.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu))
         self.view.add_top_bar(header)
-        self.banner = Adw.Banner(button_label="Converter")
-        self.banner.connect("button-clicked", lambda *_: self.on_convert_media())
+        self.banner = Adw.Banner(button_label=_("Convert"))
+        self.banner.connect("button-clicked", lambda *_a: self.on_convert_media())
         self.view.add_top_bar(self.banner)
 
         bottom = Gtk.ActionBar()
-        self.apply_btn = Gtk.Button(label="Aplicar", css_classes=["suggested-action", "pill"])
+        self.apply_btn = Gtk.Button(label=_("Apply"), css_classes=["suggested-action", "pill"])
         self.apply_btn.connect("clicked", self.on_apply)
         bottom.pack_end(self.apply_btn)
         self.status_label = Gtk.Label(css_classes=["dim-label"], xalign=0)
@@ -187,6 +456,10 @@ class Window(Adw.ApplicationWindow):
             act = Gio.SimpleAction.new(name, None)
             act.connect("activate", lambda *_a, cb=cb: cb())
             self.add_action(act)
+        lang = Gio.SimpleAction.new_stateful("language", GLib.VariantType.new("s"),
+                                             GLib.Variant("s", i18n.saved_language()))
+        lang.connect("activate", self.on_language)
+        self.add_action(lang)
 
         css = Gtk.CssProvider()
         css.load_from_string(".m811-hit { background-color: alpha(@accent_bg_color, 0.45); "
@@ -206,50 +479,50 @@ class Window(Adw.ApplicationWindow):
         # Desempenho
         page = Adw.PreferencesPage()
         grp = Adw.PreferencesGroup(title="DPI",
-                                   description="De 50 a 26000, em passos de 50. "
-                                               "O botão de DPI do mouse alterna entre os níveis ativos.")
+                                   description=_("From 50 to 26000, in steps of 50. The mouse's "
+                                                 "DPI button cycles through the active levels."))
         self.dpi_count = Adw.SpinRow.new_with_range(1, MAX_DPI_LEVELS, 1)
-        self.dpi_count.set_title("Níveis ativos")
-        self.dpi_count.connect("notify::value", lambda *_: self._sync_dpi_rows())
+        self.dpi_count.set_title(_("Active levels"))
+        self.dpi_count.connect("notify::value", lambda *_a: self._sync_dpi_rows())
         grp.add(self.dpi_count)
         self.dpi_rows, self.dpi_colors = [], []
         for i in range(MAX_DPI_LEVELS):
             row = Adw.SpinRow.new_with_range(50, 26000, 50)
-            row.set_title(f"Nível {i + 1}")
+            row.set_title(_("Level {n}").format(n=i + 1))
             color = Gtk.ColorDialogButton(dialog=Gtk.ColorDialog(with_alpha=False),
                                           valign=Gtk.Align.CENTER,
-                                          tooltip_text="Cor da luz deste nível")
+                                          tooltip_text=_("Light color for this level"))
             row.add_prefix(color)
             grp.add(row)
             self.dpi_rows.append(row)
             self.dpi_colors.append(color)
         page.add(grp)
 
-        grp = Adw.PreferencesGroup(title="Taxa de atualização")
-        self.polling_row = Adw.ComboRow(title="Polling rate",
+        grp = Adw.PreferencesGroup(title=_("Report rate"))
+        self.polling_row = Adw.ComboRow(title=_("Polling rate"),
                                         model=_string_list(f"{hz} Hz" for hz in POLLING_LIST))
         grp.add(self.polling_row)
         page.add(grp)
-        self.stack.add_titled_with_icon(page, "perf", "Desempenho", "input-mouse-symbolic")
+        self.stack.add_titled_with_icon(page, "perf", _("Performance"), "input-mouse-symbolic")
 
         # Botões
         page = Adw.PreferencesPage()
-        pic = Adw.PreferencesGroup(description="Clique num número para editar o botão. "
-                                               "A numeração é a mesma da Redragon.")
+        pic = Adw.PreferencesGroup(description=_("Click a number to edit that button. The "
+                                                 "numbering is the same as Redragon's."))
         self.diagram = MouseDiagram(lambda num: self.edit_button(NUMBER_TO_SLOT[num]))
         pic.add(self.diagram)
         probe = Gtk.Label(css_classes=["accent"], visible=False)
         pic.add(probe)
         self.diagram.accent_probe = probe
         page.add(pic)
-        grp = Adw.PreferencesGroup(title="Botões",
-                                   description="Aperte um botão do mouse para encontrá-lo na lista "
-                                               "(os cliques esquerdo e direito são ignorados).")
+        grp = Adw.PreferencesGroup(title=_("Buttons"),
+                                   description=_("Press a button on the mouse to find it in the "
+                                                 "list (left and right clicks are ignored)."))
         # linhas indexadas pela posição na memória, exibidas na ordem da Redragon
         self.button_rows = [None] * 20
         self.button_titles = {}
         for num, slot, where in LAYOUT:
-            title = f"{num} · {where}"
+            title = f"{num} · {_(where)}"
             row = Adw.ActionRow(title=title, activatable=True)
             row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
             row.connect("activated", lambda _r, s=slot: self.edit_button(s))
@@ -258,12 +531,12 @@ class Window(Adw.ApplicationWindow):
             grp.add(row)
         page.add(grp)
         others = Adw.PreferencesGroup()
-        exp = Adw.ExpanderRow(title="Outras posições da memória",
-                              subtitle="Sem botão físico conhecido (a 8 é o 16º botão do "
-                                       "programa oficial)")
+        exp = Adw.ExpanderRow(title=_("Other memory positions"),
+                              subtitle=_("No known physical button (position 8 is the "
+                                         "official software's 16th button)"))
         for slot in range(20):
             if self.button_rows[slot] is None:
-                title = f"Posição {slot + 1} da memória"
+                title = _("Memory position {n}").format(n=slot + 1)
                 row = Adw.ActionRow(title=title, activatable=True)
                 row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
                 row.connect("activated", lambda _r, s=slot: self.edit_button(s))
@@ -272,33 +545,35 @@ class Window(Adw.ApplicationWindow):
                 exp.add_row(row)
         others.add(exp)
         page.add(others)
-        self.stack.add_titled_with_icon(page, "buttons", "Botões", "input-keyboard-symbolic")
+        self.stack.add_titled_with_icon(page, "buttons", _("Buttons"), "input-keyboard-symbolic")
 
         # Iluminação
         page = Adw.PreferencesPage()
-        grp = Adw.PreferencesGroup(title="Iluminação")
-        self.led_row = Adw.ComboRow(title="Efeito", model=_string_list(LED_MODES.values()))
-        self.led_row.connect("notify::selected", lambda *_: self._sync_led())
+        grp = Adw.PreferencesGroup(title=_("Lighting"))
+        self.led_row = Adw.ComboRow(title=_("Effect"),
+                                    model=_string_list(_(n) for n in LED_MODES.values()))
+        self.led_row.connect("notify::selected", lambda *_a: self._sync_led())
         grp.add(self.led_row)
         self.bright_row = Adw.SpinRow.new_with_range(0, LEVEL_MAX, 1)
-        self.bright_row.set_title("Brilho")
+        self.bright_row.set_title(_("Brightness"))
         grp.add(self.bright_row)
         self.speed_row = Adw.SpinRow.new_with_range(0, LEVEL_MAX, 1)
-        self.speed_row.set_title("Velocidade")
+        self.speed_row.set_title(_("Speed"))
         grp.add(self.speed_row)
-        self.color_row = Adw.ComboRow(title="Cor", model=_string_list(PALETTE_NAMES))
+        self.color_row = Adw.ComboRow(title=_("Color"),
+                                      model=_string_list(_(n) for n in PALETTE_NAMES))
         grp.add(self.color_row)
         for w in (self.bright_row, self.speed_row, self.color_row):
             w.connect("notify::value" if isinstance(w, Adw.SpinRow) else "notify::selected",
-                      lambda *_: self._store_led())
+                      lambda *_a: self._store_led())
         page.add(grp)
-        self.stack.add_titled_with_icon(page, "light", "Iluminação", "weather-clear-symbolic")
+        self.stack.add_titled_with_icon(page, "light", _("Lighting"), "weather-clear-symbolic")
 
         self.empty = Adw.StatusPage(icon_name="input-mouse-symbolic",
-                                    title="Mouse não encontrado")
-        retry = Gtk.Button(label="Tentar de novo", halign=Gtk.Align.CENTER,
+                                    title=_("Mouse not found"))
+        retry = Gtk.Button(label=_("Try again"), halign=Gtk.Align.CENTER,
                            css_classes=["pill", "suggested-action"])
-        retry.connect("clicked", lambda *_: self.load())
+        retry.connect("clicked", lambda *_a: self.load())
         self.empty.set_child(retry)
 
     # ---------------------------------------------------------- dados
@@ -318,8 +593,9 @@ class Window(Adw.ApplicationWindow):
             return
         profile.ensure_original_backup(g0, b0, self.firmware)
         self._start_identify()
+        self.pending_macros = {}
         self._show(General(g0), Buttons(b0))
-        self.status_label.set_label(f"Firmware {self.firmware}")
+        self.status_label.set_label(_("Firmware {version}").format(version=self.firmware))
         self.view.set_content(self.stack)
         self.bottom.set_visible(True)
 
@@ -344,20 +620,33 @@ class Window(Adw.ApplicationWindow):
         self._sync_dpi_rows()
         self._sync_led()
 
+    def _macro_for(self, binding):
+        if binding.kind != T_MACRO:
+            return None
+        idx = binding.raw[1]
+        return self.pending_macros.get(idx) or self.macros.get(idx)
+
+    def _describe(self, slot):
+        b = self.buttons[slot]
+        m = self._macro_for(b)
+        if m and m.events:
+            return _("Macro: {keys}").format(keys=m.summary())
+        return b.describe()
+
     def _refresh_buttons(self):
         for i, row in enumerate(self.button_rows):
-            row.set_subtitle(self.buttons[i].describe())
+            row.set_subtitle(self._describe(i))
         n = len(self.buttons.windows_media_slots())
         self.banner.set_title(
-            f"{n} botão usa multimídia no formato do Windows, que o Linux ignora" if n == 1 else
-            f"{n} botões usam multimídia no formato do Windows, que o Linux ignora")
+            _("1 button uses the Windows multimedia format, which Linux ignores") if n == 1 else
+            _("{n} buttons use the Windows multimedia format, which Linux ignores").format(n=n))
         self.banner.set_revealed(n > 0)
 
     def on_convert_media(self):
         slots = self.buttons.convert_windows_media()
         self._refresh_buttons()
         if slots:
-            self.toast("Convertido. Clique em Aplicar para gravar no mouse")
+            self.toast(_("Converted. Click Apply to save it to the mouse"))
 
     def _sync_dpi_rows(self):
         n = int(self.dpi_count.get_value())
@@ -388,10 +677,15 @@ class Window(Adw.ApplicationWindow):
         self.led_params[mode] = [int(self.bright_row.get_value()), lo]
 
     def edit_button(self, i):
-        def done(binding):
+        def done(binding, new_macro):
+            if new_macro is not None:
+                idx = _macro_index(i)
+                self.pending_macros[idx] = new_macro
+                binding = Binding.macro(idx, binding.raw[2], binding.raw[3])
             self.buttons[i] = binding
             self._refresh_buttons()
-        ButtonDialog(self.button_titles[i], self.buttons[i], done).present(self)
+        binding = self.buttons[i]
+        ButtonDialog(self.button_titles[i], binding, self._macro_for(binding), done).present(self)
 
     def _collect(self):
         g = General(self.general.bytes())
@@ -405,7 +699,12 @@ class Window(Adw.ApplicationWindow):
                                            self.led_params[3])
         b = Buttons(self.buttons.bytes())
         b.validate()
-        return g, b
+        # só grava as macros que algum botão ainda usa
+        used = {b[i].raw[1] for i in range(len(b)) if b[i].kind == T_MACRO}
+        macros = {idx: m for idx, m in self.pending_macros.items() if idx in used}
+        for m in macros.values():
+            m.validate()
+        return g, b, macros
 
     # ---------------------------------------------------------- identificar botão
     def _start_identify(self):
@@ -427,10 +726,11 @@ class Window(Adw.ApplicationWindow):
             os.close(fd)
         self.watch_fds = []
 
-    def _on_close(self, *_):
+    def _on_close(self, *_a):
         self._stop_identify()
         if self.mouse:
             self.mouse.close()
+            self.mouse = None
         return False
 
     def _on_input(self, fd, _cond, iface):
@@ -483,105 +783,137 @@ class Window(Adw.ApplicationWindow):
             row = self.button_rows[i]
             row.add_css_class("m811-hit")
             GLib.timeout_add(1500, lambda r=row: (r.remove_css_class("m811-hit"), False)[1])
-        first = self.button_rows[slots[0]]
-        first.grab_focus()
+        self.button_rows[slots[0]].grab_focus()
         names = ", ".join(self.button_titles[i] for i in slots)
-        self.toast(names if len(slots) == 1 else f"{names} (mesma função)")
+        self.toast(names if len(slots) == 1 else _("{names} (same function)").format(names=names))
 
     # ---------------------------------------------------------- ações
     def toast(self, msg):
         self.toasts.add_toast(Adw.Toast(title=msg, timeout=3))
 
-    def _write(self, general, buttons, msg):
+    def _write(self, general, buttons, macros, msg):
         try:
-            self.mouse.write_config(general, buttons)
+            self.mouse.write_config(general, buttons, macros)
             g1, b1 = self.mouse.read_general(), self.mouse.read_buttons()
-        except OSError as e:
-            self.toast(f"Erro ao gravar: {e}")
-            self.mouse.close()
+        except (OSError, ValueError) as e:
+            self.toast(_("Error while saving: {error}").format(error=e))
+            if self.mouse:
+                self.mouse.close()
             self.mouse = None
             return
+        if macros:
+            self.macros.update(macros)
+            macros_mod.save_store(self.macros)
+        self.pending_macros = {}
         ok = g1[:154] == bytes(general[:154]) and b1[:88] == bytes(buttons[:88])
         self._show(General(g1), Buttons(b1))
-        self.toast(msg if ok else "Gravado, mas o mouse devolveu valores diferentes")
+        self.toast(msg if ok else _("Saved, but the mouse returned different values"))
 
-    def on_apply(self, *_):
+    def on_apply(self, *_a):
+        if self.mouse is None:
+            self.load()
+            if self.mouse is None:
+                return
         try:
-            g, b = self._collect()
+            g, b, macros = self._collect()
         except ValueError as e:
             self.toast(str(e))
             return
-        self._write(g.bytes(), b.bytes(), "Configuração aplicada")
+        self._write(g.bytes(), b.bytes(), macros, _("Settings applied"))
 
     def _file_dialog(self, title, save):
         dlg = Gtk.FileDialog(title=title)
-        f = Gtk.FileFilter(name="Perfil do M811 (*.json)")
+        f = Gtk.FileFilter(name=_("M811 profile (*.json)"))
         f.add_pattern("*.json")
         store = Gio.ListStore.new(Gtk.FileFilter)
         store.append(f)
         dlg.set_filters(store)
         if save:
-            dlg.set_initial_name("perfil-m811.json")
+            dlg.set_initial_name(_("m811-profile") + ".json")
         return dlg
 
     def on_export(self):
         try:
-            g, b = self._collect()
+            g, b, _m = self._collect()
         except ValueError as e:
             self.toast(str(e))
             return
+        used = {b[i].raw[1] for i in range(len(b)) if b[i].kind == T_MACRO}
+        macros = {idx: m for idx in used if (m := self.pending_macros.get(idx)
+                                             or self.macros.get(idx))}
 
         def done(dlg, res):
             try:
                 path = dlg.save_finish(res).get_path()
             except GLib.Error:
                 return
-            profile.save(path, g.bytes(), b.bytes(), self.firmware)
-            self.toast("Perfil exportado")
-        self._file_dialog("Exportar perfil", True).save(self, None, done)
+            profile.save(path, g.bytes(), b.bytes(), self.firmware, macros)
+            self.toast(_("Profile exported"))
+        self._file_dialog(_("Export profile"), True).save(self, None, done)
 
     def on_import(self):
         def done(dlg, res):
             try:
                 path = dlg.open_finish(res).get_path()
-                g, b = profile.load(path)
+                g, b, macros = profile.load(path)
             except GLib.Error:
                 return
             except (OSError, ValueError) as e:
                 self.toast(str(e))
                 return
+            self.pending_macros = dict(macros)
             self._show(General(g), Buttons(b), from_device=False)
-            self.toast("Perfil carregado — clique em Aplicar para gravar no mouse")
-        self._file_dialog("Importar perfil", False).open(self, None, done)
+            self.toast(_("Profile loaded. Click Apply to save it to the mouse"))
+        self._file_dialog(_("Import profile"), False).open(self, None, done)
 
     def on_restore(self):
-        dlg = Adw.AlertDialog(heading="Restaurar configuração original?",
-                              body="Grava no mouse a configuração que ele tinha na primeira "
-                                   "vez que este programa foi aberto.")
-        dlg.add_response("cancel", "Cancelar")
-        dlg.add_response("restore", "Restaurar")
+        dlg = Adw.AlertDialog(heading=_("Restore original settings?"),
+                              body=_("Saves to the mouse the settings it had the first time "
+                                     "this program was opened."))
+        dlg.add_response("cancel", _("Cancel"))
+        dlg.add_response("restore", _("Restore"))
         dlg.set_response_appearance("restore", Adw.ResponseAppearance.DESTRUCTIVE)
 
         def response(_d, resp):
-            if resp != "restore":
+            if resp != "restore" or self.mouse is None:
                 return
             try:
-                g, b = profile.load(profile.original_backup_path())
+                g, b, macros = profile.load(profile.original_backup_path())
             except (OSError, ValueError) as e:
                 self.toast(str(e))
                 return
-            self._write(g, b, "Configuração original restaurada")
+            self._write(g, b, macros, _("Original settings restored"))
         dlg.connect("response", response)
         dlg.present(self)
 
+    def on_language(self, action, param):
+        code = param.get_string()
+        if code == action.get_state().get_string():
+            return
+        action.set_state(param)
+        i18n.save_language(code)
+        i18n.setup(code)
+        # reconstrói a janela no novo idioma
+        app = self.get_application()
+        self._on_close()
+        new = Window(app)
+        new.present()
+        self.destroy()
+
     def on_about(self):
-        Adw.AboutDialog(application_name="Redragon M811", application_icon=APP_ID,
-                        version=__version__, developer_name="rhayannss",
-                        website="https://github.com/rhayannss/redragon-m811-linux",
-                        license_type=Gtk.License.GPL_3_0,
-                        comments="Configurador nativo para o mouse Redragon M811 Aatrox "
-                                 "(258a:002e). Projeto independente, sem vínculo com a Redragon."
-                        ).present(self)
+        about = Adw.AboutDialog(
+            application_name="Redragon M811", application_icon=APP_ID,
+            version=__version__, developer_name="rhayannss",
+            website="https://github.com/rhayannss/redragon-m811-linux",
+            issue_url="https://github.com/rhayannss/redragon-m811-linux/issues",
+            license_type=Gtk.License.GPL_3_0,
+            comments=_("Native configurator for the Redragon M811 Aatrox mouse (258a:002e). "
+                       "Independent project, not affiliated with Redragon."))
+        # tradutor_créditos: nome de quem traduziu, no .po do idioma
+        credits = _("translator-credits")
+        if credits != "translator-credits":
+            about.set_translator_credits(credits)
+        about.present(self)
 
 
 class App(Adw.Application):
@@ -594,6 +926,7 @@ class App(Adw.Application):
 
 
 def main():
+    i18n.setup()
     return App().run(sys.argv)
 
 
