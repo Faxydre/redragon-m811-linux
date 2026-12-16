@@ -212,10 +212,14 @@ class ButtonDialog(Adw.Dialog):
         header.pack_end(ok)
         view.add_top_bar(header)
 
-        page = Adw.PreferencesPage()
-        group = Adw.PreferencesGroup()
-        page.add(group)
-        view.set_content(page)
+        # a rolagem acompanha a altura do conteúdo: o diálogo cresce até caber tudo
+        # e só rola quando a janela é menor que isso
+        group = Adw.PreferencesGroup(margin_top=12, margin_bottom=18, margin_start=12,
+                                     margin_end=12)
+        scroller = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER,
+                                      propagate_natural_height=True,
+                                      child=Adw.Clamp(child=group, maximum_size=600))
+        view.set_content(scroller)
         self.set_child(view)
 
         kinds = [_("Mouse function"), _("Keyboard key"), _("Multimedia"), _("Fire key"),
