@@ -13,12 +13,18 @@ Interface em GTK4/libadwaita e uma linha de comando (`m811ctl`).
 - **DPI**: de 1 a 5 níveis, de 50 a 26000, e a cor de cada nível
 - **Polling rate**
 - **Iluminação**: Colorful Streaming, Steady e Breathing, com brilho, velocidade e cor
-- **Botões**: funções do mouse (cliques, voltar, avançar) e teclas do teclado com Ctrl/Shift/Alt/Super
+- **Botões** (numeração da Redragon, com ilustração do mouse): funções do mouse, teclas do teclado
+  com Ctrl/Shift/Alt/Super e teclas multimídia (volume, play/pausa, faixas, navegador…)
+- **Identificar botão**: aperte um botão do mouse e ele acende na tela
 - **Perfis**: exportar e importar `.json`
 - **Restaurar**: na primeira execução, o app guarda a configuração que o mouse tinha
   (`~/.local/state/redragon-m811/original.json`), e dá para voltar a ela pelo menu
 
-Ainda não suportado: criar macros e escolher teclas multimídia (o app preserva as que já estão no mouse).
+Ainda não suportado: criar macros (o app preserva as que já estão no mouse).
+
+> As teclas multimídia gravadas pelo programa do Windows não funcionam no Linux (o próprio
+> mouse as declara de um jeito que o kernel descarta). O app avisa e converte para um formato
+> que funciona; veja [docs/PROTOCOLO.md](docs/PROTOCOLO.md#multimídia-no-linux).
 
 ## Instalação
 

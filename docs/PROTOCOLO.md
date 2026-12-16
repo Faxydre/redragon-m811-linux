@@ -71,11 +71,20 @@ a correspondência vem do `Cfg.ini` do programa oficial (`Kn_1=tipo,função,0,p
 |---|---|---|
 | `0x11` | botão do mouse (máscara) | `11 01` esquerdo, `11 02` direito, `11 04` meio, `11 08` voltar, `11 10` avançar |
 | `0x21` | tecla: `21 <modificadores> <uso HID> 00` | `21 00 4b 00` = Page Up |
-| `0x22` | multimídia (máscara de 3 bytes) | `22 04 00 00`; tabela ainda a mapear |
+| `0x22` | multimídia do Windows (máscara de 3 bytes, Consumer Page) | `22 40` = Volume +. **O Linux ignora**: o descritor declara esses campos como constantes (`81 03`) |
 | `0x50` | funções de DPI | `50 06`, `50 01`; a mapear |
 | `0x70` | macro: `70 <nº> <modo> <repetições>` | `70 01 01 01` |
 
 Regra do programa oficial: pelo menos um botão precisa ser "clique esquerdo".
+
+### Multimídia no Linux
+
+Como o kernel descarta o report de Consumer do mouse, o app grava as funções
+multimídia como **tecla** (`21 00 <código> 00`) com os códigos E8–FB da página de teclado,
+que o `hid-input` traduz: `E8` Play/Pausa, `E9` Parar, `EA` Faixa anterior, `EB` Próxima,
+`ED` Volume +, `EE` Volume −, `EF` Mudo, `F0` Navegador, `F1` Voltar, `F2` Avançar,
+`F3` Parar, `F4` Pesquisar, `F9` Bloquear tela, `FA` Atualizar, `FB` Calculadora.
+Testado: `EE`/`ED` mudam o volume e `E8` pausa/retoma a reprodução.
 
 ## Macro (`0x30`)
 
