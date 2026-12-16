@@ -12,6 +12,7 @@ gi.require_version("Gtk", "4.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
 W, H = 400, 250  # tamanho do desenho em unidades lógicas
+R = 10            # raio das bolinhas numeradas
 
 
 def _rounded_rect(cr, x, y, w, h, r):
@@ -192,29 +193,36 @@ class MouseDiagram(Gtk.DrawingArea):
             cr.move_to(x - ext.width / 2, 246)
             cr.show_text(text)
 
-        # botões
-        accent = self._accent()
-        cr.set_font_size(11)
+        # teclas (formato real, desenhadas de leve)
         for num, shape in SHAPES.items():
-            _path(cr, shape)
+            if shape[0] == "rect":
+                _path(cr, shape)
+                ink(0.14)
+                cr.fill_preserve()
+                ink(0.35)
+                cr.set_line_width(1.0)
+                cr.stroke()
+
+        # marcadores numerados (bolinha escura com número branco)
+        accent = self._accent()
+        cr.set_font_size(9.5)
+        for num, shape in SHAPES.items():
+            x, y = _center(shape)
+            cr.new_path()
+            cr.arc(x, y, R, 0, 2 * math.pi)
             if num in self.lit:
                 cr.set_source_rgba(*accent, 1)
             elif num == self.hover:
-                ink(0.4)
+                ink(0.45)
             else:
-                cr.set_source_rgba(0.11, 0.11, 0.13, 0.95)
+                cr.set_source_rgba(0.12, 0.12, 0.14, 0.92)
             cr.fill_preserve()
             ink(0.7)
             cr.set_line_width(1.2)
             cr.stroke()
-            cx, cy = _center(shape)
+            cr.set_source_rgba(0, 0, 0, 1) if num in self.lit else cr.set_source_rgba(1, 1, 1, 1)
             text = str(num)
-            cr.new_path()
             ext = cr.text_extents(text)
-            cr.move_to(cx - ext.width / 2 - ext.x_bearing, cy + ext.height / 2)
-            if num in self.lit:
-                cr.set_source_rgba(0, 0, 0, 1)
-            else:
-                cr.set_source_rgba(1, 0.42, 0.2, 1)  # números laranja como no mouse
+            cr.move_to(x - ext.width / 2 - ext.x_bearing, y + ext.height / 2)
             cr.show_text(text)
             cr.new_path()
