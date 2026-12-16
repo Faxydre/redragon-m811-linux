@@ -1,7 +1,11 @@
 # redragon-m811-linux
 
-Configurador **nativo para Linux** do mouse **Redragon M811 Aatrox** (sem fio e com fio,
-USB `258a:002e` / `258a:002f`). Funciona sem Wine e sem o programa do Windows.
+Configurador **nativo para Linux** do mouse **Redragon M811RGB-PRO / M811 Aatrox Wireless**
+(sem fio e com fio, USB `258a:002e` / `258a:002f`, chip Sinowealth). Funciona sem Wine e sem o
+programa do Windows.
+
+> **Atenção:** existe um M811 mais antigo, com fio, com chip Holtek (`04d9:fc6d`) e protocolo
+> diferente; este app **não** é para ele. Confira com `lsusb`: o seu deve aparecer como `258a:…`.
 
 Interface em GTK4/libadwaita e uma linha de comando (`m811ctl`).
 
