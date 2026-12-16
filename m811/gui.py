@@ -223,6 +223,9 @@ class ButtonDialog(Adw.Dialog):
         media_code = (linux.raw[2] if linux else
                       binding.raw[2] if binding.kind == T_KEY and binding.raw[1] == 0
                       and binding.raw[2] in MEDIA_NAMES else None)
+        # funções do mouse + DPI +/− (o que os botões 14 e 15 fazem de fábrica)
+        self.funcs = ([(Binding.mouse(c), n) for c, n in MOUSE_FUNCS.items()]
+                      + [(Binding.dpi_step(c), n) for c, n in DPI_STEPS.items()])
         func_raws = [b.raw for b, _n in self.funcs]
         known = (media_code is not None or binding.kind in (T_KEY, T_MACRO)
                  or binding.raw in func_raws)
@@ -231,9 +234,6 @@ class ButtonDialog(Adw.Dialog):
         self.kind_row = Adw.ComboRow(title=_("Type"), model=_string_list(kinds))
         group.add(self.kind_row)
 
-        # funções do mouse + DPI +/− (o que os botões 14 e 15 fazem de fábrica)
-        self.funcs = ([(Binding.mouse(c), n) for c, n in MOUSE_FUNCS.items()]
-                      + [(Binding.dpi_step(c), n) for c, n in DPI_STEPS.items()])
         self.mouse_row = Adw.ComboRow(title=_("Function"),
                                       model=_string_list(_(n) for _b, n in self.funcs))
         group.add(self.mouse_row)
