@@ -9,7 +9,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
-from . import __version__, factory, i18n, macro as macros_mod, profile  # noqa: E402
+from . import __version__, battery, factory, i18n, macro as macros_mod, profile  # noqa: E402
 from .config import (BINDABLE_KEYS, DPI_STEPS, FIRE_SPEED, FIRE_TIMES, SPECIAL, T_FIRE, THREE_CLICK, LAYOUT, LED_MODES, LEVEL_MAX,  # noqa: E402
                      MAX_DPI_LEVELS, MEDIA, MEDIA_NAMES, MODIFIERS, MOUSE_FUNCS,
                      NUMBER_TO_SLOT, PALETTE_NAMES, POLLING, SLOT_TO_NUMBER, T_KEY, T_MACRO,
@@ -468,6 +468,9 @@ class Window(Adw.ApplicationWindow):
             langs.append(i18n.native_name(code), f"win.language::{code}")
         menu.append_submenu(_("Language"), langs)
         section = Gio.Menu()
+        section.append(_("Low battery warning"), "win.battery-warning")
+        menu.append_section(None, section)
+        section = Gio.Menu()
         section.append(_("About"), "win.about")
         menu.append_section(None, section)
         header.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu))
@@ -508,6 +511,10 @@ class Window(Adw.ApplicationWindow):
                                              GLib.Variant("s", i18n.saved_language()))
         lang.connect("activate", self.on_language)
         self.add_action(lang)
+        warn = Gio.SimpleAction.new_stateful("battery-warning", None,
+                                             GLib.Variant("b", battery.enabled()))
+        warn.connect("activate", self.on_battery_warning)
+        self.add_action(warn)
 
         css = Gtk.CssProvider()
         css.load_from_string(".m811-hit { background-color: alpha(@accent_bg_color, 0.45); "
@@ -1023,6 +1030,14 @@ class Window(Adw.ApplicationWindow):
             self._write(g, b, macros, _("Original settings restored"))
         dlg.connect("response", response)
         dlg.present(self)
+
+    def on_battery_warning(self, action, _param):
+        on = not action.get_state().get_boolean()
+        action.set_state(GLib.Variant("b", on))
+        battery.set_enabled(on)
+        self.toast(_("You'll be notified at {low}% and {critical}% (wireless)").format(
+            low=battery.LOW, critical=battery.CRITICAL) if on
+            else _("Low battery warning turned off"))
 
     def on_factory(self):
         dlg = Adw.AlertDialog(heading=_("Restore factory defaults?"),

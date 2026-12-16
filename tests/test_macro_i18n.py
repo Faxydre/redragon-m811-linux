@@ -112,3 +112,38 @@ class TestFabrica(unittest.TestCase):
         self.assertEqual(b[NUMBER_TO_SLOT[1]].describe(), "1")
         self.assertEqual(b[NUMBER_TO_SLOT[14]].raw, Binding.dpi_step(1).raw)
         self.assertEqual(b[NUMBER_TO_SLOT[15]].describe(), "DPI −")
+
+
+class TestAvisoBateria(unittest.TestCase):
+    def test_avisa_uma_vez_e_rearma(self):
+        from m811.battery import Watcher
+
+        class Fake:
+            def __init__(self):
+                self.sent = []
+
+            def send(self, title, body, critical=False):
+                self.sent.append(critical)
+                return True
+
+        n = Fake()
+        w = Watcher(n)
+        seq = [(True, 50), (True, 21), (True, 20), (True, 19), (True, 15), (True, 10),
+               (True, 9), (False, None), (True, 30), (True, 20), (True, 5)]
+        got = [w.update(*x) for x in seq]
+        self.assertEqual(got, [None, None, 20, None, None, 10, None, None, None, 20, 10])
+        self.assertEqual(n.sent, [False, True, False, True])
+
+    def test_comeca_ja_critico(self):
+        from m811.battery import Watcher
+
+        class Fake:
+            sent = 0
+
+            def send(self, *a, **k):
+                Fake.sent += 1
+                return True
+        w = Watcher(Fake())
+        self.assertEqual(w.update(True, 8), 10)
+        self.assertIsNone(w.update(True, 7))
+        self.assertEqual(Fake.sent, 1)   # não manda também o aviso de 20%

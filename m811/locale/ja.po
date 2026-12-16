@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: redragon-m811-linux\n"
 "Report-Msgid-Bugs-To: https://github.com/rhayannss/redragon-m811-linux/"
 "issues\n"
-"POT-Creation-Date: 2026-12-16 13:13-0300\n"
+"POT-Creation-Date: 2026-12-16 13:31-0300\n"
 "PO-Revision-Date: 2026-12-16 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Japanese\n"
@@ -16,7 +16,32 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: m811/cli.py:25 m811/cli.py:47 m811/gui.py:639
+#: m811/battery.py:120
+msgid "Mouse battery critically low"
+msgstr "マウスのバッテリー残量がごくわずかです"
+
+#: m811/battery.py:121 m811/battery.py:143
+msgid "Mouse battery low"
+msgstr "マウスのバッテリー残量が少なくなっています"
+
+#: m811/battery.py:122 m811/battery.py:144
+#, python-brace-format
+msgid "The Redragon M811 battery is at {n}%. Connect the cable to charge it."
+msgstr "Redragon M811 のバッテリー残量は {n}% です。ケーブルを接続して充電してください。"
+
+#: m811/battery.py:134
+msgid "Warns when the mouse battery is low."
+msgstr "マウスのバッテリー残量が少ないときに通知します。"
+
+#: m811/battery.py:135
+msgid "check once and exit"
+msgstr "一度確認して終了"
+
+#: m811/battery.py:136
+msgid "send a test notification"
+msgstr "テスト通知を送信"
+
+#: m811/cli.py:25 m811/cli.py:47 m811/gui.py:660
 msgid ""
 "Wireless: the mouse doesn't send its button settings. Connect the cable once "
 "so the app can read them."
@@ -34,7 +59,7 @@ msgstr "デバイス: {path} (258a:{pid})  ファームウェア {fw}"
 msgid "Wireless, battery {n}%"
 msgstr "ワイヤレス、バッテリー {n}%"
 
-#: m811/cli.py:39 m811/gui.py:700
+#: m811/cli.py:39 m811/gui.py:721
 msgid "Wired"
 msgstr "有線"
 
@@ -69,7 +94,7 @@ msgstr "プロファイルを {path} に保存しました"
 msgid "Profile written to the mouse."
 msgstr "プロファイルをマウスに書き込みました。"
 
-#: m811/cli.py:86 m811/gui.py:1026
+#: m811/cli.py:86 m811/gui.py:1055
 msgid "Factory defaults restored"
 msgstr "工場出荷時の設定に戻しました"
 
@@ -406,7 +431,7 @@ msgstr "マルチメディア {code}"
 msgid "{name} (Windows format, does not work on Linux)"
 msgstr "{name} (Windows 形式、Linux では動作しません)"
 
-#: m811/config.py:307 m811/gui.py:229
+#: m811/config.py:307 m811/gui.py:235
 msgid "Three click"
 msgstr "トリプルクリック"
 
@@ -434,7 +459,7 @@ msgstr "その他 ({code})"
 msgid "At least one button must be \"Left click\"."
 msgstr "少なくとも 1 つのボタンを「左クリック」にする必要があります。"
 
-#: m811/device.py:95
+#: m811/device.py:96
 msgid ""
 "Redragon M811 mouse (258a:002e/002f) not found. Is the receiver or cable "
 "connected?"
@@ -442,7 +467,7 @@ msgstr ""
 "Redragon M811 マウス (258a:002e/002f) が見つかりません。レシーバーまたはケー"
 "ブルは接続されていますか?"
 
-#: m811/device.py:111
+#: m811/device.py:130
 #, python-brace-format
 msgid ""
 "No permission to access {path}. Install the udev rule (60-redragon-"
@@ -451,40 +476,40 @@ msgstr ""
 "{path} へのアクセス権限がありません。udev ルール (60-redragon-m811.rules) を"
 "インストールし、レシーバーを接続し直してください。"
 
-#: m811/diagram.py:160
+#: m811/diagram.py:162
 #, python-brace-format
 msgid "Button {n}"
 msgstr "ボタン {n}"
 
-#: m811/diagram.py:231
+#: m811/diagram.py:238
 msgid "left side (front to the left)"
 msgstr "左側面 (前方が左)"
 
-#: m811/diagram.py:231
+#: m811/diagram.py:238
 msgid "top view"
 msgstr "上面図"
 
-#: m811/gui.py:59 m811/gui.py:997 m811/gui.py:1019
+#: m811/gui.py:60 m811/gui.py:1018 m811/gui.py:1048
 msgid "Cancel"
 msgstr "キャンセル"
 
-#: m811/gui.py:62 m811/gui.py:208
+#: m811/gui.py:63 m811/gui.py:210
 msgid "Done"
 msgstr "完了"
 
-#: m811/gui.py:70 m811/gui.py:115
+#: m811/gui.py:72 m811/gui.py:117
 msgid "Record"
 msgstr "記録"
 
-#: m811/gui.py:73
+#: m811/gui.py:75
 msgid "Add click"
 msgstr "クリックを追加"
 
-#: m811/gui.py:79
+#: m811/gui.py:81
 msgid "Clear"
 msgstr "クリア"
 
-#: m811/gui.py:87
+#: m811/gui.py:89
 msgid ""
 "Click Record and type: keys and the time between them are saved. Delays can "
 "be adjusted afterwards (in ms)."
@@ -492,98 +517,98 @@ msgstr ""
 "「記録」をクリックして入力してください。キーとその間隔が保存されます。遅延は"
 "後から調整できます (ミリ秒単位)。"
 
-#: m811/gui.py:92
+#: m811/gui.py:94
 msgid "No events yet"
 msgstr "イベントはまだありません"
 
-#: m811/gui.py:115
+#: m811/gui.py:117
 msgid "Stop"
 msgstr "停止"
 
-#: m811/gui.py:167
+#: m811/gui.py:169
 msgid "Wait after this event (ms)"
 msgstr "このイベントの後の待ち時間 (ミリ秒)"
 
-#: m811/gui.py:172
+#: m811/gui.py:174
 msgid "Remove"
 msgstr "削除"
 
-#: m811/gui.py:176
+#: m811/gui.py:178
 #, python-brace-format
 msgid "{n} of {max} events"
 msgstr "{n} / {max} イベント"
 
-#: m811/gui.py:219
+#: m811/gui.py:225
 msgid "Fire key"
 msgstr "連射キー"
 
-#: m811/gui.py:219
+#: m811/gui.py:225
 msgid "Keyboard key"
 msgstr "キーボードのキー"
 
-#: m811/gui.py:219
+#: m811/gui.py:225
 msgid "Mouse function"
 msgstr "マウス機能"
 
-#: m811/gui.py:219
+#: m811/gui.py:225
 msgid "Multimedia"
 msgstr "マルチメディア"
 
-#: m811/gui.py:220 m811/gui.py:393
+#: m811/gui.py:226 m811/gui.py:399
 msgid "Macro"
 msgstr "マクロ"
 
-#: m811/gui.py:236
+#: m811/gui.py:242
 #, python-brace-format
 msgid "Keep: {what}"
 msgstr "維持: {what}"
 
-#: m811/gui.py:237
+#: m811/gui.py:243
 msgid "Type"
 msgstr "種類"
 
-#: m811/gui.py:240 m811/gui.py:254
+#: m811/gui.py:246 m811/gui.py:260
 msgid "Function"
 msgstr "機能"
 
-#: m811/gui.py:245
+#: m811/gui.py:251
 msgid "Key"
 msgstr "キー"
 
-#: m811/gui.py:248 m811/gui.py:375
+#: m811/gui.py:254 m811/gui.py:381
 msgid "Detect"
 msgstr "検出"
 
-#: m811/gui.py:249
+#: m811/gui.py:255
 msgid "Press the key on the keyboard"
 msgstr "キーボードのキーを押してください"
 
-#: m811/gui.py:260
+#: m811/gui.py:266
 #, python-brace-format
 msgid "Hold {key}"
 msgstr "{key} を押しながら"
 
-#: m811/gui.py:267 m811/gui.py:596
+#: m811/gui.py:273 m811/gui.py:617
 msgid "Speed"
 msgstr "速度"
 
-#: m811/gui.py:268
+#: m811/gui.py:274
 msgid "Smaller is faster"
 msgstr "小さいほど速い"
 
-#: m811/gui.py:272 m811/gui.py:285
+#: m811/gui.py:278 m811/gui.py:291
 msgid "Times"
 msgstr "回数"
 
-#: m811/gui.py:277
+#: m811/gui.py:283
 msgid "Edit macro…"
 msgstr "マクロを編集…"
 
-#: m811/gui.py:281
+#: m811/gui.py:287
 msgid "When the button is pressed"
 msgstr "ボタンを押したとき"
 
-#: m811/gui.py:290
+#: m811/gui.py:296
 msgid ""
 "This button used the Windows multimedia format, which Linux ignores. When "
 "you finish, it is saved in a format that works on Linux."
@@ -591,16 +616,16 @@ msgstr ""
 "このボタンは Linux が無視する Windows のマルチメディア形式を使用していまし"
 "た。完了すると、Linux で動作する形式で保存されます。"
 
-#: m811/gui.py:348
+#: m811/gui.py:354
 msgid "Press a key…"
 msgstr "キーを押してください…"
 
-#: m811/gui.py:381
+#: m811/gui.py:387
 #, python-brace-format
 msgid "{n} events: {keys}"
 msgstr "{n} 個のイベント: {keys}"
 
-#: m811/gui.py:384
+#: m811/gui.py:390
 msgid ""
 "Saved on the mouse by another program; the content can't be read back. "
 "Record a new one to replace it."
@@ -608,55 +633,59 @@ msgstr ""
 "別のプログラムによってマウスに保存されたもので、内容を読み取れません。置き換"
 "えるには新しく記録してください。"
 
-#: m811/gui.py:387
+#: m811/gui.py:393
 msgid "Empty"
 msgstr "空"
 
-#: m811/gui.py:418
+#: m811/gui.py:424
 msgid "Record the macro first."
 msgstr "先にマクロを記録してください。"
 
-#: m811/gui.py:451
+#: m811/gui.py:459
 msgid "Reload from mouse"
 msgstr "マウスから再読み込み"
 
-#: m811/gui.py:452
+#: m811/gui.py:460
 msgid "Import profile…"
 msgstr "プロファイルをインポート…"
 
-#: m811/gui.py:453
+#: m811/gui.py:461
 msgid "Export profile…"
 msgstr "プロファイルをエクスポート…"
 
-#: m811/gui.py:454
+#: m811/gui.py:462
 msgid "Restore original settings"
 msgstr "元の設定を復元"
 
-#: m811/gui.py:455
+#: m811/gui.py:463
 msgid "Restore factory defaults"
 msgstr "工場出荷時の設定に戻す"
 
-#: m811/gui.py:458
+#: m811/gui.py:466
 msgid "Automatic (system language)"
 msgstr "自動 (システムの言語)"
 
-#: m811/gui.py:461
+#: m811/gui.py:469
 msgid "Language"
 msgstr "言語"
 
-#: m811/gui.py:463
+#: m811/gui.py:471
+msgid "Low battery warning"
+msgstr "バッテリー残量低下の通知"
+
+#: m811/gui.py:474
 msgid "About"
 msgstr "このアプリケーションについて"
 
-#: m811/gui.py:467
+#: m811/gui.py:478
 msgid "Convert"
 msgstr "変換"
 
-#: m811/gui.py:479
+#: m811/gui.py:490
 msgid "Apply"
 msgstr "適用"
 
-#: m811/gui.py:516
+#: m811/gui.py:537
 msgid ""
 "From 50 to 26000, in steps of 50. The mouse's DPI button cycles through the "
 "active levels."
@@ -664,42 +693,42 @@ msgstr ""
 "50〜26000 の範囲で 50 刻みです。マウスの DPI ボタンで有効なレベルを順に切り替"
 "えます。"
 
-#: m811/gui.py:519
+#: m811/gui.py:540
 msgid "Active levels"
 msgstr "有効なレベル"
 
-#: m811/gui.py:525
+#: m811/gui.py:546
 #, python-brace-format
 msgid "Level {n}"
 msgstr "レベル {n}"
 
-#: m811/gui.py:528
+#: m811/gui.py:549
 msgid "Light color for this level"
 msgstr "このレベルのライトの色"
 
-#: m811/gui.py:535
+#: m811/gui.py:556
 msgid "Report rate"
 msgstr "レポートレート"
 
-#: m811/gui.py:536
+#: m811/gui.py:557
 msgid "Polling rate"
 msgstr "ポーリングレート"
 
-#: m811/gui.py:540
+#: m811/gui.py:561
 msgid "Performance"
 msgstr "パフォーマンス"
 
-#: m811/gui.py:544
+#: m811/gui.py:565
 msgid ""
 "Click a number to edit that button. The numbering is the same as Redragon's."
 msgstr ""
 "番号をクリックするとそのボタンを編集できます。番号は Redragon と同じです。"
 
-#: m811/gui.py:552 m811/gui.py:583
+#: m811/gui.py:573 m811/gui.py:604
 msgid "Buttons"
 msgstr "ボタン"
 
-#: m811/gui.py:553
+#: m811/gui.py:574
 msgid ""
 "Press a button on the mouse to find it in the list (left and right clicks "
 "are ignored)."
@@ -707,46 +736,46 @@ msgstr ""
 "マウスのボタンを押すと一覧内で見つけられます (左クリックと右クリックは無視さ"
 "れます)。"
 
-#: m811/gui.py:568
+#: m811/gui.py:589
 msgid "Other memory positions"
 msgstr "その他のメモリー位置"
 
-#: m811/gui.py:569
+#: m811/gui.py:590
 msgid ""
 "No known physical button (position 8 is the official software's 16th button)"
 msgstr ""
 "対応する物理ボタンは不明です (位置 8 は公式ソフトウェアの 16 番目のボタン)"
 
-#: m811/gui.py:573
+#: m811/gui.py:594
 #, python-brace-format
 msgid "Memory position {n}"
 msgstr "メモリー位置 {n}"
 
-#: m811/gui.py:587 m811/gui.py:605
+#: m811/gui.py:608 m811/gui.py:626
 msgid "Lighting"
 msgstr "ライティング"
 
-#: m811/gui.py:588
+#: m811/gui.py:609
 msgid "Effect"
 msgstr "エフェクト"
 
-#: m811/gui.py:593
+#: m811/gui.py:614
 msgid "Brightness"
 msgstr "明るさ"
 
-#: m811/gui.py:598
+#: m811/gui.py:619
 msgid "Color"
 msgstr "色"
 
-#: m811/gui.py:608
+#: m811/gui.py:629
 msgid "Mouse not found"
 msgstr "マウスが見つかりません"
 
-#: m811/gui.py:609
+#: m811/gui.py:630
 msgid "Try again"
 msgstr "再試行"
 
-#: m811/gui.py:636
+#: m811/gui.py:657
 msgid ""
 "Wireless: the mouse doesn't send its button settings, so the last ones seen "
 "are shown."
@@ -754,112 +783,121 @@ msgstr ""
 "ワイヤレス：マウスはボタン設定を送信しないため、最後に確認した設定を表示して"
 "います。"
 
-#: m811/gui.py:696
+#: m811/gui.py:717
 #, python-brace-format
 msgid "Battery {n}%"
 msgstr "バッテリー {n}%"
 
-#: m811/gui.py:698
+#: m811/gui.py:719
 msgid "Wireless"
 msgstr "ワイヤレス"
 
-#: m811/gui.py:701
+#: m811/gui.py:722
 #, python-brace-format
 msgid "Firmware {version}"
 msgstr "ファームウェア {version}"
 
-#: m811/gui.py:738
+#: m811/gui.py:759
 #, python-brace-format
 msgid "Macro: {keys}"
 msgstr "マクロ: {keys}"
 
-#: m811/gui.py:746
+#: m811/gui.py:767
 msgid "1 button uses the Windows multimedia format, which Linux ignores"
 msgstr ""
 "1 個のボタンが Linux で無視される Windows のマルチメディア形式を使用していま"
 "す"
 
-#: m811/gui.py:747
+#: m811/gui.py:768
 #, python-brace-format
 msgid "{n} buttons use the Windows multimedia format, which Linux ignores"
 msgstr ""
 "{n} 個のボタンが Linux で無視される Windows のマルチメディア形式を使用してい"
 "ます"
 
-#: m811/gui.py:754
+#: m811/gui.py:775
 msgid "Converted. Click Apply to save it to the mouse"
 msgstr "変換しました。「適用」をクリックしてマウスに保存してください"
 
-#: m811/gui.py:895
+#: m811/gui.py:916
 #, python-brace-format
 msgid "{names} (same function)"
 msgstr "{names} (同じ機能)"
 
-#: m811/gui.py:910
+#: m811/gui.py:931
 #, python-brace-format
 msgid "Error while saving: {error}"
 msgstr "保存中にエラーが発生しました: {error}"
 
-#: m811/gui.py:929
+#: m811/gui.py:950
 msgid "Saved, but the mouse returned different values"
 msgstr "保存しましたが、マウスから異なる値が返されました"
 
-#: m811/gui.py:942
+#: m811/gui.py:963
 msgid "Settings applied"
 msgstr "設定を適用しました"
 
-#: m811/gui.py:946
+#: m811/gui.py:967
 msgid "M811 profile (*.json)"
 msgstr "M811 プロファイル (*.json)"
 
-#: m811/gui.py:952
+#: m811/gui.py:973
 msgid "m811-profile"
 msgstr "m811-profile"
 
-#: m811/gui.py:962
+#: m811/gui.py:983
 msgid "Connect the cable once so the app can read the buttons first"
 msgstr "先に一度ケーブルを接続して、アプリにボタンを読み込ませてください"
 
-#: m811/gui.py:974
+#: m811/gui.py:995
 msgid "Profile exported"
 msgstr "プロファイルをエクスポートしました"
 
-#: m811/gui.py:975
+#: m811/gui.py:996
 msgid "Export profile"
 msgstr "プロファイルのエクスポート"
 
-#: m811/gui.py:990
+#: m811/gui.py:1011
 msgid "Profile loaded. Click Apply to save it to the mouse"
 msgstr ""
 "プロファイルを読み込みました。「適用」をクリックしてマウスに保存してください"
 
-#: m811/gui.py:991
+#: m811/gui.py:1012
 msgid "Import profile"
 msgstr "プロファイルのインポート"
 
-#: m811/gui.py:994
+#: m811/gui.py:1015
 msgid "Restore original settings?"
 msgstr "元の設定を復元しますか?"
 
-#: m811/gui.py:995
+#: m811/gui.py:1016
 msgid ""
 "Saves to the mouse the settings it had the first time this program was "
 "opened."
 msgstr "このプログラムを初めて開いたときのマウスの設定をマウスに保存します。"
 
-#: m811/gui.py:998 m811/gui.py:1020
+#: m811/gui.py:1019 m811/gui.py:1049
 msgid "Restore"
 msgstr "復元"
 
-#: m811/gui.py:1009
+#: m811/gui.py:1030
 msgid "Original settings restored"
 msgstr "元の設定を復元しました"
 
-#: m811/gui.py:1014
+#: m811/gui.py:1038
+#, python-brace-format
+msgid "You'll be notified at {low}% and {critical}% (wireless)"
+msgstr "{low}% と {critical}% で通知します（ワイヤレス）"
+
+#: m811/gui.py:1040
+msgid "Low battery warning turned off"
+msgstr "バッテリー残量低下の通知をオフにしました"
+
+#: m811/gui.py:1043
 msgid "Restore factory defaults?"
 msgstr "工場出荷時の設定に戻しますか？"
 
-#: m811/gui.py:1015
+#: m811/gui.py:1044
 msgid ""
 "DPI 1000/2000/4000/8000/26000, 1000 Hz, colorful lighting, side buttons 1–8 "
 "as the number keys and the buttons behind the wheel as DPI +/−. Your button "
@@ -869,7 +907,7 @@ msgstr ""
 "1–8 は数字キー、ホイール後ろのボタンは DPI +/− になります。現在のボタン設定は"
 "失われます。残したい場合は先にプロファイルをエクスポートしてください。"
 
-#: m811/gui.py:1051
+#: m811/gui.py:1080
 msgid ""
 "Native configurator for the Redragon M811 Aatrox mouse (258a:002e). "
 "Independent project, not affiliated with Redragon."
@@ -877,7 +915,7 @@ msgstr ""
 "Redragon M811 Aatrox マウス (258a:002e) 用のネイティブ設定ツールです。"
 "Redragon とは関係のない独立したプロジェクトです。"
 
-#: m811/gui.py:1054
+#: m811/gui.py:1083
 msgid "translator-credits"
 msgstr ""
 

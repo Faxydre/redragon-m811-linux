@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: redragon-m811-linux\n"
 "Report-Msgid-Bugs-To: https://github.com/rhayannss/redragon-m811-linux/"
 "issues\n"
-"POT-Creation-Date: 2026-12-16 13:13-0300\n"
+"POT-Creation-Date: 2026-12-16 13:31-0300\n"
 "PO-Revision-Date: 2026-12-16 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Chinese (Simplified)\n"
@@ -16,7 +16,32 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: m811/cli.py:25 m811/cli.py:47 m811/gui.py:639
+#: m811/battery.py:120
+msgid "Mouse battery critically low"
+msgstr "鼠标电量极低"
+
+#: m811/battery.py:121 m811/battery.py:143
+msgid "Mouse battery low"
+msgstr "鼠标电量低"
+
+#: m811/battery.py:122 m811/battery.py:144
+#, python-brace-format
+msgid "The Redragon M811 battery is at {n}%. Connect the cable to charge it."
+msgstr "Redragon M811 电量为 {n}%。请连接数据线充电。"
+
+#: m811/battery.py:134
+msgid "Warns when the mouse battery is low."
+msgstr "鼠标电量低时发出提醒。"
+
+#: m811/battery.py:135
+msgid "check once and exit"
+msgstr "检查一次后退出"
+
+#: m811/battery.py:136
+msgid "send a test notification"
+msgstr "发送测试通知"
+
+#: m811/cli.py:25 m811/cli.py:47 m811/gui.py:660
 msgid ""
 "Wireless: the mouse doesn't send its button settings. Connect the cable once "
 "so the app can read them."
@@ -32,7 +57,7 @@ msgstr "设备：{path}（258a:{pid}）  固件 {fw}"
 msgid "Wireless, battery {n}%"
 msgstr "无线，电量 {n}%"
 
-#: m811/cli.py:39 m811/gui.py:700
+#: m811/cli.py:39 m811/gui.py:721
 msgid "Wired"
 msgstr "有线"
 
@@ -67,7 +92,7 @@ msgstr "配置文件已保存到 {path}"
 msgid "Profile written to the mouse."
 msgstr "配置文件已写入鼠标。"
 
-#: m811/cli.py:86 m811/gui.py:1026
+#: m811/cli.py:86 m811/gui.py:1055
 msgid "Factory defaults restored"
 msgstr "已恢复出厂设置"
 
@@ -404,7 +429,7 @@ msgstr "多媒体 {code}"
 msgid "{name} (Windows format, does not work on Linux)"
 msgstr "{name}（Windows 格式，在 Linux 上无效）"
 
-#: m811/config.py:307 m811/gui.py:229
+#: m811/config.py:307 m811/gui.py:235
 msgid "Three click"
 msgstr "三连击"
 
@@ -432,14 +457,14 @@ msgstr "其他（{code}）"
 msgid "At least one button must be \"Left click\"."
 msgstr "至少要有一个按键设为“左键单击”。"
 
-#: m811/device.py:95
+#: m811/device.py:96
 msgid ""
 "Redragon M811 mouse (258a:002e/002f) not found. Is the receiver or cable "
 "connected?"
 msgstr ""
 "未找到 Redragon M811 鼠标（258a:002e/002f）。接收器或数据线是否已连接？"
 
-#: m811/device.py:111
+#: m811/device.py:130
 #, python-brace-format
 msgid ""
 "No permission to access {path}. Install the udev rule (60-redragon-"
@@ -447,40 +472,40 @@ msgid ""
 msgstr ""
 "无权访问 {path}。请安装 udev 规则（60-redragon-m811.rules）并重新连接接收器。"
 
-#: m811/diagram.py:160
+#: m811/diagram.py:162
 #, python-brace-format
 msgid "Button {n}"
 msgstr "按键 {n}"
 
-#: m811/diagram.py:231
+#: m811/diagram.py:238
 msgid "left side (front to the left)"
 msgstr "左侧（前端朝左）"
 
-#: m811/diagram.py:231
+#: m811/diagram.py:238
 msgid "top view"
 msgstr "俯视图"
 
-#: m811/gui.py:59 m811/gui.py:997 m811/gui.py:1019
+#: m811/gui.py:60 m811/gui.py:1018 m811/gui.py:1048
 msgid "Cancel"
 msgstr "取消"
 
-#: m811/gui.py:62 m811/gui.py:208
+#: m811/gui.py:63 m811/gui.py:210
 msgid "Done"
 msgstr "完成"
 
-#: m811/gui.py:70 m811/gui.py:115
+#: m811/gui.py:72 m811/gui.py:117
 msgid "Record"
 msgstr "录制"
 
-#: m811/gui.py:73
+#: m811/gui.py:75
 msgid "Add click"
 msgstr "添加点击"
 
-#: m811/gui.py:79
+#: m811/gui.py:81
 msgid "Clear"
 msgstr "清除"
 
-#: m811/gui.py:87
+#: m811/gui.py:89
 msgid ""
 "Click Record and type: keys and the time between them are saved. Delays can "
 "be adjusted afterwards (in ms)."
@@ -488,98 +513,98 @@ msgstr ""
 "点击“录制”后开始输入：按键及其间隔时间都会被保存。延迟可在之后调整（单位为毫"
 "秒）。"
 
-#: m811/gui.py:92
+#: m811/gui.py:94
 msgid "No events yet"
 msgstr "暂无事件"
 
-#: m811/gui.py:115
+#: m811/gui.py:117
 msgid "Stop"
 msgstr "停止"
 
-#: m811/gui.py:167
+#: m811/gui.py:169
 msgid "Wait after this event (ms)"
 msgstr "此事件后等待（毫秒）"
 
-#: m811/gui.py:172
+#: m811/gui.py:174
 msgid "Remove"
 msgstr "移除"
 
-#: m811/gui.py:176
+#: m811/gui.py:178
 #, python-brace-format
 msgid "{n} of {max} events"
 msgstr "{n}/{max} 个事件"
 
-#: m811/gui.py:219
+#: m811/gui.py:225
 msgid "Fire key"
 msgstr "连发键"
 
-#: m811/gui.py:219
+#: m811/gui.py:225
 msgid "Keyboard key"
 msgstr "键盘按键"
 
-#: m811/gui.py:219
+#: m811/gui.py:225
 msgid "Mouse function"
 msgstr "鼠标功能"
 
-#: m811/gui.py:219
+#: m811/gui.py:225
 msgid "Multimedia"
 msgstr "多媒体"
 
-#: m811/gui.py:220 m811/gui.py:393
+#: m811/gui.py:226 m811/gui.py:399
 msgid "Macro"
 msgstr "宏"
 
-#: m811/gui.py:236
+#: m811/gui.py:242
 #, python-brace-format
 msgid "Keep: {what}"
 msgstr "保持：{what}"
 
-#: m811/gui.py:237
+#: m811/gui.py:243
 msgid "Type"
 msgstr "类型"
 
-#: m811/gui.py:240 m811/gui.py:254
+#: m811/gui.py:246 m811/gui.py:260
 msgid "Function"
 msgstr "功能"
 
-#: m811/gui.py:245
+#: m811/gui.py:251
 msgid "Key"
 msgstr "按键"
 
-#: m811/gui.py:248 m811/gui.py:375
+#: m811/gui.py:254 m811/gui.py:381
 msgid "Detect"
 msgstr "检测"
 
-#: m811/gui.py:249
+#: m811/gui.py:255
 msgid "Press the key on the keyboard"
 msgstr "请按下键盘上的按键"
 
-#: m811/gui.py:260
+#: m811/gui.py:266
 #, python-brace-format
 msgid "Hold {key}"
 msgstr "按住 {key}"
 
-#: m811/gui.py:267 m811/gui.py:596
+#: m811/gui.py:273 m811/gui.py:617
 msgid "Speed"
 msgstr "速度"
 
-#: m811/gui.py:268
+#: m811/gui.py:274
 msgid "Smaller is faster"
 msgstr "数值越小越快"
 
-#: m811/gui.py:272 m811/gui.py:285
+#: m811/gui.py:278 m811/gui.py:291
 msgid "Times"
 msgstr "次数"
 
-#: m811/gui.py:277
+#: m811/gui.py:283
 msgid "Edit macro…"
 msgstr "编辑宏…"
 
-#: m811/gui.py:281
+#: m811/gui.py:287
 msgid "When the button is pressed"
 msgstr "按下按键时"
 
-#: m811/gui.py:290
+#: m811/gui.py:296
 msgid ""
 "This button used the Windows multimedia format, which Linux ignores. When "
 "you finish, it is saved in a format that works on Linux."
@@ -587,261 +612,274 @@ msgstr ""
 "此按键使用了 Windows 多媒体格式，Linux 会忽略该格式。完成后，它将以可在 "
 "Linux 上使用的格式保存。"
 
-#: m811/gui.py:348
+#: m811/gui.py:354
 msgid "Press a key…"
 msgstr "请按下按键…"
 
-#: m811/gui.py:381
+#: m811/gui.py:387
 #, python-brace-format
 msgid "{n} events: {keys}"
 msgstr "{n} 个事件：{keys}"
 
-#: m811/gui.py:384
+#: m811/gui.py:390
 msgid ""
 "Saved on the mouse by another program; the content can't be read back. "
 "Record a new one to replace it."
 msgstr "由其他程序保存在鼠标中，内容无法读回。录制新宏以替换它。"
 
-#: m811/gui.py:387
+#: m811/gui.py:393
 msgid "Empty"
 msgstr "空"
 
-#: m811/gui.py:418
+#: m811/gui.py:424
 msgid "Record the macro first."
 msgstr "请先录制宏。"
 
-#: m811/gui.py:451
+#: m811/gui.py:459
 msgid "Reload from mouse"
 msgstr "从鼠标重新加载"
 
-#: m811/gui.py:452
+#: m811/gui.py:460
 msgid "Import profile…"
 msgstr "导入配置文件…"
 
-#: m811/gui.py:453
+#: m811/gui.py:461
 msgid "Export profile…"
 msgstr "导出配置文件…"
 
-#: m811/gui.py:454
+#: m811/gui.py:462
 msgid "Restore original settings"
 msgstr "恢复原始设置"
 
-#: m811/gui.py:455
+#: m811/gui.py:463
 msgid "Restore factory defaults"
 msgstr "恢复出厂设置"
 
-#: m811/gui.py:458
+#: m811/gui.py:466
 msgid "Automatic (system language)"
 msgstr "自动（系统语言）"
 
-#: m811/gui.py:461
+#: m811/gui.py:469
 msgid "Language"
 msgstr "语言"
 
-#: m811/gui.py:463
+#: m811/gui.py:471
+msgid "Low battery warning"
+msgstr "低电量提醒"
+
+#: m811/gui.py:474
 msgid "About"
 msgstr "关于"
 
-#: m811/gui.py:467
+#: m811/gui.py:478
 msgid "Convert"
 msgstr "转换"
 
-#: m811/gui.py:479
+#: m811/gui.py:490
 msgid "Apply"
 msgstr "应用"
 
-#: m811/gui.py:516
+#: m811/gui.py:537
 msgid ""
 "From 50 to 26000, in steps of 50. The mouse's DPI button cycles through the "
 "active levels."
 msgstr ""
 "范围 50 到 26000，步长 50。鼠标上的 DPI 按键会在已启用的档位间循环切换。"
 
-#: m811/gui.py:519
+#: m811/gui.py:540
 msgid "Active levels"
 msgstr "已启用的档位"
 
-#: m811/gui.py:525
+#: m811/gui.py:546
 #, python-brace-format
 msgid "Level {n}"
 msgstr "档位 {n}"
 
-#: m811/gui.py:528
+#: m811/gui.py:549
 msgid "Light color for this level"
 msgstr "此档位的灯光颜色"
 
-#: m811/gui.py:535
+#: m811/gui.py:556
 msgid "Report rate"
 msgstr "回报率"
 
-#: m811/gui.py:536
+#: m811/gui.py:557
 msgid "Polling rate"
 msgstr "轮询率"
 
-#: m811/gui.py:540
+#: m811/gui.py:561
 msgid "Performance"
 msgstr "性能"
 
-#: m811/gui.py:544
+#: m811/gui.py:565
 msgid ""
 "Click a number to edit that button. The numbering is the same as Redragon's."
 msgstr "点击数字以编辑对应按键。编号与 Redragon 官方一致。"
 
-#: m811/gui.py:552 m811/gui.py:583
+#: m811/gui.py:573 m811/gui.py:604
 msgid "Buttons"
 msgstr "按键"
 
-#: m811/gui.py:553
+#: m811/gui.py:574
 msgid ""
 "Press a button on the mouse to find it in the list (left and right clicks "
 "are ignored)."
 msgstr "按下鼠标上的按键即可在列表中找到它（左键和右键单击会被忽略）。"
 
-#: m811/gui.py:568
+#: m811/gui.py:589
 msgid "Other memory positions"
 msgstr "其他内存位置"
 
-#: m811/gui.py:569
+#: m811/gui.py:590
 msgid ""
 "No known physical button (position 8 is the official software's 16th button)"
 msgstr "没有已知的物理按键（位置 8 是官方软件中的第 16 个按键）"
 
-#: m811/gui.py:573
+#: m811/gui.py:594
 #, python-brace-format
 msgid "Memory position {n}"
 msgstr "内存位置 {n}"
 
-#: m811/gui.py:587 m811/gui.py:605
+#: m811/gui.py:608 m811/gui.py:626
 msgid "Lighting"
 msgstr "灯光"
 
-#: m811/gui.py:588
+#: m811/gui.py:609
 msgid "Effect"
 msgstr "效果"
 
-#: m811/gui.py:593
+#: m811/gui.py:614
 msgid "Brightness"
 msgstr "亮度"
 
-#: m811/gui.py:598
+#: m811/gui.py:619
 msgid "Color"
 msgstr "颜色"
 
-#: m811/gui.py:608
+#: m811/gui.py:629
 msgid "Mouse not found"
 msgstr "未找到鼠标"
 
-#: m811/gui.py:609
+#: m811/gui.py:630
 msgid "Try again"
 msgstr "重试"
 
-#: m811/gui.py:636
+#: m811/gui.py:657
 msgid ""
 "Wireless: the mouse doesn't send its button settings, so the last ones seen "
 "are shown."
 msgstr "无线模式：鼠标不会发送按键设置，此处显示上次读取的设置。"
 
-#: m811/gui.py:696
+#: m811/gui.py:717
 #, python-brace-format
 msgid "Battery {n}%"
 msgstr "电量 {n}%"
 
-#: m811/gui.py:698
+#: m811/gui.py:719
 msgid "Wireless"
 msgstr "无线"
 
-#: m811/gui.py:701
+#: m811/gui.py:722
 #, python-brace-format
 msgid "Firmware {version}"
 msgstr "固件 {version}"
 
-#: m811/gui.py:738
+#: m811/gui.py:759
 #, python-brace-format
 msgid "Macro: {keys}"
 msgstr "宏：{keys}"
 
-#: m811/gui.py:746
+#: m811/gui.py:767
 msgid "1 button uses the Windows multimedia format, which Linux ignores"
 msgstr "1 个按键使用了 Windows 多媒体格式，Linux 会忽略该格式"
 
-#: m811/gui.py:747
+#: m811/gui.py:768
 #, python-brace-format
 msgid "{n} buttons use the Windows multimedia format, which Linux ignores"
 msgstr "{n} 个按键使用了 Windows 多媒体格式，Linux 会忽略该格式"
 
-#: m811/gui.py:754
+#: m811/gui.py:775
 msgid "Converted. Click Apply to save it to the mouse"
 msgstr "已转换。点击“应用”以保存到鼠标"
 
-#: m811/gui.py:895
+#: m811/gui.py:916
 #, python-brace-format
 msgid "{names} (same function)"
 msgstr "{names}（功能相同）"
 
-#: m811/gui.py:910
+#: m811/gui.py:931
 #, python-brace-format
 msgid "Error while saving: {error}"
 msgstr "保存时出错：{error}"
 
-#: m811/gui.py:929
+#: m811/gui.py:950
 msgid "Saved, but the mouse returned different values"
 msgstr "已保存，但鼠标返回的值不同"
 
-#: m811/gui.py:942
+#: m811/gui.py:963
 msgid "Settings applied"
 msgstr "设置已应用"
 
-#: m811/gui.py:946
+#: m811/gui.py:967
 msgid "M811 profile (*.json)"
 msgstr "M811 配置文件 (*.json)"
 
-#: m811/gui.py:952
+#: m811/gui.py:973
 msgid "m811-profile"
 msgstr "m811-profile"
 
-#: m811/gui.py:962
+#: m811/gui.py:983
 msgid "Connect the cable once so the app can read the buttons first"
 msgstr "请先连接一次数据线，以便应用读取按键"
 
-#: m811/gui.py:974
+#: m811/gui.py:995
 msgid "Profile exported"
 msgstr "配置文件已导出"
 
-#: m811/gui.py:975
+#: m811/gui.py:996
 msgid "Export profile"
 msgstr "导出配置文件"
 
-#: m811/gui.py:990
+#: m811/gui.py:1011
 msgid "Profile loaded. Click Apply to save it to the mouse"
 msgstr "配置文件已加载。点击“应用”以保存到鼠标"
 
-#: m811/gui.py:991
+#: m811/gui.py:1012
 msgid "Import profile"
 msgstr "导入配置文件"
 
-#: m811/gui.py:994
+#: m811/gui.py:1015
 msgid "Restore original settings?"
 msgstr "恢复原始设置？"
 
-#: m811/gui.py:995
+#: m811/gui.py:1016
 msgid ""
 "Saves to the mouse the settings it had the first time this program was "
 "opened."
 msgstr "将本程序首次打开时鼠标的设置写回鼠标。"
 
-#: m811/gui.py:998 m811/gui.py:1020
+#: m811/gui.py:1019 m811/gui.py:1049
 msgid "Restore"
 msgstr "恢复"
 
-#: m811/gui.py:1009
+#: m811/gui.py:1030
 msgid "Original settings restored"
 msgstr "已恢复原始设置"
 
-#: m811/gui.py:1014
+#: m811/gui.py:1038
+#, python-brace-format
+msgid "You'll be notified at {low}% and {critical}% (wireless)"
+msgstr "将在 {low}% 和 {critical}% 时提醒（无线）"
+
+#: m811/gui.py:1040
+msgid "Low battery warning turned off"
+msgstr "已关闭低电量提醒"
+
+#: m811/gui.py:1043
 msgid "Restore factory defaults?"
 msgstr "恢复出厂设置？"
 
-#: m811/gui.py:1015
+#: m811/gui.py:1044
 msgid ""
 "DPI 1000/2000/4000/8000/26000, 1000 Hz, colorful lighting, side buttons 1–8 "
 "as the number keys and the buttons behind the wheel as DPI +/−. Your button "
@@ -850,7 +888,7 @@ msgstr ""
 "DPI 1000/2000/4000/8000/26000，1000 Hz，彩色灯效，侧键 1–8 为数字键，滚轮后的"
 "按键为 DPI +/−。当前按键设置将丢失；如需保留，请先导出配置文件。"
 
-#: m811/gui.py:1051
+#: m811/gui.py:1080
 msgid ""
 "Native configurator for the Redragon M811 Aatrox mouse (258a:002e). "
 "Independent project, not affiliated with Redragon."
@@ -858,7 +896,7 @@ msgstr ""
 "Redragon M811 Aatrox 鼠标（258a:002e）的原生配置工具。独立项目，与 Redragon "
 "无关。"
 
-#: m811/gui.py:1054
+#: m811/gui.py:1083
 msgid "translator-credits"
 msgstr ""
 

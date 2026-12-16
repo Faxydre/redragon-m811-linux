@@ -2,6 +2,7 @@ PREFIX ?= /usr
 DESTDIR ?=
 LIBDIR = $(PREFIX)/share/redragon-m811
 UDEVDIR ?= $(PREFIX)/lib/udev/rules.d
+USERUNITDIR ?= $(PREFIX)/lib/systemd/user
 APPID = io.github.rhayannss.RedragonM811
 
 .PHONY: install uninstall run test i18n-update i18n-check
@@ -11,21 +12,26 @@ install:
 	install -m644 m811/*.py $(DESTDIR)$(LIBDIR)/m811/
 	install -d $(DESTDIR)$(LIBDIR)/m811/locale
 	install -m644 m811/locale/*.po $(DESTDIR)$(LIBDIR)/m811/locale/
-	for b in redragon-m811 m811ctl; do \
+	for b in redragon-m811 m811ctl m811-battery; do \
 	  sed 's|@LIBDIR@|$(LIBDIR)|' bin/$$b > $$b.tmp; \
 	  install -Dm755 $$b.tmp $(DESTDIR)$(PREFIX)/bin/$$b; rm -f $$b.tmp; \
 	done
 	install -Dm644 data/60-redragon-m811.rules $(DESTDIR)$(UDEVDIR)/60-redragon-m811.rules
 	install -Dm644 data/$(APPID).desktop $(DESTDIR)$(PREFIX)/share/applications/$(APPID).desktop
 	install -Dm644 data/$(APPID).svg $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/$(APPID).svg
+	sed 's|/usr/bin|$(PREFIX)/bin|' data/redragon-m811-battery.service > battery.tmp; \
+	  install -Dm644 battery.tmp $(DESTDIR)$(USERUNITDIR)/redragon-m811-battery.service; rm -f battery.tmp
 	@if [ -z "$(DESTDIR)" ]; then \
 	  udevadm control --reload-rules && udevadm trigger --subsystem-match=hidraw || true; \
+	  systemctl --global enable redragon-m811-battery.service 2>/dev/null || true; \
 	  echo "Instalado. Se o mouse não aparecer, desconecte e reconecte o receptor."; \
 	fi
 
 uninstall:
 	rm -rf $(DESTDIR)$(LIBDIR)
-	rm -f $(DESTDIR)$(PREFIX)/bin/redragon-m811 $(DESTDIR)$(PREFIX)/bin/m811ctl
+	-systemctl --global disable redragon-m811-battery.service 2>/dev/null
+	rm -f $(DESTDIR)$(PREFIX)/bin/redragon-m811 $(DESTDIR)$(PREFIX)/bin/m811ctl $(DESTDIR)$(PREFIX)/bin/m811-battery
+	rm -f $(DESTDIR)$(USERUNITDIR)/redragon-m811-battery.service
 	rm -f $(DESTDIR)$(UDEVDIR)/60-redragon-m811.rules
 	rm -f $(DESTDIR)$(PREFIX)/share/applications/$(APPID).desktop
 	rm -f $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/$(APPID).svg

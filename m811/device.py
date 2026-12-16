@@ -7,6 +7,7 @@ Protocolo descoberto gravando o configurador oficial (ver docs/PROTOCOLO.md):
 import fcntl
 import glob
 import os
+import contextlib
 import time
 
 from .i18n import _
@@ -96,9 +97,27 @@ def find_hidraw():
                            "Is the receiver or cable connected?"))
 
 
+def _lock_path():
+    base = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"
+    return os.path.join(base, f"redragon-m811-{os.getuid()}.lock")
+
+
+def exclusive(method):
+    """Uma sequência de comandos por vez entre os programas deste projeto (app, linha de
+    comando e serviço da bateria): um comando no meio de outra leitura estraga a resposta."""
+    def wrapper(self, *args, **kwargs):
+        with self.locked():
+            return method(self, *args, **kwargs)
+    wrapper.__name__ = method.__name__
+    wrapper.__doc__ = method.__doc__
+    return wrapper
+
+
 class Mouse:
     def __init__(self, path=None):
         self.fd = None
+        self._lock_fd = None
+        self._lock_depth = 0
         if path is None:
             path, self.pid = find_hidraw()
         else:
@@ -111,7 +130,24 @@ class Mouse:
                 _("No permission to access {path}. Install the udev rule "
                   "(60-redragon-m811.rules) and reconnect the receiver.").format(path=path)) from e
 
+    @contextlib.contextmanager
+    def locked(self):
+        if self._lock_depth == 0:
+            if self._lock_fd is None:
+                self._lock_fd = os.open(_lock_path(), os.O_RDWR | os.O_CREAT, 0o600)
+            fcntl.flock(self._lock_fd, fcntl.LOCK_EX)
+        self._lock_depth += 1
+        try:
+            yield
+        finally:
+            self._lock_depth -= 1
+            if self._lock_depth == 0:
+                fcntl.flock(self._lock_fd, fcntl.LOCK_UN)
+
     def close(self):
+        if self._lock_fd is not None:
+            os.close(self._lock_fd)
+            self._lock_fd = None
         if self.fd is not None:
             os.close(self.fd)
             self.fd = None
@@ -137,11 +173,13 @@ class Mouse:
         self._set(bytes([REPORT_CMD, cmd, 0, 0, 0, 0, 0, 0]))
         time.sleep(PAUSE)
 
+    @exclusive
     def query(self, cmd):
         """Comando curto que responde no próprio report 0x05."""
         self.command(cmd)
         return self._get(REPORT_CMD, 8)
 
+    @exclusive
     def read_block(self, cmd):
         self.command(cmd)
         data = self._get(REPORT_DATA, DATA_SIZE)
@@ -149,6 +187,7 @@ class Mouse:
             raise IOError(f"Resposta inesperada ao ler bloco {cmd:#04x}: {data[:8].hex(' ')}")
         return data
 
+    @exclusive
     def write_block(self, cmd, block, length):
         buf = bytearray(DATA_SIZE)
         buf[:len(block)] = block
@@ -196,6 +235,7 @@ class Mouse:
     def read_buttons(self):
         return self._read_config_block(CMD_BUTTONS)
 
+    @exclusive
     def write_macro(self, report):
         """Grava uma macro (pacote completo de 520 bytes montado por macro.Macro.report)."""
         if len(report) != DATA_SIZE or report[:3] != bytes([REPORT_DATA, CMD_MACRO, 0x02]):
@@ -215,6 +255,7 @@ class Mouse:
                 raise
             return None
 
+    @exclusive
     def write_config(self, general, buttons, macros=None):
         """Grava tudo na mesma ordem que o programa oficial (Apply):
         bloco geral, macros e por fim o bloco de botões que aponta para elas.

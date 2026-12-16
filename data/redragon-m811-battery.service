@@ -1,0 +1,13 @@
+[Unit]
+Description=Aviso de bateria baixa do mouse Redragon M811
+Documentation=https://github.com/rhayannss/redragon-m811-linux
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/m811-battery
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=graphical-session.target
