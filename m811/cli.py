@@ -2,7 +2,7 @@
 import argparse
 import sys
 
-from . import factory, i18n, profile
+from . import factory, i18n, layout, profile
 from .config import (LAYOUT, LED_MODES, LEVEL_MAX, PALETTE_NAMES, POLLING, SLOT_TO_NUMBER,
                      Buttons, General)
 from .device import DeviceNotFound, Mouse
@@ -49,6 +49,7 @@ def cmd_info(args):
         return
     if m.wireless:
         print(_("(buttons: last settings seen; the mouse doesn't send them wirelessly)"))
+    layout.refresh()
     print(_("Buttons (Redragon numbering):"))
     for num, slot, where in LAYOUT:
         print(f"  {num:2d} {_(where):<28} {b[slot].describe()}")

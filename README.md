@@ -68,6 +68,8 @@ Interface em GTK4/libadwaita e uma linha de comando (`m811ctl`).
 - **Botões** (numeração da Redragon, com ilustração do mouse): funções do mouse (inclusive DPI +/−/loop, clique triplo, liga/desliga a luz e
   desativar), Fire key (tiro rápido), teclas do teclado
   com Ctrl/Shift/Alt/Super e teclas multimídia (volume, play/pausa, faixas, navegador…)
+- **Layout do teclado**: os nomes das teclas seguem o layout em uso (AZERTY, QWERTZ…), detectado
+  sozinho
 - **Macros**: grave teclas e cliques com o tempo entre eles, ajuste os atrasos e escolha se a
   macro roda N vezes, enquanto o botão estiver apertado ou até apertar outro botão
 - **Sem fio e com cabo**: troca sozinho entre os dois e mostra a bateria no rodapé

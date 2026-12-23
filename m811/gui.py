@@ -9,7 +9,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
-from . import __version__, battery, factory, i18n, macro as macros_mod, profile  # noqa: E402
+from . import __version__, battery, factory, i18n, layout, macro as macros_mod, profile  # noqa: E402
 from .config import (BINDABLE_KEYS, DPI_STEPS, FIRE_SPEED, FIRE_TIMES, SPECIAL, T_FIRE, THREE_CLICK, LAYOUT, LED_MODES, LEVEL_MAX,  # noqa: E402
                      MAX_DPI_LEVELS, MEDIA, MEDIA_NAMES, MODIFIERS, MOUSE_FUNCS,
                      NUMBER_TO_SLOT, PALETTE_NAMES, POLLING, SLOT_TO_NUMBER, T_KEY, T_MACRO,
@@ -527,8 +527,10 @@ class Window(Adw.ApplicationWindow):
         self.device_buttons = None
         self.prev_mouse_mask = 0
         self.prev_report = {}
+        layout.refresh()
         self._build_pages()
         self.load()
+        self.connect("notify::is-active", self._on_active)
         self.connect("close-request", self._on_close)
 
     # ---------------------------------------------------------- páginas
@@ -770,6 +772,11 @@ class Window(Adw.ApplicationWindow):
             _("{n} buttons use the Windows multimedia format, which Linux ignores").format(n=n))
         self.banner.set_revealed(n > 0)
 
+    def _on_active(self, *_a):
+        # o layout do teclado pode ter mudado enquanto outra janela estava em uso
+        if self.is_active() and layout.refresh() and self.buttons:
+            self._refresh_buttons()
+
     def on_convert_media(self):
         slots = self.buttons.convert_windows_media()
         self._refresh_buttons()
@@ -811,6 +818,8 @@ class Window(Adw.ApplicationWindow):
                 self.pending_macros[idx] = new_macro
                 binding = Binding.macro(idx, binding.raw[2], binding.raw[3])
             self.buttons[i] = binding
+            self._refresh_buttons()
+        if layout.refresh():
             self._refresh_buttons()
         binding = self.buttons[i]
         ButtonDialog(self.button_titles[i], binding, self._macro_for(binding), done).present(self)

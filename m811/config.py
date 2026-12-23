@@ -276,7 +276,13 @@ for _i in range(12):
 BINDABLE_KEYS = [c for c in sorted(HID_KEYS) if c < 0xE0]
 
 
+# {código: nome} no layout de teclado em uso, preenchido por layout.refresh()
+LAYOUT_NAMES = {}
+
+
 def key_name(code):
+    if code in LAYOUT_NAMES:
+        return LAYOUT_NAMES[code]
     return _(HID_KEYS.get(code, "")) or _("key {code}").format(code=f"0x{code:02x}")
 
 
