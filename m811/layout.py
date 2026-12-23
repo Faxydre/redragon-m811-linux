@@ -1,9 +1,9 @@
-"""Nomes das teclas conforme o layout de teclado em uso (AZERTY, QWERTZ, Dvorak…).
+"""Key names for the keyboard layout in use (AZERTY, QWERTZ, Dvorak…).
 
-O mouse guarda a POSIÇÃO da tecla (código HID), e o sistema a converte pelo layout ativo:
-a posição do "Z" no QWERTY digita "W" no AZERTY. Aqui o app pergunta ao GDK o que cada
-posição digita e mostra esse nome. Só os nomes mudam; os bytes gravados são os mesmos.
-Sem tela, sem GTK ou com um alfabeto não latino, ficam os nomes do QWERTY americano.
+The mouse stores the key POSITION (HID code), and the system converts it with the active
+layout: the "Z" position on QWERTY types "W" on AZERTY. Here the app asks GDK what each
+position types and shows that name. Only the names change; the bytes written are the same.
+Without a display, without GTK or with a non-Latin alphabet, the US QWERTY names are kept.
 """
 import ctypes
 import ctypes.util
@@ -11,7 +11,7 @@ import ctypes.util
 from . import config
 from .keymap import EVDEV_TO_HID
 
-# posições que digitam caracteres e mudam de layout para layout (fora o teclado numérico)
+# positions that type characters and vary between layouts (numeric keypad aside)
 CHAR_CODES = [*range(0x04, 0x28), *range(0x2D, 0x32), *range(0x33, 0x39), 0x64, 0x87]
 HID_TO_EVDEV = {hid: ev for ev, hid in EVDEV_TO_HID.items()}
 
@@ -22,26 +22,26 @@ DEAD = {"dead_circumflex": "^", "dead_diaeresis": "¨", "dead_grave": "`", "dead
 
 
 def label(base, shifted):
-    """Nome de uma tecla a partir do que ela digita sem e com Shift ("" se nada)."""
+    """Name of a key from what it types without and with Shift ("" if nothing)."""
     if base and base != shifted and base.upper() == shifted:
-        return shifted              # letra: "a" -> "A"
+        return shifted              # letter: "a" -> "A"
     if shifted.isdigit() and not base.isdigit():
         return f"{base} / {shifted}" if base else shifted   # AZERTY: "& / 1"
     return base
 
 
 def names(char):
-    """{código HID: nome} para um layout; char(evdev, shift) devolve o que a tecla digita."""
+    """{HID code: name} for a layout; char(evdev, shift) returns what the key types."""
     found = {}
     for code in CHAR_CODES:
         ev = HID_TO_EVDEV[code]
         text = label(char(ev, False), char(ev, True))
         if text:
             found[code] = text
-    # alfabeto não latino (russo, grego…): os atalhos continuam conhecidos pelo QWERTY
+    # non-Latin alphabet (Russian, Greek…): shortcuts are still known by their QWERTY names
     if sum(len(t) == 1 and "A" <= t <= "Z" for t in found.values()) < 20:
         return {}
-    # tecla extra que repete outra posição: fica com o nome próprio, que a distingue
+    # extra key that repeats another position: keep its own name, which tells it apart
     for code in (0x64, 0x87):
         if found.get(code) in [t for c, t in found.items() if c != code]:
             del found[code]
@@ -53,7 +53,7 @@ class _XkbState(ctypes.Structure):
 
 
 def _x11_group():
-    """Layout ativo no X11, que o GTK 4 não informa."""
+    """Active layout on X11, which GTK 4 doesn't report."""
     x = ctypes.CDLL(ctypes.util.find_library("X11") or "libX11.so.6")
     x.XOpenDisplay.restype = ctypes.c_void_p
     x.XOpenDisplay.argtypes = [ctypes.c_char_p]
@@ -77,7 +77,7 @@ def _active_group(display):
             return 0
     seat = display.get_default_seat()
     keyboard = seat.get_keyboard() if seat else None
-    # propriedade do GTK 4.18+; antes disso vale o primeiro layout
+    # GTK 4.18+ property; before that, assume the first layout
     if keyboard and keyboard.find_property("active-layout-index"):
         return max(0, keyboard.get_property("active-layout-index"))
     return 0
@@ -111,7 +111,7 @@ def _detect():
 
 
 def refresh():
-    """Atualiza os nomes usados por config.key_name; True se mudaram."""
+    """Updates the names used by config.key_name; True if they changed."""
     new = _detect()
     changed = new != config.LAYOUT_NAMES
     config.LAYOUT_NAMES = new

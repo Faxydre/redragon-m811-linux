@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Ferramenta de tradução.
+"""Translation tool.
 
-  tools/i18n.py extract     gera m811/locale/redragon-m811.pot com os textos do código
-  tools/i18n.py update      extrai e atualiza todos os .po (mantém o que já foi traduzido)
-  tools/i18n.py new <code>  cria m811/locale/<code>.po a partir do .pot (ex.: nl, pt_PT)
-  tools/i18n.py check       mostra quanto de cada idioma está traduzido
+  tools/i18n.py extract     generates m811/locale/redragon-m811.pot from the strings in the code
+  tools/i18n.py update      extracts and updates every .po (keeps what is already translated)
+  tools/i18n.py new <code>  creates m811/locale/<code>.po from the .pot (e.g. nl, pt_PT)
+  tools/i18n.py check       shows how much of each language is translated
   tools/i18n.py check --strict
-                            também falha se faltar tradução ou se um {campo} não bater
-                            (usado nos testes automáticos do GitHub)
+                            also fails if a translation is missing or a {field} does not match
+                            (used by the automated tests on GitHub)
 
-Precisa do gettext (xgettext, msgmerge, msginit/msgfmt). Veja docs/TRADUZIR.md.
+Needs gettext (xgettext, msgmerge, msginit/msgfmt). See docs/TRANSLATING.md.
 """
 import glob
 import os
@@ -29,7 +29,7 @@ def extract():
                     "--package-name=redragon-m811-linux", "--msgid-bugs-address="
                     "https://github.com/rhayannss/redragon-m811-linux/issues",
                     "-o", POT, *sources], cwd=ROOT, check=True)
-    print("gerado", os.path.relpath(POT, ROOT))
+    print("generated", os.path.relpath(POT, ROOT))
 
 
 def update():
@@ -37,23 +37,23 @@ def update():
     for po in sorted(glob.glob(os.path.join(LOCALE, "*.po"))):
         subprocess.run(["msgmerge", "--quiet", "--update", "--backup=none", "--no-fuzzy-matching",
                         po, POT], check=True)
-        print("atualizado", os.path.relpath(po, ROOT))
+        print("updated", os.path.relpath(po, ROOT))
 
 
 def new(code):
     po = os.path.join(LOCALE, code + ".po")
     if os.path.exists(po):
-        sys.exit(f"{po} já existe")
+        sys.exit(f"{po} already exists")
     subprocess.run(["msginit", "--no-translator", "--no-wrap", f"--locale={code}.UTF-8",
                     "-i", POT, "-o", po], check=True)
-    print("criado", os.path.relpath(po, ROOT), "— agora é só preencher os msgstr")
+    print("created", os.path.relpath(po, ROOT), "— now fill in the msgstr entries")
 
 
-IGNORE = {"translator-credits"}   # preenchido por quem traduz; pode ficar vazio
+IGNORE = {"translator-credits"}   # filled in by the translator; may stay empty
 
 
 def _msgids(path):
-    """msgids de um .po/.pot (sem o cabeçalho)."""
+    """msgids of a .po/.pot file (without the header)."""
     sys.path.insert(0, ROOT)
     from m811.i18n import _unquote
     ids = []
@@ -92,13 +92,13 @@ def check(strict=False):
         catalog = parse_po(po)
         for msgid in wanted:
             if msgid not in catalog:
-                print(f"  {name}: sem tradução: {msgid!r}")
+                print(f"  {name}: missing translation: {msgid!r}")
                 errors += 1
             elif sorted(fields.findall(msgid)) != sorted(fields.findall(catalog[msgid])):
-                print(f"  {name}: campos diferentes em {msgid!r} -> {catalog[msgid]!r}")
+                print(f"  {name}: different fields in {msgid!r} -> {catalog[msgid]!r}")
                 errors += 1
     if errors:
-        sys.exit(f"{errors} problema(s) nas traduções")
+        sys.exit(f"{errors} problem(s) in the translations")
     print("OK")
 
 if __name__ == "__main__":

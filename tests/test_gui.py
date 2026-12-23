@@ -1,4 +1,4 @@
-"""Teste de fumaça da interface: os diálogos abrem para todo tipo de botão."""
+"""Interface smoke test: the dialogs open for every kind of button."""
 import os
 import unittest
 
@@ -11,14 +11,14 @@ try:
 except (ImportError, ValueError):
     HAVE_GTK = False
 
-# nos testes automáticos do GitHub este teste não pode ser pulado sem aviso
+# in the automated tests on GitHub this test must not be skipped silently
 if os.environ.get("M811_REQUIRE_GUI") and not HAVE_GTK:
-    raise RuntimeError("M811_REQUIRE_GUI: GTK 4/libadwaita ou a tela não estão disponíveis")
+    raise RuntimeError("M811_REQUIRE_GUI: GTK 4/libadwaita or the display are not available")
 
 
-@unittest.skipUnless(HAVE_GTK, "precisa de GTK 4 e de uma tela")
-class TestDialogos(unittest.TestCase):
-    def test_dialogos(self):
+@unittest.skipUnless(HAVE_GTK, "needs GTK 4 and a display")
+class TestDialogs(unittest.TestCase):
+    def test_dialogs(self):
         Adw.init()
         from m811 import factory, gui
         from m811.config import Binding, Buttons

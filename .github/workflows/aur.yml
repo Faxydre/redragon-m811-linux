@@ -1,8 +1,8 @@
 name: AUR
 
-# Quando uma versão é publicada no GitHub, atualiza o pacote redragon-m811-linux no AUR
-# (pkgver + sha256), testa o pacote e devolve o PKGBUILD atualizado para a main.
-# Para refazer uma versão: Actions → AUR → Run workflow (tag, ex.: v0.5.4).
+# When a release is published on GitHub, updates the redragon-m811-linux package on the AUR
+# (pkgver + sha256), tests the package and commits the updated PKGBUILD back to main.
+# To redo a release: Actions → AUR → Run workflow (tag, e.g. v0.5.4).
 
 on:
   release:
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag da versão (ex.: v0.5.4)"
+        description: "Release tag (e.g. v0.5.4)"
         required: true
 
 permissions:
@@ -26,7 +26,7 @@ jobs:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
       REPO_URL: https://github.com/${{ github.repository }}
     steps:
-      - name: Dependências
+      - name: Dependencies
         run: >
           pacman -Syu --noconfirm --needed base-devel git openssh
           python python-gobject gtk4 libadwaita
@@ -35,12 +35,12 @@ jobs:
         with:
           ref: main
 
-      - name: Versão
+      - name: Version
         run: |
-          case "$TAG" in v[0-9]*) ;; *) echo "tag inválida: $TAG"; exit 1;; esac
+          case "$TAG" in v[0-9]*) ;; *) echo "invalid tag: $TAG"; exit 1;; esac
           echo "VER=${TAG#v}" >> "$GITHUB_ENV"
 
-      - name: Arquivo da versão e sha256 (espera o GitHub gerar um arquivo estável)
+      - name: Release archive and sha256 (waits for GitHub to generate a stable archive)
         run: |
           url="$REPO_URL/archive/refs/tags/$TAG.tar.gz"
           for i in $(seq 1 20); do
@@ -53,22 +53,22 @@ jobs:
             fi
             sleep 15
           done
-          echo "o arquivo $url não ficou estável"; exit 1
+          echo "the archive $url did not become stable"; exit 1
 
-      - name: Atualiza o PKGBUILD
+      - name: Update the PKGBUILD
         run: |
           sed -i -e "s/^pkgver=.*/pkgver=$VER/" -e "s/^pkgrel=.*/pkgrel=1/" \
                  -e "s/^sha256sums=.*/sha256sums=('$SHA')/" packaging/arch/PKGBUILD
           grep -E '^(pkgver|pkgrel|sha256sums)=' packaging/arch/PKGBUILD
 
-      - name: Testa o pacote e gera o .SRCINFO
+      - name: Test the package and generate .SRCINFO
         run: |
           useradd -m builder
           mkdir /tmp/pkg && cp packaging/arch/PKGBUILD /tmp/pkg/ && chown -R builder /tmp/pkg
           su builder -c "cd /tmp/pkg && makepkg -f && makepkg --printsrcinfo > .SRCINFO"
           cat /tmp/pkg/.SRCINFO
 
-      - name: Envia ao AUR
+      - name: Push to the AUR
         env:
           AUR_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
         run: |
@@ -83,22 +83,22 @@ jobs:
           git config user.email rhayannss@users.noreply.github.com
           git add PKGBUILD .SRCINFO
           if git diff --cached --quiet; then
-            echo "O AUR já está na versão $VER"
+            echo "The AUR is already at version $VER"
           else
             git commit -m "Update to $VER"
             git push origin master
           fi
           rm -rf /tmp/ssh
 
-      - name: Devolve o PKGBUILD atualizado para a main
+      - name: Commit the updated PKGBUILD back to main
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add packaging/arch/PKGBUILD
           if git diff --cached --quiet; then
-            echo "PKGBUILD da main já está na versão $VER"
+            echo "The PKGBUILD on main is already at version $VER"
           else
-            git commit -m "PKGBUILD: v$VER (atualizado pelo workflow do AUR)"
+            git commit -m "PKGBUILD: v$VER (updated by the AUR workflow)"
             git push origin HEAD:main
           fi

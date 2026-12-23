@@ -1,12 +1,12 @@
-"""Traduções.
+"""Translations.
 
-O texto-fonte do app é em inglês. Cada idioma é um arquivo gettext `.po` em
-m811/locale/<código>.po (ex.: pt_BR.po, es.po). O arquivo é lido direto, sem
-compilar, então adicionar um idioma é só copiar m811/locale/redragon-m811.pot
-para <código>.po, traduzir e pronto — veja docs/TRADUZIR.md.
+The app's source text is in English. Each language is a gettext `.po` file in
+m811/locale/<code>.po (e.g. pt_BR.po, es.po). The file is read directly, without
+compiling, so to add a language just copy m811/locale/redragon-m811.pot to
+<code>.po and translate it — see docs/TRANSLATING.md.
 
-O idioma vem da configuração do app (menu → Idioma) ou, se for "automático",
-das variáveis LANGUAGE / LC_ALL / LC_MESSAGES / LANG do sistema.
+The language comes from the app settings (menu → Language) or, if "automatic",
+from the system's LANGUAGE / LC_ALL / LC_MESSAGES / LANG variables.
 """
 import ast
 import json
@@ -18,15 +18,15 @@ _catalog = {}
 current = "en"
 
 
-# ------------------------------------------------------------------ leitura .po
+# ------------------------------------------------------------------ .po reading
 def _unquote(s):
     return ast.literal_eval(s) if s.startswith('"') else ""
 
 
 def parse_po(path):
-    """Lê um .po e devolve {msgid: msgstr}. Ignora entradas vazias e marcadas 'fuzzy'.
+    """Reads a .po and returns {msgid: msgstr}. Skips empty entries and those marked 'fuzzy'.
 
-    No formato .po as entradas são separadas por linha em branco.
+    In the .po format, entries are separated by a blank line.
     """
     with open(path, encoding="utf-8") as f:
         blocks = f.read().replace("\r\n", "\n").split("\n\n")
@@ -52,16 +52,16 @@ def parse_po(path):
     return catalog
 
 
-# ------------------------------------------------------------------ idiomas
+# ------------------------------------------------------------------ languages
 def available():
-    """Códigos de idioma disponíveis (inclui 'en', o texto-fonte)."""
+    """Available language codes (includes 'en', the source text)."""
     langs = {"en"}
     if os.path.isdir(LOCALE_DIR):
         langs.update(f[:-3] for f in os.listdir(LOCALE_DIR) if f.endswith(".po"))
     return sorted(langs)
 
 
-# nome de cada idioma escrito no próprio idioma (para o menu)
+# name of each language written in that language (for the menu)
 NATIVE_NAMES = {
     "en": "English", "pt_BR": "Português (Brasil)", "es": "Español", "fr": "Français",
     "de": "Deutsch", "it": "Italiano", "ru": "Русский", "zh_CN": "简体中文", "ja": "日本語",
@@ -85,7 +85,7 @@ def _system_languages():
 
 
 def match(code, langs=None):
-    """Melhor idioma disponível para um código como pt_BR, pt, es_MX."""
+    """Best available language for a code such as pt_BR, pt, es_MX."""
     langs = langs or available()
     if code in langs:
         return code
@@ -125,7 +125,7 @@ def save_language(code):
 
 
 def setup(language=None):
-    """Escolhe e carrega o idioma. language=None usa o salvo / o do sistema."""
+    """Chooses and loads the language. language=None uses the saved one / the system's."""
     global _catalog, current
     choice = language or saved_language()
     candidates = [choice] if choice and choice != "auto" else list(_system_languages())
@@ -145,5 +145,5 @@ def _(text):
 
 
 def N_(text):
-    """Marca um texto para tradução sem traduzir agora (listas fixas)."""
+    """Marks a text for translation without translating it now (fixed lists)."""
     return text

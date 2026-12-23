@@ -1,20 +1,20 @@
-"""Macros do M811.
+"""M811 macros.
 
-Formato (confirmado gravando o programa oficial e igual ao driver Sinowealth do libratbag):
+Format (confirmed by recording the official software, and same as libratbag's Sinowealth driver):
 
-  report 0x08, comando 0x30, 520 bytes:
-    08 30 02 00 00 00 00 00 <índice> 00 <qtd. de eventos> <eventos...>
-  cada evento tem 3 bytes:
-    <comando | bit 8 do atraso> <atraso em ms, 8 bits baixos> <código>
-    comando: 0x50 tecla apertada, 0xD0 tecla solta (código = uso HID do teclado)
-             0x10 botão apertado, 0x90 botão solto (código = máscara do botão)
-    o atraso é o tempo de espera DEPOIS do evento; 0 faz o mouse ignorar o evento.
+  report 0x08, command 0x30, 520 bytes:
+    08 30 02 00 00 00 00 00 <index> 00 <number of events> <events...>
+  each event has 3 bytes:
+    <command | delay bit 8> <delay in ms, low 8 bits> <code>
+    command: 0x50 key down, 0xD0 key up (code = keyboard HID usage)
+             0x10 button down, 0x90 button up (code = button mask)
+    the delay is the wait AFTER the event; 0 makes the mouse ignore the event.
 
-  no bloco de botões: 70 <índice> <modo> <opção>
-    modo 1 = repetir <opção> vezes, 2 = repetir até apertar outro botão,
-    4 = repetir enquanto o botão estiver pressionado.
+  in the button block: 70 <index> <mode> <option>
+    mode 1 = repeat <option> times, 2 = repeat until another button is pressed,
+    4 = repeat while the button is held.
 
-O mouse não permite ler as macros de volta, então o app guarda uma cópia local.
+The mouse doesn't allow reading macros back, so the app keeps a local copy.
 """
 import json
 import os
@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 from .i18n import N_, _
 
 MAX_EVENTS = 168
-MAX_DELAY = 511   # 9 bits (o programa oficial usa o bit baixo do comando)
+MAX_DELAY = 511   # 9 bits (the official software uses the command's low bit)
 MIN_DELAY = 1
 
 CMD_KEY_DOWN, CMD_KEY_UP = 0x50, 0xD0
@@ -42,10 +42,10 @@ MOUSE_BUTTONS = {0x01: N_("Left click"), 0x02: N_("Right click"), 0x04: N_("Midd
 
 @dataclass
 class Event:
-    down: bool          # apertado (True) ou solto (False)
-    code: int           # uso HID (tecla) ou máscara (botão do mouse)
-    delay: int = 20     # ms de espera depois do evento
-    mouse: bool = False  # True = botão do mouse, False = tecla
+    down: bool          # pressed (True) or released (False)
+    code: int           # HID usage (key) or mask (mouse button)
+    delay: int = 20     # ms to wait after the event
+    mouse: bool = False  # True = mouse button, False = key
 
     def encode(self):
         delay = max(MIN_DELAY, min(MAX_DELAY, int(self.delay)))
@@ -63,7 +63,7 @@ class Event:
             return Event(cmd == CMD_KEY_DOWN, b[2], delay, False)
         if cmd in (CMD_BTN_DOWN, CMD_BTN_UP):
             return Event(cmd == CMD_BTN_DOWN, b[2], delay, True)
-        raise ValueError(f"evento de macro desconhecido: {bytes(b).hex(' ')}")
+        raise ValueError(f"unknown macro event: {bytes(b).hex(' ')}")
 
     def label(self):
         from .config import HID_KEYS, key_name
@@ -94,7 +94,7 @@ class Macro:
             raise ValueError(_("A macro can have at most {n} events.").format(n=MAX_EVENTS))
 
     def report(self, index):
-        """Pacote de 520 bytes para gravar esta macro no índice dado."""
+        """520-byte packet that writes this macro at the given index."""
         self.validate()
         buf = bytearray(520)
         buf[0:3] = b"\x08\x30\x02"
@@ -124,14 +124,14 @@ class Macro:
         return Macro([Event.from_json(e) for e in d.get("events", [])], d.get("name", ""))
 
 
-# ------------------------------------------------------------ cópia local
+# ------------------------------------------------------------ local copy
 def _store_path():
     from .profile import state_dir
     return os.path.join(state_dir(), "macros.json")
 
 
 def load_store():
-    """{índice: Macro} das macros que este app gravou no mouse."""
+    """{index: Macro} of the macros this app has written to the mouse."""
     try:
         with open(_store_path()) as f:
             data = json.load(f)

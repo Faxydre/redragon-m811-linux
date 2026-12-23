@@ -1,8 +1,8 @@
-"""Acesso de baixo nível ao mouse via /dev/hidraw (feature reports).
+"""Low-level access to the mouse through /dev/hidraw (feature reports).
 
-Protocolo descoberto gravando o configurador oficial (ver docs/PROTOCOLO.md):
-  - comandos: feature report 0x05 (8 bytes)
-  - dados:    feature report 0x08 (até 520 bytes)
+Protocol found by recording the official configurator (see docs/PROTOCOL.md):
+  - commands: feature report 0x05 (8 bytes)
+  - data:     feature report 0x08 (up to 520 bytes)
 """
 import fcntl
 import glob
@@ -13,9 +13,9 @@ import time
 from .i18n import _
 
 VENDOR = 0x258A
-PID_WIRED, PID_WIRELESS = 0x002E, 0x002F   # M811 no cabo / pelo receptor 2.4G
+PID_WIRED, PID_WIRELESS = 0x002E, 0x002F   # M811 on the cable / through the 2.4G receiver
 PRODUCTS = (PID_WIRED, PID_WIRELESS)
-CONFIG_INTERFACE = 1         # a interface 0 é só o mouse; a 1 tem a configuração
+CONFIG_INTERFACE = 1         # interface 0 is just the mouse; 1 has the configuration
 
 REPORT_CMD = 0x05
 REPORT_DATA = 0x08
@@ -26,14 +26,14 @@ CMD_GENERAL = 0x11
 CMD_BUTTONS = 0x12
 CMD_MACRO = 0x30
 CMD_STATUS = 0x90
-# Pelo receptor sem fio os blocos usam outros comandos (capturado do programa oficial):
+# Through the wireless receiver the blocks use other commands (captured from the official software):
 WIRELESS_CMD = {CMD_GENERAL: 0x21, CMD_BUTTONS: 0x22}
 
-# Tamanho útil de cada bloco (vai no byte 3 ao gravar)
-GENERAL_LEN = 0x92   # 146 -> bloco de 154 bytes com o cabeçalho de 8
-BUTTONS_LEN = 0x50   # 80  -> bloco de 88 bytes (20 botões x 4)
+# Useful size of each block (goes in byte 3 when writing)
+GENERAL_LEN = 0x92   # 146 -> 154-byte block including the 8-byte header
+BUTTONS_LEN = 0x50   # 80  -> 88-byte block (20 buttons x 4)
 
-# Pausa entre comandos, igual à que o programa oficial usa (~40 ms)
+# Pause between commands, same as the official software (~40 ms)
 PAUSE = 0.045
 
 
@@ -54,7 +54,7 @@ class DeviceNotFound(Exception):
 
 
 def list_hidraw():
-    """Lista [(caminho, interface)] de todos os hidraw do mouse."""
+    """Lists [(path, interface)] for all of the mouse's hidraw devices."""
     found = []
     for path in sorted(glob.glob("/sys/class/hidraw/hidraw*")):
         try:
@@ -75,7 +75,7 @@ def list_hidraw():
 
 
 def find_hidraw():
-    """Devolve (caminho, pid) do hidraw da interface de configuração."""
+    """Returns (path, pid) of the configuration interface's hidraw device."""
     for path in sorted(glob.glob("/sys/class/hidraw/hidraw*")):
         try:
             with open(os.path.join(path, "device", "uevent")) as f:
@@ -103,8 +103,8 @@ def _lock_path():
 
 
 def exclusive(method):
-    """Uma sequência de comandos por vez entre os programas deste projeto (app, linha de
-    comando e serviço da bateria): um comando no meio de outra leitura estraga a resposta."""
+    """One command sequence at a time across this project's programs (app, command line
+    and battery service): a command in the middle of another read corrupts the reply."""
     def wrapper(self, *args, **kwargs):
         with self.locked():
             return method(self, *args, **kwargs)
@@ -175,7 +175,7 @@ class Mouse:
 
     @exclusive
     def query(self, cmd):
-        """Comando curto que responde no próprio report 0x05."""
+        """Short command answered in report 0x05 itself."""
         self.command(cmd)
         return self._get(REPORT_CMD, 8)
 
@@ -184,7 +184,7 @@ class Mouse:
         self.command(cmd)
         data = self._get(REPORT_DATA, DATA_SIZE)
         if len(data) < 2 or data[0] != REPORT_DATA or data[1] != cmd:
-            raise IOError(f"Resposta inesperada ao ler bloco {cmd:#04x}: {data[:8].hex(' ')}")
+            raise IOError(f"Unexpected reply while reading block {cmd:#04x}: {data[:8].hex(' ')}")
         return data
 
     @exclusive
@@ -195,7 +195,7 @@ class Mouse:
         self._set(buf)
         time.sleep(PAUSE)
 
-    # --- alto nível ----------------------------------------------------------
+    # --- high level ----------------------------------------------------------
     def firmware(self):
         r = self.query(CMD_FIRMWARE)
         return bytes(r[2:6]).decode("ascii", "replace").strip("\0")
@@ -208,10 +208,10 @@ class Mouse:
         return self.pid == PID_WIRELESS
 
     def battery(self):
-        """(sem_fio, nível em %) a partir do status 0x90.
+        """(wireless, level in %) from status 0x90.
 
-        Observado: no cabo `05 90 10 02`, sem fio `05 90 11 63` (0x63 = 99 %).
-        No cabo o nível não vem (o mouse está carregando): devolve None."""
+        Observed: `05 90 10 02` on the cable, `05 90 11 63` wireless (0x63 = 99%).
+        On the cable the level is not sent (the mouse is charging): returns None."""
         st = self.status()
         if len(st) < 4 or st[1] != CMD_STATUS:
             return None, None
@@ -223,8 +223,8 @@ class Mouse:
         return WIRELESS_CMD.get(cmd, cmd) if self.wireless else cmd
 
     def _read_config_block(self, cmd):
-        """Lê um bloco; sem fio usa o comando 0x2x e devolve o bloco com o cabeçalho
-        do cabo (08 11 / 08 12), para perfis e cópias serem iguais nos dois modos."""
+        """Reads a block; wireless uses command 0x2x and returns the block with the cable
+        header (08 11 / 08 12), so profiles and copies are the same in both modes."""
         data = bytearray(self.read_block(self._block_cmd(cmd)))
         data[1] = cmd
         return bytes(data)
@@ -237,17 +237,17 @@ class Mouse:
 
     @exclusive
     def write_macro(self, report):
-        """Grava uma macro (pacote completo de 520 bytes montado por macro.Macro.report)."""
+        """Writes a macro (full 520-byte packet built by macro.Macro.report)."""
         if len(report) != DATA_SIZE or report[:3] != bytes([REPORT_DATA, CMD_MACRO, 0x02]):
-            raise ValueError("pacote de macro inválido")
+            raise ValueError("invalid macro packet")
         self._set(report)
         time.sleep(PAUSE)
 
     def read_buttons_safe(self):
-        """Bloco de botões, ou None se não der para ler.
+        """Button block, or None if it can't be read.
 
-        (Antes de descobrir os comandos 0x21/0x22, a leitura sem fio falhava com EPIPE;
-        se acontecer de novo, quem chama usa a cópia guardada em profile.py.)"""
+        (Before commands 0x21/0x22 were found, wireless reads failed with EPIPE; if that
+        happens again, the caller uses the copy kept by profile.py.)"""
         try:
             return self.read_buttons()
         except OSError:
@@ -257,9 +257,9 @@ class Mouse:
 
     @exclusive
     def write_config(self, general, buttons, macros=None):
-        """Grava tudo na mesma ordem que o programa oficial (Apply):
-        bloco geral, macros e por fim o bloco de botões que aponta para elas.
-        macros: {índice: macro.Macro}. buttons=None grava só o bloco geral."""
+        """Writes everything in the same order as the official software (Apply):
+        general block, macros and finally the button block that points to them.
+        macros: {index: macro.Macro}. buttons=None writes only the general block."""
         self.write_block(self._block_cmd(CMD_GENERAL), general, GENERAL_LEN)
         if buttons is None:
             return

@@ -1,4 +1,4 @@
-"""m811ctl — linha de comando do configurador do Redragon Aatrox Pro (M811RGB-PRO)."""
+"""m811ctl — command line of the Redragon Aatrox Pro (M811RGB-PRO) configurator."""
 import argparse
 import sys
 
@@ -12,7 +12,7 @@ MODE_BY_NAME = {"streaming": 1, "steady": 2, "breathing": 3}
 
 
 def _open(need_buttons=True):
-    """Abre o mouse. Sem fio os botões vêm da última cópia guardada (o mouse não os envia)."""
+    """Opens the mouse. If it doesn't send its buttons (wireless), the last saved copy is used."""
     m = Mouse()
     g0, b0 = m.read_general(), m.read_buttons_safe()
     if b0 is not None:
@@ -88,7 +88,7 @@ def cmd_factory(args):
 
 
 def _apply(m, g, b):
-    # dpi/polling/luz só mexem no bloco geral; os botões não precisam ser regravados
+    # dpi/polling/light only touch the general block; the buttons don't need rewriting
     with m:
         m.write_config(g.bytes(), None)
 
@@ -132,7 +132,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(prog="m811ctl",
                                 description=_("Configures the Redragon Aatrox Pro (M811RGB-PRO, 258a:002e) mouse."))
     sub = p.add_subparsers(dest="cmd", required=True)
-    # os nomes antigos em português continuam aceitos como apelidos
+    # the old Portuguese names are still accepted as aliases
     sub.add_parser("info", help=_("show the current settings")).set_defaults(f=cmd_info)
     s = sub.add_parser("save", aliases=["salvar"],
                        help=_("save the mouse settings to a .json profile"))

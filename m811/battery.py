@@ -1,12 +1,12 @@
-"""m811-battery — avisa quando a bateria do mouse sem fio está baixa.
+"""m811-battery — warns when the wireless mouse battery is low.
 
-Roda em segundo plano (serviço do usuário, ver data/redragon-m811-battery.service):
-a cada alguns minutos lê o status do mouse e manda uma notificação da área de
-trabalho ao cruzar os limites de aviso. Cada aviso sai uma vez só; volta a valer
-quando a bateria sobe de novo (carregando).
+Runs in the background (user service, see data/redragon-m811-battery.service):
+every few minutes it reads the mouse status and sends a desktop notification when
+a warning threshold is crossed. Each warning is sent only once; it is re-armed
+when the battery level rises again (charging).
 
-A opção fica em ~/.config/redragon-m811/settings.json ("battery_warning": true/false),
-que o app muda pelo menu.
+The option is stored in ~/.config/redragon-m811/settings.json ("battery_warning":
+true/false), which the app changes from its menu.
 """
 import argparse
 import os
@@ -18,9 +18,9 @@ from .device import DeviceNotFound, Mouse
 from .i18n import _
 
 LOW, CRITICAL = 20, 10
-HYSTERESIS = 5            # o aviso volta a valer quando a bateria passar de limite + 5
-INTERVAL = 300            # segundos entre leituras
-INTERVAL_LOW = 120        # com a bateria baixa, lê mais vezes
+HYSTERESIS = 5            # the warning is re-armed when the battery goes above threshold + 5
+INTERVAL = 300            # seconds between readings
+INTERVAL_LOW = 120        # read more often when the battery is low
 APP_ID = "io.github.rhayannss.RedragonM811"
 
 
@@ -60,28 +60,28 @@ def _systemctl(*args):
 
 
 def service_enabled():
-    """O serviço está ativado para iniciar com a sessão?"""
+    """Is the service enabled to start with the session?"""
     r = _systemctl("is-enabled")
     return bool(r and r.stdout.strip() == "enabled")
 
 
 def set_service(on):
-    """Liga (e inicia agora) ou desliga (e para agora) o serviço. Devolve True se deu certo."""
+    """Enables (and starts) or disables (and stops) the service. Returns True on success."""
     set_enabled(on)
     if on:
-        # "unmask" desfaz o bloqueio abaixo; "enable --now" ativa e já inicia
+        # "unmask" undoes the block below; "enable --now" enables and starts right away
         _systemctl("unmask")
         r = _systemctl("enable", "--now")
     else:
-        # o "make install" ativa o serviço para todos os usuários (--global), e isso o
-        # usuário não desfaz com "disable"; "mask" bloqueia só para ele
+        # "make install" enables the service for all users (--global), which a user
+        # can't undo with "disable"; "mask" blocks it for that user only
         _systemctl("disable", "--now")
         r = _systemctl("mask")
     return bool(r and r.returncode == 0)
 
 
 def official_app_running():
-    """O programa oficial (Wine) também fala com o mouse; não dá para travar com ele."""
+    """The official software (Wine) also talks to the mouse, and we can't lock against it."""
     for pid in os.listdir("/proc"):
         if pid.isdigit():
             try:
@@ -94,7 +94,7 @@ def official_app_running():
 
 
 def read_battery():
-    """(sem_fio, nível) ou (None, None) se o mouse não estiver disponível."""
+    """(wireless, level), or (None, None) if the mouse is not available."""
     try:
         with Mouse() as m:
             return m.battery()
@@ -103,7 +103,7 @@ def read_battery():
 
 
 class Notifier:
-    """Notificações pelo D-Bus (org.freedesktop.Notifications), sem dependências extras."""
+    """D-Bus notifications (org.freedesktop.Notifications), with no extra dependencies."""
 
     def __init__(self):
         self.proxy = None
@@ -126,7 +126,7 @@ class Notifier:
                 Gio.DBusCallFlags.NONE, 5000, None)
             self.last_id = res.unpack()[0]
             return True
-        except Exception as e:  # noqa: BLE001 — sem servidor de notificação: tenta de novo depois
+        except Exception as e:  # noqa: BLE001 — no notification server: try again later
             print(f"m811-battery: notification failed: {e}", file=sys.stderr)
             self.proxy = None
             return False
@@ -136,12 +136,12 @@ class Watcher:
     def __init__(self, notifier, low=LOW, critical=CRITICAL):
         self.notifier = notifier
         self.low, self.critical = low, critical
-        self.warned = set()   # limites já avisados
+        self.warned = set()   # thresholds already warned about
 
     def update(self, wireless, level):
-        """Processa uma leitura; devolve o limite avisado agora (ou None)."""
+        """Processes a reading; returns the threshold just warned about (or None)."""
         if not wireless or level is None:
-            # no cabo o mouse carrega: libera os avisos
+            # the mouse charges over the cable: re-arm the warnings
             self.warned.clear()
             return None
         for limit in (self.low, self.critical):
@@ -155,7 +155,7 @@ class Watcher:
                 body = _("The Redragon Aatrox Pro battery is at {n}%. Connect the cable to "
                          "charge it.").format(n=level)
                 if self.notifier.send(title, body, critical=crit):
-                    # avisar no crítico conta também como aviso do baixo
+                    # a critical warning also counts as the low one
                     self.warned.update(l for l in (self.low, self.critical) if level <= l)
                     return limit
                 return None

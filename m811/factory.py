@@ -1,6 +1,6 @@
-"""Configuração de fábrica do M811 (lida depois do "restaurar padrão" do programa oficial,
-firmware 2911, 16/12/2026). O programa oficial faz isso com o comando 05 40 01 e grava
-estes blocos; aqui gravamos os blocos direto."""
+"""Factory settings of the M811 (read after the official software's "restore defaults",
+firmware 2911, 2026-12-16). The official software does it with command 05 40 01 and then
+writes these blocks; here we write the blocks directly."""
 
 GENERAL = bytes.fromhex(
     "0811"

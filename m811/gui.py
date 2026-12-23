@@ -1,4 +1,4 @@
-"""Interface gráfica (GTK4 + libadwaita) do configurador do Redragon Aatrox Pro."""
+"""Graphical interface (GTK4 + libadwaita) of the Redragon Aatrox Pro configurator."""
 import os
 import sys
 import time
@@ -40,11 +40,11 @@ def _string_list(items):
 
 
 def _macro_index(slot):
-    """Cada botão usa sua própria macro: índice = posição na memória + 1."""
+    """Each button uses its own macro: index = memory position + 1."""
     return slot + 1
 
 
-# ---------------------------------------------------------------- editor de macro
+# ---------------------------------------------------------------- macro editor
 class MacroEditor(Adw.Dialog):
     def __init__(self, title, macro, on_done):
         super().__init__(title=title, content_width=480, content_height=560,
@@ -111,7 +111,7 @@ class MacroEditor(Adw.Dialog):
         self.add_controller(keys)
         self._refresh()
 
-    # -------------------------------------------------------------- gravação
+    # -------------------------------------------------------------- recording
     def _on_record(self, btn):
         self.recording = btn.get_active()
         btn.set_label(_("Stop") if self.recording else _("Record"))
@@ -126,7 +126,7 @@ class MacroEditor(Adw.Dialog):
         code = hid_from_gdk_keycode(keycode)
         if code is None:
             return True
-        # ignora a repetição automática de tecla segurada
+        # ignore auto-repeat of a held key
         if down and code in self.held:
             return True
         (self.held.add if down else self.held.discard)(code)
@@ -138,7 +138,7 @@ class MacroEditor(Adw.Dialog):
             return
         now = time.monotonic()
         if self.events and self.last_time is not None:
-            # o atraso fica no evento ANTERIOR (tempo de espera depois dele)
+            # the delay belongs to the PREVIOUS event (wait after it)
             ms = int((now - self.last_time) * 1000)
             self.events[-1].delay = max(MIN_DELAY, min(MAX_DELAY, ms))
         self.last_time = now
@@ -157,7 +157,7 @@ class MacroEditor(Adw.Dialog):
         self.last_time = None
         self._refresh()
 
-    # -------------------------------------------------------------- lista
+    # -------------------------------------------------------------- list
     def _refresh(self):
         while (row := self.list.get_row_at_index(0)) is not None:
             self.list.remove(row)
@@ -183,7 +183,7 @@ class MacroEditor(Adw.Dialog):
         self._refresh()
 
     def _finish(self, *_a):
-        # garante que nenhuma tecla fique "presa" apertada no fim da macro
+        # make sure no key is left "stuck" down at the end of the macro
         pressed = {}
         for ev in self.events:
             pressed[(ev.mouse, ev.code)] = ev.down
@@ -194,7 +194,7 @@ class MacroEditor(Adw.Dialog):
         self.close()
 
 
-# ---------------------------------------------------------------- diálogo botão
+# ---------------------------------------------------------------- button dialog
 class ButtonDialog(Adw.Dialog):
     KIND_MOUSE, KIND_KEY, KIND_MEDIA, KIND_FIRE, KIND_MACRO, KIND_KEEP = range(6)
 
@@ -202,7 +202,7 @@ class ButtonDialog(Adw.Dialog):
         super().__init__(title=title, content_width=440)
         self.original = binding
         self.on_done = on_done
-        self.macro = macro  # Macro conhecida deste botão (ou None)
+        self.macro = macro  # known Macro of this button (or None)
         self.capturing = False
 
         view = Adw.ToolbarView()
@@ -212,8 +212,8 @@ class ButtonDialog(Adw.Dialog):
         header.pack_end(ok)
         view.add_top_bar(header)
 
-        # a rolagem acompanha a altura do conteúdo: o diálogo cresce até caber tudo
-        # e só rola quando a janela é menor que isso
+        # the scroller follows the content height: the dialog grows until everything
+        # fits and only scrolls when the window is smaller than that
         group = Adw.PreferencesGroup(margin_top=12, margin_bottom=18, margin_start=12,
                                      margin_end=12)
         scroller = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER,
@@ -225,12 +225,12 @@ class ButtonDialog(Adw.Dialog):
         kinds = [_("Mouse function"), _("Keyboard key"), _("Multimedia"), _("Fire key"),
                  _("Macro")]
         media_codes = [c for c, _n in MEDIA]
-        # multimídia no formato do Windows é convertida para o equivalente do Linux
+        # Windows-format multimedia is converted to its Linux equivalent
         linux = binding.linux_equivalent()
         media_code = (linux.raw[2] if linux else
                       binding.raw[2] if binding.kind == T_KEY and binding.raw[1] == 0
                       and binding.raw[2] in MEDIA_NAMES else None)
-        # funções do mouse + DPI +/− (o que os botões 14 e 15 fazem de fábrica)
+        # mouse functions + DPI +/− (the factory defaults of buttons 14 and 15)
         self.funcs = ([(Binding.mouse(c), n) for c, n in MOUSE_FUNCS.items()]
                       + [(Binding.fire(*THREE_CLICK), N_("Three click"))]
                       + [(Binding.dpi_step(c), n) for c, n in DPI_STEPS.items()]
@@ -247,7 +247,7 @@ class ButtonDialog(Adw.Dialog):
                                       model=_string_list(_(n) for _b, n in self.funcs))
         group.add(self.mouse_row)
 
-        # tecla: lista com busca + botão para detectar apertando a tecla
+        # key: searchable list + button to detect it by pressing the key
         self.key_row = Adw.ComboRow(title=_("Key"),
                                     model=_string_list(key_name(c) for c in BINDABLE_KEYS),
                                     enable_search=True)
@@ -268,7 +268,7 @@ class ButtonDialog(Adw.Dialog):
             self.mod_rows.append(row)
             group.add(row)
 
-        # fire key: repete o clique esquerdo
+        # fire key: repeats the left click
         self.fire_speed = Adw.SpinRow.new_with_range(*FIRE_SPEED, 1)
         self.fire_speed.set_title(_("Speed"))
         self.fire_speed.set_subtitle(_("Smaller is faster"))
@@ -297,7 +297,7 @@ class ButtonDialog(Adw.Dialog):
                                     "Linux ignores. When you finish, it is saved in a format "
                                     "that works on Linux."))
 
-        # estado inicial
+        # initial state
         if media_code is not None:
             self.kind_row.set_selected(self.KIND_MEDIA)
             self.media_row.set_selected(media_codes.index(media_code))
@@ -348,7 +348,7 @@ class ButtonDialog(Adw.Dialog):
         self.count_row.set_visible(is_macro and MODES[self.mode_row.get_selected()][0]
                                    == MODE_REPEAT)
 
-    # -------------------------------------------------------------- detectar tecla
+    # -------------------------------------------------------------- key detection
     def _start_capture(self, *_a):
         self.capturing = True
         self.detect_btn.set_label(_("Press a key…"))
@@ -361,7 +361,7 @@ class ButtonDialog(Adw.Dialog):
         if code is None:
             return True
         if code in MODIFIER_BITS:
-            # um modificador sozinho: espera a tecla principal
+            # a modifier alone: wait for the main key
             return True
         self._select_key(code)
         for row in self.mod_rows:
@@ -416,9 +416,9 @@ class ButtonDialog(Adw.Dialog):
             count = int(self.count_row.get_value())
             if self.macro and self.macro.events:
                 new_macro = self.macro
-                result = Binding.macro(0, mode, count)  # índice definido pela janela
+                result = Binding.macro(0, mode, count)  # index set by the window
             elif self.original.kind == T_MACRO:
-                # mantém a macro que já está no mouse, só muda o modo
+                # keep the macro already on the mouse, only change the mode
                 result = Binding.macro(self.original.raw[1], mode, count)
             else:
                 self.macro_row.set_subtitle(_("Record the macro first."))
@@ -429,7 +429,7 @@ class ButtonDialog(Adw.Dialog):
         self.close()
 
 
-# ---------------------------------------------------------------- janela
+# ---------------------------------------------------------------- window
 class Window(Adw.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title="Redragon Aatrox Pro", default_width=560,
@@ -439,8 +439,8 @@ class Window(Adw.ApplicationWindow):
         self.buttons = None
         self.firmware = ""
         self.loading = False
-        self.macros = macros_mod.load_store()   # {índice: Macro} já gravadas por este app
-        self.pending_macros = {}                # {índice: Macro} a gravar no próximo Aplicar
+        self.macros = macros_mod.load_store()   # {index: Macro} already written by this app
+        self.pending_macros = {}                # {index: Macro} to write on the next Apply
 
         self.toasts = Adw.ToastOverlay()
         self.set_content(self.toasts)
@@ -452,7 +452,7 @@ class Window(Adw.ApplicationWindow):
         self.stack = Adw.ViewStack()
         switcher = Adw.ViewSwitcher(stack=self.stack, policy=Adw.ViewSwitcherPolicy.WIDE)
         header.set_title_widget(switcher)
-        # janela estreita: as abas vão para uma barra embaixo
+        # narrow window: the tabs move to a bar at the bottom
         self.switcher_bar = Adw.ViewSwitcherBar(stack=self.stack)
         menu = Gio.Menu()
         section = Gio.Menu()
@@ -479,7 +479,7 @@ class Window(Adw.ApplicationWindow):
         self.banner = Adw.Banner(button_label=_("Convert"))
         self.banner.connect("button-clicked", lambda *_a: self.on_convert_media())
         self.view.add_top_bar(self.banner)
-        # sem fio o mouse não deixa ler os botões (ver Mouse.read_buttons_safe)
+        # the buttons may not be readable wirelessly (see Mouse.read_buttons_safe)
         self.wireless_banner = Adw.Banner()
         self.view.add_top_bar(self.wireless_banner)
         self.buttons_known = True
@@ -533,9 +533,9 @@ class Window(Adw.ApplicationWindow):
         self.connect("notify::is-active", self._on_active)
         self.connect("close-request", self._on_close)
 
-    # ---------------------------------------------------------- páginas
+    # ---------------------------------------------------------- pages
     def _build_pages(self):
-        # Desempenho
+        # Performance
         page = Adw.PreferencesPage()
         grp = Adw.PreferencesGroup(title="DPI",
                                    description=_("From 50 to 26000, in steps of 50. The mouse's "
@@ -564,7 +564,7 @@ class Window(Adw.ApplicationWindow):
         page.add(grp)
         self.stack.add_titled_with_icon(page, "perf", _("Performance"), "input-mouse-symbolic")
 
-        # Botões
+        # Buttons
         page = Adw.PreferencesPage()
         pic = Adw.PreferencesGroup(description=_("Click a number to edit that button. The "
                                                  "numbering is the same as Redragon's."))
@@ -577,7 +577,7 @@ class Window(Adw.ApplicationWindow):
         grp = Adw.PreferencesGroup(title=_("Buttons"),
                                    description=_("Press a button on the mouse to find it in the "
                                                  "list (left and right clicks are ignored)."))
-        # linhas indexadas pela posição na memória, exibidas na ordem da Redragon
+        # rows indexed by memory position, shown in Redragon order
         self.button_rows = [None] * 20
         self.button_titles = {}
         for num, slot, where in LAYOUT:
@@ -607,7 +607,7 @@ class Window(Adw.ApplicationWindow):
         self.buttons_page = page
         self.stack.add_titled_with_icon(page, "buttons", _("Buttons"), "input-keyboard-symbolic")
 
-        # Iluminação
+        # Lighting
         page = Adw.PreferencesPage()
         grp = Adw.PreferencesGroup(title=_("Lighting"))
         self.led_row = Adw.ComboRow(title=_("Effect"),
@@ -636,7 +636,7 @@ class Window(Adw.ApplicationWindow):
         retry.connect("clicked", lambda *_a: self.load())
         self.empty.set_child(retry)
 
-    # ---------------------------------------------------------- dados
+    # ---------------------------------------------------------- data
     def load(self):
         try:
             if self.mouse is None:
@@ -689,8 +689,8 @@ class Window(Adw.ApplicationWindow):
         self.load()
 
     def _watch_device(self):
-        """A cada 5 s: troca para o cabo quando ele é ligado (o receptor continua
-        respondendo, então a conexão antiga não cai) e atualiza a bateria a cada minuto."""
+        """Every 5 s: switches to the cable when it is plugged in (the receiver keeps
+        answering, so the old connection doesn't drop) and updates the battery every minute."""
         try:
             path, _pid = find_hidraw()
         except DeviceNotFound:
@@ -707,14 +707,14 @@ class Window(Adw.ApplicationWindow):
         return True
 
     def _poll_status(self, reconnect=True):
-        """Atualiza o rodapé com firmware e bateria; reconecta se o mouse mudou."""
+        """Updates the footer with firmware and battery; reconnects if the mouse changed."""
         if self.mouse is None:
             return True
         try:
             wireless, level = self.mouse.battery()
         except OSError:
             if reconnect:
-                self._reconnect()   # o dispositivo sumiu (cabo ↔ sem fio)
+                self._reconnect()   # the device is gone (cable ↔ wireless)
             return True
         self.last_battery = time.monotonic()
         if wireless and level is not None:
@@ -731,7 +731,7 @@ class Window(Adw.ApplicationWindow):
         self.loading = True
         self.general, self.buttons = general, buttons
         if from_device:
-            # o mouse envia o que está gravado nele, não o que foi editado na tela
+            # the mouse sends what is stored in it, not what was edited on screen
             self.device_buttons = Buttons(buttons.bytes())
         g = general
         self.dpi_count.set_value(max(1, g.dpi_count))
@@ -773,7 +773,7 @@ class Window(Adw.ApplicationWindow):
         self.banner.set_revealed(n > 0)
 
     def _on_active(self, *_a):
-        # o layout do teclado pode ter mudado enquanto outra janela estava em uso
+        # the keyboard layout may have changed while another window was in use
         if self.is_active() and layout.refresh() and self.buttons:
             self._refresh_buttons()
 
@@ -838,16 +838,16 @@ class Window(Adw.ApplicationWindow):
             return g, None, {}
         b = Buttons(self.buttons.bytes())
         b.validate()
-        # só grava as macros que algum botão ainda usa
+        # only write the macros some button still uses
         used = {b[i].raw[1] for i in range(len(b)) if b[i].kind == T_MACRO}
         macros = {idx: m for idx, m in self.pending_macros.items() if idx in used}
         for m in macros.values():
             m.validate()
         return g, b, macros
 
-    # ---------------------------------------------------------- identificar botão
+    # ---------------------------------------------------------- identify button
     def _start_identify(self):
-        """Escuta os relatórios de entrada do mouse para achar o botão apertado."""
+        """Listens to the mouse's input reports to find the pressed button."""
         if self.watch_fds:
             return
         for path, iface in list_hidraw():
@@ -878,18 +878,18 @@ class Window(Adw.ApplicationWindow):
         except BlockingIOError:
             return True
         except OSError:
-            # mouse desconectado
+            # mouse disconnected
             self._stop_identify()
             return False
         if not data or self.device_buttons is None:
             return True
         wanted = None
         if iface != CONFIG_INTERFACE:
-            # interface do mouse: byte 0 = máscara dos 5 botões
+            # mouse interface: byte 0 = mask of the 5 buttons
             mask = data[0] & 0x1F
             pressed = mask & ~self.prev_mouse_mask
             self.prev_mouse_mask = mask
-            pressed &= ~0x03  # ignora clique esquerdo/direito (usados na própria janela)
+            pressed &= ~0x03  # ignore left/right click (used in the window itself)
             if pressed:
                 wanted = lambda b: b.raw[0] == T_MOUSE and b.raw[1] & pressed  # noqa: E731
         elif data[0] == 0x01 and len(data) >= 3:
@@ -926,7 +926,7 @@ class Window(Adw.ApplicationWindow):
         names = ", ".join(self.button_titles[i] for i in slots)
         self.toast(names if len(slots) == 1 else _("{names} (same function)").format(names=names))
 
-    # ---------------------------------------------------------- ações
+    # ---------------------------------------------------------- actions
     def toast(self, msg):
         self.toasts.add_toast(Adw.Toast(title=msg, timeout=3))
 
@@ -951,7 +951,7 @@ class Window(Adw.ApplicationWindow):
         if buttons is not None:
             self._set_buttons_known(True)
             if b1 is None:
-                b1 = bytes(buttons[:88])   # sem fio: não dá para conferir os botões
+                b1 = bytes(buttons[:88])   # wireless: the buttons can't be verified
             profile.remember_buttons(b1)
             ok = g1[:154] == bytes(general[:154]) and b1[:88] == bytes(buttons[:88])
         else:
@@ -1076,7 +1076,7 @@ class Window(Adw.ApplicationWindow):
         action.set_state(param)
         i18n.save_language(code)
         i18n.setup(code)
-        # reconstrói a janela no novo idioma
+        # rebuild the window in the new language
         app = self.get_application()
         self._on_close()
         new = Window(app)
@@ -1092,7 +1092,7 @@ class Window(Adw.ApplicationWindow):
             license_type=Gtk.License.GPL_3_0,
             comments=_("Native configurator for the Redragon Aatrox Pro (M811RGB-PRO, 258a:002e) mouse. "
                        "Independent project, not affiliated with Redragon."))
-        # tradutor_créditos: nome de quem traduziu, no .po do idioma
+        # translator-credits: name of the translator, in the language's .po
         credits = _("translator-credits")
         if credits != "translator-credits":
             about.set_translator_credits(credits)

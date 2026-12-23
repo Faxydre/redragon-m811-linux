@@ -1,8 +1,8 @@
-"""Ilustração esquemática do M811 (desenho próprio) com a numeração da Redragon.
+"""Schematic illustration of the M811 (original drawing) with the Redragon numbering.
 
-Duas vistas: de cima (cliques, roda e os dois botões atrás dela) e o lado esquerdo
-(grade de 8 teclas numeradas e a tecla basculante). Clicar num número chama
-on_click(número); highlight([números]) acende os números.
+Two views: from the top (clicks, wheel and the two buttons behind it) and the left side
+(grid of 8 numbered keys and the rocker key). Clicking a number calls
+on_click(number); highlight([numbers]) lights the numbers up.
 """
 import math
 
@@ -13,30 +13,30 @@ from gi.repository import GLib, Gtk  # noqa: E402
 
 from .i18n import _  # noqa: E402
 
-W, H = 400, 250  # tamanho do desenho em unidades lógicas
-R = 10            # raio das bolinhas numeradas
+W, H = 400, 250  # drawing size in logical units
+R = 10            # radius of the numbered dots
 
-# ---------------------------------------------------------------- contornos
-# vista de cima, frente para cima: frente reta, aba do polegar à esquerda,
-# aba menor à direita e traseira em "V"
+# ---------------------------------------------------------------- outlines
+# top view, front facing up: straight front, thumb wing on the left,
+# smaller wing on the right and a "V"-shaped back
 TOP_BODY = [
     (56, 14), (126, 14), (140, 26), (144, 92), (158, 116), (154, 150),
     (132, 204), (94, 236), (64, 218), (44, 192), (22, 172), (18, 140),
     (30, 116), (38, 98), (42, 28),
 ]
-TOP_SEAM_L = [(82, 130), (62, 130), (40, 108)]   # fim do clique esquerdo
-TOP_SEAM_R = [(102, 130), (122, 130), (146, 104)]  # fim do clique direito
-TOP_CHANNEL = (80, 18, 24, 114)                   # canal da roda e dos botões 14/15
+TOP_SEAM_L = [(82, 130), (62, 130), (40, 108)]   # end of the left click
+TOP_SEAM_R = [(102, 130), (122, 130), (146, 104)]  # end of the right click
+TOP_CHANNEL = (80, 18, 24, 114)                   # channel of the wheel and buttons 14/15
 
-# lado esquerdo, frente para a esquerda: frente baixa, corcova atrás,
-# traseira caindo e a base do polegar saliente
+# left side, front facing left: low front, hump at the back,
+# sloping rear and protruding thumb rest
 SIDE_BODY = [
     (200, 200), (196, 150), (206, 116), (236, 94), (300, 82), (350, 76),
     (374, 90), (386, 120), (388, 168), (396, 198), (382, 208), (212, 208),
 ]
-SIDE_PANEL = [(240, 100), (366, 92), (372, 192), (246, 198)]  # painel do polegar
+SIDE_PANEL = [(240, 100), (366, 92), (372, 192), (246, 198)]  # thumb panel
 
-# número -> forma clicável: ("circle", cx, cy, r) ou ("rect", x, y, w, h)
+# number -> clickable shape: ("circle", cx, cy, r) or ("rect", x, y, w, h)
 SHAPES = {
     9: ("circle", 60, 72, 11),
     10: ("circle", 124, 72, 11),
@@ -44,13 +44,13 @@ SHAPES = {
     14: ("rect", 84, 80, 16, 18),
     15: ("rect", 84, 102, 16, 18),
 }
-# grade 4 x 2: pares em cima, ímpares embaixo (frente à esquerda)
+# 4 x 2 grid: even numbers on top, odd ones below (front on the left)
 _GX, _GY, _KW, _KH, _GAP = 250, 134, 26, 24, 8
 for _col in range(4):
     _x = _GX + _col * (_KW + _GAP)
     SHAPES[2 * _col + 2] = ("rect", _x, _GY, _KW, _KH)
     SHAPES[2 * _col + 1] = ("rect", _x, _GY + _KH + _GAP, _KW, _KH)
-# basculante acima da grade: frente (12, texturizada) e trás (13, pontuda)
+# rocker above the grid: front (12, textured) and rear (13, pointed)
 SHAPES[12] = ("rect", 250, 106, 56, 20)
 SHAPES[13] = ("rect", 310, 103, 62, 22)
 
@@ -65,7 +65,7 @@ def _rounded_rect(cr, x, y, w, h, r):
 
 
 def _poly(cr, pts, r=6):
-    """Polígono fechado com cantos levemente arredondados."""
+    """Closed polygon with slightly rounded corners."""
     cr.new_path()
     n = len(pts)
     for i in range(n):
@@ -96,7 +96,7 @@ def _key_path(cr, num, shape):
         return
     _kind, x, y, w, h = shape
     if num == 13:
-        # parte de trás da basculante, com a ponta voltada para trás
+        # rear part of the rocker, with the tip facing back
         _poly(cr, [(x, y + 3), (x + w - 12, y), (x + w, y + h / 2),
                    (x + w - 12, y + h), (x, y + h - 2)], 4)
     else:
@@ -122,7 +122,7 @@ class MouseDiagram(Gtk.DrawingArea):
     def __init__(self, on_click):
         super().__init__(content_height=380, hexpand=True)
         self.on_click = on_click
-        # a altura acompanha a largura (o desenho é 400x250 + legenda)
+        # the height follows the width (the drawing is 400x250 + caption)
         self.connect("resize", self._on_resize)
         self.lit = {}
         self.hover = None
@@ -136,7 +136,7 @@ class MouseDiagram(Gtk.DrawingArea):
         motion.connect("leave", lambda *_: self._set_hover(None))
         self.add_controller(motion)
 
-    # ------------------------------------------------------------ geometria
+    # ------------------------------------------------------------ geometry
     def _transform(self, width, height):
         s = min(width / W, height / H)
         return s, (width - W * s) / 2, (height - H * s) / 2
@@ -149,7 +149,7 @@ class MouseDiagram(Gtk.DrawingArea):
                 return num
         return None
 
-    # ------------------------------------------------------------ eventos
+    # ------------------------------------------------------------ events
     def _on_release(self, _g, _n, x, y):
         num = self._hit(x, y)
         if num:
@@ -178,9 +178,9 @@ class MouseDiagram(Gtk.DrawingArea):
             GLib.timeout_add(ms, off)
         self.queue_draw()
 
-    # ------------------------------------------------------------ desenho
+    # ------------------------------------------------------------ drawing
     def _accent(self):
-        # cor de destaque do tema atual (respeita temas personalizados)
+        # accent color of the current theme (respects custom themes)
         if self.accent_probe is not None:
             c = self.accent_probe.get_color()
             return c.red, c.green, c.blue
@@ -209,7 +209,7 @@ class MouseDiagram(Gtk.DrawingArea):
             cr.set_line_width(1.6)
             cr.stroke()
 
-        # --- vista de cima
+        # --- top view
         body(TOP_BODY, 10)
         for seam in (TOP_SEAM_L, TOP_SEAM_R):
             _polyline(cr, seam)
@@ -222,7 +222,7 @@ class MouseDiagram(Gtk.DrawingArea):
         ink(0.35)
         cr.stroke()
 
-        # --- lado esquerdo
+        # --- left side
         body(SIDE_BODY, 12)
         _poly(cr, SIDE_PANEL, 14)
         ink(0.07)
@@ -231,7 +231,7 @@ class MouseDiagram(Gtk.DrawingArea):
         cr.set_line_width(1.0)
         cr.stroke()
 
-        # legendas
+        # captions
         cr.select_font_face("Sans")
         cr.set_font_size(10)
         ink(0.55)
@@ -241,7 +241,7 @@ class MouseDiagram(Gtk.DrawingArea):
             cr.move_to(x - ext.width / 2, 248)
             cr.show_text(text)
 
-        # teclas (formato real, desenhadas de leve)
+        # keys (real shape, drawn lightly)
         for num, shape in SHAPES.items():
             if shape[0] != "rect":
                 continue
@@ -251,7 +251,7 @@ class MouseDiagram(Gtk.DrawingArea):
             ink(0.4)
             cr.set_line_width(1.0)
             cr.stroke()
-        # textura da parte da frente da basculante
+        # texture of the front part of the rocker
         _kind, x, y, w, h = SHAPES[12]
         ink(0.3)
         for i in range(6):
@@ -260,7 +260,7 @@ class MouseDiagram(Gtk.DrawingArea):
                 cr.arc(x + 9 + i * 7.5, y + 7 + j * 6, 0.9, 0, 2 * math.pi)
                 cr.fill()
 
-        # marcadores numerados (bolinha escura com número branco)
+        # numbered markers (dark dot with a white number)
         accent = self._accent()
         cr.set_font_size(9.5)
         for num, shape in SHAPES.items():

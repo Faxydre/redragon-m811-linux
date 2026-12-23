@@ -24,7 +24,7 @@ install:
 	@if [ -z "$(DESTDIR)" ]; then \
 	  udevadm control --reload-rules && udevadm trigger --subsystem-match=hidraw || true; \
 	  systemctl --global enable redragon-m811-battery.service 2>/dev/null || true; \
-	  echo "Instalado. Se o mouse não aparecer, desconecte e reconecte o receptor."; \
+	  echo "Installed. If the mouse does not show up, unplug and replug the receiver or cable."; \
 	fi
 
 uninstall:
@@ -42,7 +42,7 @@ run:
 test:
 	python3 -m unittest discover -s tests
 
-# traduções (veja docs/TRADUZIR.md)
+# translations (see docs/TRANSLATING.md)
 i18n-update:
 	python3 tools/i18n.py update
 

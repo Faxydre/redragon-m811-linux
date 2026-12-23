@@ -1,32 +1,32 @@
-"""Tradução dos blocos de configuração do M811 <-> valores legíveis.
+"""Translation of the M811 configuration blocks <-> readable values.
 
-Só mexe nos bytes cujo significado foi confirmado gravando o programa oficial;
-todo o resto do bloco é preservado byte a byte.
+Only touches the bytes whose meaning was confirmed by recording the official
+software; the rest of the block is preserved byte for byte.
 """
 from dataclasses import dataclass
 
 from .i18n import N_, _
 
-# ---------------------------------------------------------------- bloco geral
+# ---------------------------------------------------------------- general block
 OFF_POLLING = 10
-OFF_DPI_INFO = 11        # nibble baixo: quantidade de níveis; alto: nível ativo
-OFF_DPI = 13             # 8 níveis x 2 bytes (little-endian), valor = DPI/50 - 1
-OFF_DPI_COLOR = 45       # 8 níveis x RGB
+OFF_DPI_INFO = 11        # low nibble: number of levels; high: active level
+OFF_DPI = 13             # 8 levels x 2 bytes (little-endian), value = DPI/50 - 1
+OFF_DPI_COLOR = 45       # 8 levels x RGB
 OFF_LED_MODE = 69
-OFF_STREAM = 70          # Colorful Streaming: brilho<<4 | velocidade
-OFF_STEADY = 72          # Steady: brilho<<4 | índice da cor
-OFF_BREATH = 76          # Breathing: brilho<<4 | velocidade
+OFF_STREAM = 70          # Colorful Streaming: brightness<<4 | speed
+OFF_STEADY = 72          # Steady: brightness<<4 | color index
+OFF_BREATH = 76          # Breathing: brightness<<4 | speed
 OFF_BREATH_NCOLORS = 77
-OFF_PALETTE = 78         # 7 cores RGB
+OFF_PALETTE = 78         # 7 RGB colors
 
-MAX_DPI_LEVELS = 5       # o programa oficial usa 5 dos 8 espaços
+MAX_DPI_LEVELS = 5       # the official software uses 5 of the 8 slots
 DPI_MIN, DPI_MAX, DPI_STEP = 50, 26000, 50
 
-# código -> Hz. Medido contando os relatórios de movimento: 1 = ~128/s, 4 = ~964/s.
+# code -> Hz. Measured by counting motion reports: 1 = ~128/s, 4 = ~964/s.
 POLLING = {1: 125, 2: 250, 3: 500, 4: 1000}
 
 LED_MODES = {1: N_("Colorful Streaming"), 2: N_("Steady"), 3: N_("Breathing")}
-LEVEL_MAX = 4            # brilho e velocidade vão de 0 a 4
+LEVEL_MAX = 4            # brightness and speed range from 0 to 4
 
 PALETTE_NAMES = [N_("Red"), N_("Green"), N_("Blue"), N_("Yellow"), N_("Cyan"), N_("Orange"),
                  N_("Magenta")]
@@ -96,7 +96,7 @@ class General:
                 raw = dpi_to_raw(levels[i])
                 self.b[lo], self.b[lo + 1] = raw & 0xFF, raw >> 8
             else:
-                # o programa oficial zera o valor do nível desativado
+                # the official software zeroes the value of a disabled level
                 self.b[lo] = self.b[lo + 1] = 0
         active = self.dpi_active
         if not 1 <= active <= len(levels):
@@ -111,7 +111,7 @@ class General:
         o = OFF_DPI_COLOR + 3 * i
         self.b[o:o + 3] = bytes(rgb)
 
-    # iluminação
+    # lighting
     @property
     def led_mode(self):
         return self.b[OFF_LED_MODE]
@@ -129,7 +129,7 @@ class General:
         self.b[off] = ((hi & 0x0F) << 4) | (lo & 0x0F)
 
     @property
-    def stream(self):  # (brilho, velocidade)
+    def stream(self):  # (brightness, speed)
         return self._get_pair(OFF_STREAM)
 
     @stream.setter
@@ -137,7 +137,7 @@ class General:
         self._set_pair(OFF_STREAM, *v)
 
     @property
-    def steady(self):  # (brilho, índice da cor)
+    def steady(self):  # (brightness, color index)
         return self._get_pair(OFF_STEADY)
 
     @steady.setter
@@ -145,7 +145,7 @@ class General:
         self._set_pair(OFF_STEADY, *v)
 
     @property
-    def breathing(self):  # (brilho, velocidade)
+    def breathing(self):  # (brightness, speed)
         return self._get_pair(OFF_BREATH)
 
     @breathing.setter
@@ -156,15 +156,15 @@ class General:
         return [tuple(self.b[OFF_PALETTE + 3 * i:OFF_PALETTE + 3 * i + 3]) for i in range(7)]
 
 
-# --------------------------------------------------------------- bloco botões
+# --------------------------------------------------------------- button block
 N_BUTTONS = 20
 OFF_BUTTONS = 8
 
-# Numeração da Redragon (impressa nas teclas laterais e usada no programa oficial)
-# -> posição na memória do mouse. Tirado do Cfg.ini do programa oficial (K1..K16).
-# O 16 é o "Profile Button" embaixo do mouse; o programa oficial não o mostra.
-# As posições 17–20 da memória sobram (o chip reserva 20, o mouse tem 16 botões).
-#   (número, posição, onde fica)
+# Redragon numbering (printed on the side keys and used in the official software)
+# -> position in the mouse memory. Taken from the official software's Cfg.ini (K1..K16).
+# 16 is the "Profile Button" under the mouse; the official software doesn't show it.
+# Memory positions 17–20 are spare (the chip reserves 20, the mouse has 16 buttons).
+#   (number, position, where it is)
 LAYOUT = [
     (1, 8, N_("Side 1")), (2, 9, N_("Side 2")), (3, 10, N_("Side 3")), (4, 11, N_("Side 4")),
     (5, 12, N_("Side 5")), (6, 13, N_("Side 6")), (7, 14, N_("Side 7")), (8, 15, N_("Side 8")),
@@ -179,23 +179,23 @@ NUMBER_TO_SLOT = {num: slot for num, slot, _ in LAYOUT}
 T_MOUSE = 0x11
 T_KEY = 0x21
 T_MEDIA = 0x22
-T_DPI_STEP = 0x41   # 41 01 = DPI +, 41 02 = DPI − (padrão de fábrica dos botões 14 e 15)
-T_FIRE = 0x31       # 31 01 <velocidade 3–255> <vezes 0–3> ("Fire key"; menor = mais rápido)
-T_DPI = 0x50        # 50 01 = desativado, 50 02 = liga/desliga a luz
+T_DPI_STEP = 0x41   # 41 01 = DPI +, 41 02 = DPI − (factory default of buttons 14 and 15)
+T_FIRE = 0x31       # 31 01 <speed 3–255> <times 0–3> ("Fire key"; smaller = faster)
+T_DPI = 0x50        # 50 01 = disabled, 50 02 = lighting on/off
 T_MACRO = 0x70
 
 DPI_STEPS = {0x01: N_("DPI +"), 0x02: N_("DPI −"), 0x00: N_("DPI loop")}
 SPECIAL = {0x01: N_("Disabled"), 0x02: N_("Lighting on/off"), 0x06: N_("Profile switch")}
 FIRE_SPEED = (3, 255)
 FIRE_TIMES = (0, 3)
-THREE_CLICK = (50, 3)   # "Three click" do programa oficial = Fire key 50 / 3
+THREE_CLICK = (50, 3)   # the official software's "Three click" = Fire key 50 / 3
 
 MOUSE_FUNCS = {0x01: N_("Left click"), 0x02: N_("Right click"), 0x04: N_("Middle click"),
                0x08: N_("Back"), 0x10: N_("Forward")}
 
-# Teclas multimídia no formato do Windows (tipo 0x22): máscara de 3 bytes, ordem
-# dos bits tirada do descritor HID do mouse (report 0x02, Consumer Page).
-# O descritor marca esses campos como "constantes", então o Linux os IGNORA.
+# Multimedia keys in the Windows format (type 0x22): 3-byte mask, bit order taken
+# from the mouse's HID descriptor (report 0x02, Consumer Page).
+# The descriptor marks these fields as "constant", so Linux IGNORES them.
 WIN_MEDIA = [
     ((0x01, 0, 0), N_("Next track")),
     ((0x02, 0, 0), N_("Previous track")),
@@ -218,8 +218,8 @@ WIN_MEDIA = [
 ]
 WIN_MEDIA_NAMES = {bytes(m): n for m, n in WIN_MEDIA}
 
-# Teclas multimídia que FUNCIONAM no Linux: enviadas como tecla do teclado (tipo 0x21)
-# com os códigos E8–FB, que o kernel traduz (tabela hid_keyboard em hid-input.c).
+# Multimedia keys that WORK on Linux: sent as a keyboard key (type 0x21) with codes
+# E8–FB, which the kernel translates (hid_keyboard table in hid-input.c).
 MEDIA = [
     (0xE8, N_("Play/Pause")),
     (0xE9, N_("Stop playback")),
@@ -238,14 +238,14 @@ MEDIA = [
     (0xF9, N_("Lock screen")),
 ]
 MEDIA_NAMES = {code: n for code, n in MEDIA}
-# equivalente Linux de cada função do formato Windows (quando existe)
+# Linux equivalent of each Windows-format function (when there is one)
 WIN_TO_LINUX = {mask: next((c for c, n in MEDIA if n == name), None)
                 for mask, name in WIN_MEDIA_NAMES.items()}
 
 
 MODIFIERS = [(0x01, "Ctrl"), (0x02, "Shift"), (0x04, "Alt"), (0x08, "Super")]
 
-# Códigos de uso HID (teclado) -> nome
+# HID usage codes (keyboard) -> name
 HID_KEYS = {}
 for _i, _c in enumerate("ABCDEFGHIJKLMNOPQRSTUVWXYZ"):
     HID_KEYS[0x04 + _i] = _c
@@ -272,11 +272,11 @@ for _i in range(12):
     HID_KEYS[0x3A + _i] = f"F{_i + 1}"
 for _i in range(12):
     HID_KEYS[0x68 + _i] = f"F{_i + 13}"
-# teclas que dá para escolher num botão (os modificadores entram como opção à parte)
+# keys that can be assigned to a button (modifiers are a separate option)
 BINDABLE_KEYS = [c for c in sorted(HID_KEYS) if c < 0xE0]
 
 
-# {código: nome} no layout de teclado em uso, preenchido por layout.refresh()
+# {code: name} in the current keyboard layout, filled in by layout.refresh()
 LAYOUT_NAMES = {}
 
 
@@ -339,11 +339,11 @@ class Binding:
 
     @staticmethod
     def media(code):
-        """Função multimídia no formato que o Linux entende."""
+        """Multimedia function in the format Linux understands."""
         return Binding(bytes([T_KEY, 0, code, 0]))
 
     def linux_equivalent(self):
-        """Para uma tecla multimídia no formato do Windows, o equivalente que funciona no Linux."""
+        """For a multimedia key in the Windows format, the equivalent that works on Linux."""
         if self.kind == T_MEDIA:
             code = WIN_TO_LINUX.get(self.raw[1:])
             return Binding.media(code) if code else None
@@ -355,7 +355,7 @@ class Binding:
 
     @staticmethod
     def macro(index, mode, option=1):
-        """Botão que executa a macro gravada no índice dado (ver macro.py)."""
+        """Button that runs the macro stored at the given index (see macro.py)."""
         return Binding(bytes([T_MACRO, index, mode, option if mode == 1 else 0]))
 
 
@@ -380,7 +380,7 @@ class Buttons:
         return N_BUTTONS
 
     def windows_media_slots(self):
-        """Posições com multimídia no formato do Windows que dá para converter."""
+        """Positions with Windows-format multimedia that can be converted."""
         return [i for i in range(N_BUTTONS) if self[i].linux_equivalent()]
 
     def convert_windows_media(self):
@@ -390,6 +390,6 @@ class Buttons:
         return slots
 
     def validate(self):
-        # mesma regra do programa oficial: algum botão precisa ser clique esquerdo
+        # same rule as the official software: some button must be left click
         if not any(self[i].raw[:2] == bytes([T_MOUSE, 0x01]) for i in range(N_BUTTONS)):
             raise ValueError(_('At least one button must be "Left click".'))

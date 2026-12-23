@@ -1,4 +1,4 @@
-"""Perfis (.json) e backup automático da configuração do mouse."""
+"""Profiles (.json) and automatic backup of the mouse settings."""
 import json
 import os
 import time
@@ -6,7 +6,7 @@ import time
 from .i18n import _
 
 FORMAT = "redragon-m811-linux"
-VERSION = 2  # 2: inclui macros
+VERSION = 2  # 2: includes macros
 
 
 def state_dir():
@@ -33,7 +33,7 @@ def save(path, general, buttons, firmware="", macros=None):
 
 
 def load(path):
-    """Devolve (bloco geral, bloco de botões, {índice: Macro})."""
+    """Returns (general block, button block, {index: Macro})."""
     from .macro import Macro
     with open(path) as f:
         data = json.load(f)
@@ -53,16 +53,16 @@ def original_backup_path():
 
 
 def ensure_original_backup(general, buttons, firmware=""):
-    """Na primeira vez que o programa lê o mouse, guarda a configuração de fábrica/atual."""
+    """The first time the program reads the mouse, saves its factory/current settings."""
     path = original_backup_path()
     if not os.path.exists(path):
         save(path, general, buttons, firmware)
     return path
 
 
-# ------------------------------------------------------------ cópia dos botões
-# Sem fio o mouse não deixa ler o bloco de botões; guardamos o último lido ou
-# gravado (no cabo ou pelo app) para poder editar sem fio.
+# ------------------------------------------------------------ copy of the buttons
+# The button block may not be readable wirelessly; we keep the last one read or
+# written (on the cable or by the app) so it can be edited wirelessly.
 def _buttons_cache_path():
     return os.path.join(state_dir(), "buttons.json")
 
@@ -76,7 +76,7 @@ def remember_buttons(buttons):
 
 
 def remembered_buttons():
-    """Último bloco de botões conhecido, ou None."""
+    """Last known button block, or None."""
     try:
         with open(_buttons_cache_path()) as f:
             raw = bytes.fromhex(json.load(f)["buttons"])
