@@ -13,7 +13,7 @@ from . import __version__, battery, factory, i18n, layout, macro as macros_mod, 
 from .config import (BINDABLE_KEYS, DPI_STEPS, FIRE_SPEED, FIRE_TIMES, SPECIAL, T_FIRE, THREE_CLICK, LAYOUT, LED_MODES, LEVEL_MAX,  # noqa: E402
                      MAX_DPI_LEVELS, MEDIA, MEDIA_NAMES, MODIFIERS, MOUSE_FUNCS,
                      NUMBER_TO_SLOT, PALETTE_NAMES, POLLING, SLOT_TO_NUMBER, T_KEY, T_MACRO,
-                     T_MEDIA, T_MOUSE, Binding, Buttons, General, key_name)
+                     T_MEDIA, T_MOUSE, Binding, Buttons, General, key_name, same_settings)
 from .device import CONFIG_INTERFACE, DeviceNotFound, Mouse, find_hidraw, list_hidraw  # noqa: E402
 from .diagram import MouseDiagram  # noqa: E402
 from .i18n import N_, _  # noqa: E402
@@ -525,6 +525,7 @@ class Window(Adw.ApplicationWindow):
                                                   Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         self.watch_fds = []
         self.device_buttons = None
+        self.device_general = None
         self.prev_mouse_mask = 0
         self.prev_report = {}
         layout.refresh()
@@ -733,6 +734,7 @@ class Window(Adw.ApplicationWindow):
         if from_device:
             # the mouse sends what is stored in it, not what was edited on screen
             self.device_buttons = Buttons(buttons.bytes())
+            self.device_general = General(general.bytes())
         g = general
         self.dpi_count.set_value(max(1, g.dpi_count))
         for i in range(MAX_DPI_LEVELS):
@@ -839,8 +841,7 @@ class Window(Adw.ApplicationWindow):
         b = Buttons(self.buttons.bytes())
         b.validate()
         # only write the macros some button still uses
-        used = {b[i].raw[1] for i in range(len(b)) if b[i].kind == T_MACRO}
-        macros = {idx: m for idx, m in self.pending_macros.items() if idx in used}
+        macros = macros_mod.used_by(b, self.pending_macros)
         for m in macros.values():
             m.validate()
         return g, b, macros
@@ -930,6 +931,12 @@ class Window(Adw.ApplicationWindow):
     def toast(self, msg):
         self.toasts.add_toast(Adw.Toast(title=msg, timeout=3))
 
+    def _write_failed(self, error):
+        self.toast(_("Error while saving: {error}").format(error=error))
+        if self.mouse:
+            self.mouse.close()
+        self.mouse = None
+
     def _write(self, general, buttons, macros, msg):
         try:
             self.mouse.write_config(general, buttons, macros)
@@ -939,10 +946,7 @@ class Window(Adw.ApplicationWindow):
             self.toast(str(e))
             return
         except OSError as e:
-            self.toast(_("Error while saving: {error}").format(error=e))
-            if self.mouse:
-                self.mouse.close()
-            self.mouse = None
+            self._write_failed(e)
             return
         if macros:
             self.macros.update(macros)
@@ -970,8 +974,50 @@ class Window(Adw.ApplicationWindow):
         except ValueError as e:
             self.toast(str(e))
             return
-        self._write(g.bytes(), b.bytes() if b is not None else None, macros,
-                    _("Settings applied"))
+
+        def write():
+            self._write(g.bytes(), b.bytes() if b is not None else None, macros,
+                        _("Settings applied"))
+        try:
+            changed = self._changed_on_mouse()
+        except OSError as e:
+            self._write_failed(e)
+            return
+        if changed:
+            self._confirm_overwrite(write)
+        else:
+            write()
+
+    def _changed_on_mouse(self):
+        """Do the active settings differ from the ones loaded on screen? Happens after the
+        profile button is pressed: writing now would overwrite the other profile."""
+        g = self.mouse.read_general()
+        if not same_settings(g, self.device_general.bytes()):
+            return True
+        b = self.mouse.read_buttons_safe() if self.buttons_known else None
+        return b is not None and b[:88] != self.device_buttons.bytes()
+
+    def _confirm_overwrite(self, write):
+        dlg = Adw.AlertDialog(heading=_("The mouse has switched to other settings"),
+                              body=_("The active profile is not the one shown here, probably "
+                                     "because the profile button was pressed. Applying now "
+                                     "would overwrite it. Reloading shows the active profile "
+                                     "and discards your unsaved changes."))
+        dlg.add_response("cancel", _("Cancel"))
+        dlg.add_response("overwrite", _("Overwrite"))
+        dlg.add_response("reload", _("Reload"))
+        dlg.set_response_appearance("overwrite", Adw.ResponseAppearance.DESTRUCTIVE)
+        dlg.set_response_appearance("reload", Adw.ResponseAppearance.SUGGESTED)
+
+        def response(_d, resp):
+            if self.mouse is None:
+                return
+            if resp == "overwrite":
+                write()
+            elif resp == "reload":
+                self.load()
+        dlg.connect("response", response)
+        dlg.present(self)
 
     def _file_dialog(self, title, save):
         dlg = Gtk.FileDialog(title=title)
@@ -993,9 +1039,7 @@ class Window(Adw.ApplicationWindow):
         if b is None:
             self.toast(_("Connect the cable once so the app can read the buttons first"))
             return
-        used = {b[i].raw[1] for i in range(len(b)) if b[i].kind == T_MACRO}
-        macros = {idx: m for idx in used if (m := self.pending_macros.get(idx)
-                                             or self.macros.get(idx))}
+        macros = macros_mod.used_by(b, {**self.macros, **self.pending_macros})
 
         def done(dlg, res):
             try:

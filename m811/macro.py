@@ -140,6 +140,13 @@ def load_store():
     return {int(k): Macro.from_json(v) for k, v in data.items()}
 
 
+def used_by(buttons, macros):
+    """{index: Macro} of the given macros that some button uses."""
+    from .config import T_MACRO
+    used = {buttons[i].raw[1] for i in range(len(buttons)) if buttons[i].kind == T_MACRO}
+    return {i: m for i, m in macros.items() if i in used}
+
+
 def save_store(macros):
     path = _store_path()
     tmp = path + ".tmp"

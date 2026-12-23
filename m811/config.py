@@ -156,6 +156,15 @@ class General:
         return [tuple(self.b[OFF_PALETTE + 3 * i:OFF_PALETTE + 3 * i + 3]) for i in range(7)]
 
 
+def same_settings(a, b):
+    """Are two general blocks the same, apart from the active DPI level (which the mouse's
+    DPI button changes)?"""
+    a, b = bytearray(a[:154]), bytearray(b[:154])
+    a[OFF_DPI_INFO] &= 0x0F
+    b[OFF_DPI_INFO] &= 0x0F
+    return a == b
+
+
 # --------------------------------------------------------------- button block
 N_BUTTONS = 20
 OFF_BUTTONS = 8

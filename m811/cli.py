@@ -2,7 +2,7 @@
 import argparse
 import sys
 
-from . import factory, i18n, layout, profile
+from . import factory, i18n, layout, macro, profile
 from .config import (LAYOUT, LED_MODES, LEVEL_MAX, PALETTE_NAMES, POLLING, SLOT_TO_NUMBER,
                      Buttons, General)
 from .device import DeviceNotFound, Mouse
@@ -60,7 +60,9 @@ def cmd_info(args):
 def cmd_save(args):
     m, g, b = _open()
     with m:
-        profile.save(args.file, g.bytes(), b.bytes(), m.firmware())
+        # the mouse can't send macros back: they come from the app's local copy
+        profile.save(args.file, g.bytes(), b.bytes(), m.firmware(),
+                     macro.used_by(b, macro.load_store()))
     print(_("Profile saved to {path}").format(path=args.file))
 
 
@@ -70,6 +72,8 @@ def cmd_load(args):
     m, _g, _b = _open(need_buttons=False)
     with m:
         m.write_config(general, buttons, macros)
+    if macros:
+        macro.save_store({**macro.load_store(), **macros})
     profile.remember_buttons(buttons)
     print(_("Profile written to the mouse."))
 
