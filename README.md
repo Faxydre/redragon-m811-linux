@@ -60,13 +60,14 @@ This is a fork of [rhayannss/redragon-m811-linux](https://github.com/rhayannss/r
 
 ## Installation
 
-Dependencies: Python 3, PyGObject, GTK 4 and libadwaita ≥ 1.5.
+Dependencies: Python 3, PyGObject with its cairo support (for the drawing of the mouse), GTK 4 and
+libadwaita ≥ 1.5.
 
 | Distro | Packages |
 |---|---|
 | Arch / CachyOS | `python-gobject gtk4 libadwaita` |
 | Fedora | `python3-gobject gtk4 libadwaita` |
-| Debian / Ubuntu 24.04+ | `python3-gi gir1.2-gtk-4.0 gir1.2-adw-1` |
+| Debian / Ubuntu 24.04+ | `python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1` |
 
 ```sh
 git clone https://github.com/Faxydre/redragon-m811-linux

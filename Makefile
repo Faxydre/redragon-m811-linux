@@ -24,6 +24,8 @@ install:
 	@if [ -z "$(DESTDIR)" ]; then \
 	  udevadm control --reload-rules && udevadm trigger --subsystem-match=hidraw || true; \
 	  systemctl --global enable redragon-m811-battery.service 2>/dev/null || true; \
+	  python3 -c 'import gi; gi.require_foreign("cairo")' 2>/dev/null || \
+	    echo "Warning: the drawing of the mouse needs PyGObject's cairo support (Debian/Ubuntu: python3-gi-cairo)."; \
 	  echo "Installed. If the mouse does not show up, unplug and replug the receiver or cable."; \
 	fi
 
