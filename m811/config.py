@@ -18,6 +18,8 @@ OFF_STEADY = 72          # Steady: brightness<<4 | color index
 OFF_BREATH = 76          # Breathing: brightness<<4 | speed
 OFF_BREATH_NCOLORS = 77
 OFF_PALETTE = 78         # 7 RGB colors
+OFF_PROFILE = 152        # differs between the two profiles stored in the mouse
+PROFILES = {0xA5: 1, 0x03: 2}
 
 MAX_DPI_LEVELS = 5       # the official software uses 5 of the 8 slots
 DPI_MIN, DPI_MAX, DPI_STEP = 50, 26000, 50
@@ -152,8 +154,21 @@ class General:
     def breathing(self, v):
         self._set_pair(OFF_BREATH, *v)
 
+    @property
+    def profile(self):
+        """Number of the profile this block belongs to (1 or 2), or None if unknown."""
+        return PROFILES.get(self.b[OFF_PROFILE])
+
     def palette(self):
         return [tuple(self.b[OFF_PALETTE + 3 * i:OFF_PALETTE + 3 * i + 3]) for i in range(7)]
+
+
+def with_profile_of(general, current):
+    """The general block with the profile marker of another block. Settings copied from one
+    profile to the other must not carry the marker, or both would look the same."""
+    block = bytearray(general)
+    block[OFF_PROFILE] = current[OFF_PROFILE]
+    return bytes(block)
 
 
 def same_settings(a, b):

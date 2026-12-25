@@ -37,6 +37,8 @@ def cmd_info(args):
         print(_("Wireless, battery {n}%").format(n=level if level is not None else "?"))
     else:
         print(_("Wired"))
+    if g.profile:
+        print(_("Profile {n}").format(n=g.profile))
     print(_("Polling: {hz} Hz (code {code})").format(hz=g.polling_hz or "?",
                                                       code=g.polling_code))
     print("DPI:", "  ".join(f"[{i + 1}{'*' if i + 1 == g.dpi_active else ''}] {d}"

@@ -13,7 +13,8 @@ from . import __version__, battery, factory, i18n, layout, macro as macros_mod, 
 from .config import (BINDABLE_KEYS, DPI_STEPS, FIRE_SPEED, FIRE_TIMES, SPECIAL, T_FIRE, THREE_CLICK, LAYOUT, LED_MODES, LEVEL_MAX,  # noqa: E402
                      MAX_DPI_LEVELS, MEDIA, MEDIA_NAMES, MODIFIERS, MOUSE_FUNCS,
                      NUMBER_TO_SLOT, PALETTE_NAMES, POLLING, SLOT_TO_NUMBER, T_KEY, T_MACRO,
-                     T_MEDIA, T_MOUSE, Binding, Buttons, General, key_name, same_settings)
+                     T_MEDIA, T_MOUSE, Binding, Buttons, General, key_name, same_settings,
+                     with_profile_of)
 from .device import CONFIG_INTERFACE, DeviceNotFound, Mouse, find_hidraw, list_hidraw  # noqa: E402
 from .diagram import MouseDiagram  # noqa: E402
 from .i18n import N_, _  # noqa: E402
@@ -485,7 +486,12 @@ class Window(Adw.ApplicationWindow):
         self.buttons_known = True
         self.battery_text = ""
         self.last_battery = 0
+        self.closed = False
+        self.status_text = ""
+        self.active_general = None   # last general block read from the mouse
+        self.shown_state = None      # what the screen held right after loading
         GLib.timeout_add_seconds(5, self._watch_device)
+        GLib.timeout_add_seconds(2, self._watch_profile)
 
         bottom = Gtk.ActionBar()
         self.apply_btn = Gtk.Button(label=_("Apply"), css_classes=["suggested-action", "pill"])
@@ -673,7 +679,8 @@ class Window(Adw.ApplicationWindow):
         self.pending_macros = {}
         self._show(General(g0), Buttons(b0))
         self._poll_status(reconnect=False)
-        self.view.set_content(self.stack)
+        if self.view.get_content() is not self.stack:
+            self.view.set_content(self.stack)
         self.bottom.set_visible(True)
 
     def _set_buttons_known(self, known):
@@ -707,6 +714,53 @@ class Window(Adw.ApplicationWindow):
             self._poll_status()
         return True
 
+    def _screen_state(self):
+        """Everything Apply would write, to tell whether there are unsaved changes."""
+        try:
+            g, b, _m = self._collect()
+        except ValueError:
+            return None
+        return g.bytes(), b.bytes() if b is not None else None
+
+    def _unsaved_changes(self):
+        return (self.shown_state is None or bool(self.pending_macros)
+                or self.get_visible_dialog() is not None
+                or self._screen_state() != self.shown_state)
+
+    def _watch_profile(self):
+        """Every 2 s while the window is in use: follows the profile button."""
+        if self.closed:
+            return False
+        if self.is_active():
+            self._check_profile()
+        return True
+
+    def _check_profile(self):
+        if self.mouse is None or self.active_general is None:
+            return
+        try:
+            general = self.mouse.read_general()
+        except OSError:
+            return   # _watch_device deals with a mouse that is gone
+        if same_settings(general, self.active_general):
+            return
+        self.active_general = general
+        n = General(general).profile
+        if self._unsaved_changes():
+            self._show_status()
+            self.toast(_("Profile {n} is now active. Your unsaved changes are still shown")
+                       .format(n=n) if n else _("The mouse has switched to other settings"))
+            return
+        self.load()
+        if self.mouse is not None:
+            self.toast(_("Profile {n} is now active").format(n=n) if n
+                       else _("The mouse has switched to other settings"))
+
+    def _show_status(self):
+        n = General(self.active_general).profile if self.active_general else None
+        parts = [_("Profile {n}").format(n=n)] if n else []
+        self.status_label.set_label(" · ".join(parts + [self.status_text]))
+
     def _poll_status(self, reconnect=True):
         """Updates the footer with firmware and battery; reconnects if the mouse changed."""
         if self.mouse is None:
@@ -724,8 +778,8 @@ class Window(Adw.ApplicationWindow):
             bat = _("Wireless")
         else:
             bat = _("Wired")
-        self.status_label.set_label(f"{bat} · " + _("Firmware {version}").format(
-            version=self.firmware))
+        self.status_text = f"{bat} · " + _("Firmware {version}").format(version=self.firmware)
+        self._show_status()
         return True
 
     def _show(self, general, buttons, from_device=True):
@@ -735,6 +789,7 @@ class Window(Adw.ApplicationWindow):
             # the mouse sends what is stored in it, not what was edited on screen
             self.device_buttons = Buttons(buttons.bytes())
             self.device_general = General(general.bytes())
+            self.active_general = general.bytes()
         g = general
         self.dpi_count.set_value(max(1, g.dpi_count))
         for i in range(MAX_DPI_LEVELS):
@@ -749,6 +804,7 @@ class Window(Adw.ApplicationWindow):
         self.loading = False
         self._sync_dpi_rows()
         self._sync_led()
+        self.shown_state = self._screen_state() if from_device else None
 
     def _macro_for(self, binding):
         if binding.kind != T_MACRO:
@@ -867,6 +923,7 @@ class Window(Adw.ApplicationWindow):
         self.watch_fds = []
 
     def _on_close(self, *_a):
+        self.closed = True
         self._stop_identify()
         if self.mouse:
             self.mouse.close()
@@ -952,6 +1009,7 @@ class Window(Adw.ApplicationWindow):
             self.macros.update(macros)
             macros_mod.save_store(self.macros)
         self.pending_macros = {}
+        general = with_profile_of(general, g1)
         if buttons is not None:
             self._set_buttons_known(True)
             if b1 is None:
@@ -962,6 +1020,7 @@ class Window(Adw.ApplicationWindow):
             b1 = self.buttons.bytes()
             ok = g1[:154] == bytes(general[:154])
         self._show(General(g1), Buttons(b1))
+        self._show_status()
         self.toast(msg if ok else _("Saved, but the mouse returned different values"))
 
     def on_apply(self, *_a):

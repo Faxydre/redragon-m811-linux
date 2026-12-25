@@ -45,9 +45,9 @@ This is a fork of [rhayannss/redragon-m811-linux](https://github.com/rhayannss/r
 - **Identify a button**: press a button on the mouse and it lights up on the screen
 - **Profiles**: export and import `.json` files
 - **Profile button** (under the mouse): toggles between the **two profiles** stored in the mouse,
-  each with its own DPI, lighting and buttons. The app reads and writes the active one; if your
-  settings seem to have "disappeared", press that button again. If you press it while the app is
-  open, Apply warns you before overwriting the other profile
+  each with its own DPI, lighting and buttons. The app shows which one is active, reads and
+  writes that one, and follows the button while its window is in use. If you have unsaved changes
+  they stay on screen, and Apply warns you before overwriting the other profile
 - **Factory defaults**: menu → Restore factory defaults (or `m811ctl factory`)
 - **Restore**: on the first run, the app saves the settings the mouse had
   (`~/.local/state/redragon-m811/original.json`), and you can go back to them from the menu

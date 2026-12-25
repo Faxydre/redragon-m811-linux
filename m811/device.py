@@ -10,6 +10,7 @@ import os
 import contextlib
 import time
 
+from .config import with_profile_of
 from .i18n import _
 
 VENDOR = 0x258A
@@ -259,7 +260,9 @@ class Mouse:
     def write_config(self, general, buttons, macros=None):
         """Writes everything in the same order as the official software (Apply):
         general block, macros and finally the button block that points to them.
-        macros: {index: macro.Macro}. buttons=None writes only the general block."""
+        macros: {index: macro.Macro}. buttons=None writes only the general block.
+        The active profile keeps its own marker."""
+        general = with_profile_of(general, self.read_general())
         self.write_block(self._block_cmd(CMD_GENERAL), general, GENERAL_LEN)
         if buttons is None:
             return

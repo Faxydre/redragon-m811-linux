@@ -53,7 +53,7 @@ Offsets counted from the start of the report (byte 0 = `08`).
 | 76 | Breathing: brightness (high nibble) / speed (low nibble, 0–4) | yes |
 | 77 | number of Breathing colors (`07`) | — |
 | 78–98 | palette of 7 RGB colors | — |
-| 152 | `a5`, constant | — |
+| 152 | profile marker: `a5` in one profile, `03` in the other | yes, on two mice |
 
 When a DPI level is disabled, the official software decreases the count in byte 11 and zeroes
 the level's value.
@@ -151,7 +151,9 @@ lighting) and button block.
 
 Commands `0x11`/`0x12` (`0x21`/`0x22` wireless) read and write **the active profile**. Measured
 on 2026-12-16, reading the general block every 0.7 s while the button was pressed: on each press
-the blocks switch between the two profiles. Byte 8 of the general block was `0x64` in one profile
-and `0x00` in the other, and byte 152 was `0xa5`/`0x03`, but it is not yet known whether that
-indicates the profile number. It is also not known how to select a profile without pressing the
-button.
+the blocks switch between the two profiles. Byte 152 of the general block alternates between
+`0xa5` and `0x03`, also on a second mouse (measured on 2026-12-25), so the app uses it to show
+Profile 1 or Profile 2. Byte 8 is not reliable: it was `0x64`/`0x00` on the first mouse and `0x64`
+in both profiles on the second. The byte is part of the block that gets written, so the app keeps
+the active profile's own value when writing. It is not known how to select a profile without
+pressing the button.
