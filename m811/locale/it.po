@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: redragon-m811-linux\n"
 "Report-Msgid-Bugs-To: https://github.com/rhayannss/redragon-m811-linux/"
 "issues\n"
-"POT-Creation-Date: 2026-12-26 10:24+0000\n"
+"POT-Creation-Date: 2026-12-26 10:29+0000\n"
 "PO-Revision-Date: 2026-12-16 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Italian\n"
@@ -606,7 +606,7 @@ msgstr "Premi il tasto sulla tastiera"
 msgid "Hold {key}"
 msgstr "Tieni premuto {key}"
 
-#: m811/gui.py:274 m811/gui.py:723
+#: m811/gui.py:274 m811/gui.py:736
 msgid "Speed"
 msgstr "Velocità"
 
@@ -724,6 +724,26 @@ msgid "Apply"
 msgstr "Applica"
 
 #: m811/gui.py:643
+msgid "Saved profiles"
+msgstr "Profili salvati"
+
+#: m811/gui.py:644
+msgid ""
+"Kept on this computer, for example one per game. Applying one replaces the "
+"settings of the mouse's active profile."
+msgstr ""
+"Conservati su questo computer, per esempio uno per gioco. Applicarne uno "
+"sostituisce le impostazioni del profilo attivo del mouse."
+
+#: m811/gui.py:646
+msgid "Save current settings…"
+msgstr "Salva le impostazioni attuali…"
+
+#: m811/gui.py:651
+msgid "Profiles"
+msgstr "Profili"
+
+#: m811/gui.py:656
 msgid ""
 "From 50 to 26000, in steps of 50. The mouse's DPI button cycles through the "
 "active levels."
@@ -731,43 +751,43 @@ msgstr ""
 "Da 50 a 26000, a passi di 50. Il pulsante DPI del mouse scorre tra i livelli "
 "attivi."
 
-#: m811/gui.py:646
+#: m811/gui.py:659
 msgid "Active levels"
 msgstr "Livelli attivi"
 
-#: m811/gui.py:652
+#: m811/gui.py:665
 #, python-brace-format
 msgid "Level {n}"
 msgstr "Livello {n}"
 
-#: m811/gui.py:655
+#: m811/gui.py:668
 msgid "Light color for this level"
 msgstr "Colore della luce per questo livello"
 
-#: m811/gui.py:662
+#: m811/gui.py:675
 msgid "Report rate"
 msgstr "Frequenza di polling"
 
-#: m811/gui.py:663
+#: m811/gui.py:676
 msgid "Polling rate"
 msgstr "Frequenza di polling"
 
-#: m811/gui.py:667
+#: m811/gui.py:680
 msgid "Performance"
 msgstr "Prestazioni"
 
-#: m811/gui.py:671
+#: m811/gui.py:684
 msgid ""
 "Click a number to edit that button. The numbering is the same as Redragon's."
 msgstr ""
 "Fai clic su un numero per modificare quel pulsante. La numerazione è la "
 "stessa di Redragon."
 
-#: m811/gui.py:679 m811/gui.py:710
+#: m811/gui.py:692 m811/gui.py:723
 msgid "Buttons"
 msgstr "Pulsanti"
 
-#: m811/gui.py:680
+#: m811/gui.py:693
 msgid ""
 "Press a button on the mouse to find it in the list (left and right clicks "
 "are ignored)."
@@ -775,52 +795,34 @@ msgstr ""
 "Premi un pulsante del mouse per trovarlo nell'elenco (i clic sinistro e "
 "destro vengono ignorati)."
 
-#: m811/gui.py:695
+#: m811/gui.py:708
 msgid "Other memory positions"
 msgstr "Altre posizioni di memoria"
 
-#: m811/gui.py:696
+#: m811/gui.py:709
 msgid "Spare slots: the mouse has 16 buttons, no button uses these"
 msgstr "Posizioni libere: il mouse ha 16 pulsanti, nessuno usa queste"
 
-#: m811/gui.py:700
+#: m811/gui.py:713
 #, python-brace-format
 msgid "Memory position {n}"
 msgstr "Posizione di memoria {n}"
 
-#: m811/gui.py:714 m811/gui.py:732
+#: m811/gui.py:727 m811/gui.py:745
 msgid "Lighting"
 msgstr "Illuminazione"
 
-#: m811/gui.py:715
+#: m811/gui.py:728
 msgid "Effect"
 msgstr "Effetto"
 
-#: m811/gui.py:720
+#: m811/gui.py:733
 msgid "Brightness"
 msgstr "Luminosità"
 
-#: m811/gui.py:725
+#: m811/gui.py:738
 msgid "Color"
 msgstr "Colore"
-
-#: m811/gui.py:737
-msgid "Saved profiles"
-msgstr "Profili salvati"
-
-#: m811/gui.py:738
-msgid ""
-"Kept on this computer, for example one per game. Applying one replaces the "
-"settings of the mouse's active profile."
-msgstr "Conservati su questo computer, per esempio uno per gioco. Applicarne uno sostituisce le impostazioni del profilo attivo del mouse."
-
-#: m811/gui.py:740
-msgid "Save current settings…"
-msgstr "Salva le impostazioni attuali…"
-
-#: m811/gui.py:745
-msgid "Profiles"
-msgstr "Profili"
 
 #: m811/gui.py:748
 msgid "Mouse not found"
@@ -998,7 +1000,9 @@ msgstr "Sostituire le impostazioni attuali?"
 msgid ""
 "The settings on the screen are not in any saved profile and will be lost. To "
 "keep them, cancel and save them first."
-msgstr "Le impostazioni sullo schermo non sono in nessun profilo salvato e andranno perse. Per conservarle, annulla e salvale prima."
+msgstr ""
+"Le impostazioni sullo schermo non sono in nessun profilo salvato e andranno "
+"perse. Per conservarle, annulla e salvale prima."
 
 #: m811/gui.py:1331
 msgid "M811 profile (*.json)"

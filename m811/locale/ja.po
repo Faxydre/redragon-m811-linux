@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: redragon-m811-linux\n"
 "Report-Msgid-Bugs-To: https://github.com/rhayannss/redragon-m811-linux/"
 "issues\n"
-"POT-Creation-Date: 2026-12-26 10:24+0000\n"
+"POT-Creation-Date: 2026-12-26 10:29+0000\n"
 "PO-Revision-Date: 2026-12-16 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Japanese\n"
@@ -605,7 +605,7 @@ msgstr "キーボードのキーを押してください"
 msgid "Hold {key}"
 msgstr "{key} を押しながら"
 
-#: m811/gui.py:274 m811/gui.py:723
+#: m811/gui.py:274 m811/gui.py:736
 msgid "Speed"
 msgstr "速度"
 
@@ -723,6 +723,26 @@ msgid "Apply"
 msgstr "適用"
 
 #: m811/gui.py:643
+msgid "Saved profiles"
+msgstr "保存済みプロファイル"
+
+#: m811/gui.py:644
+msgid ""
+"Kept on this computer, for example one per game. Applying one replaces the "
+"settings of the mouse's active profile."
+msgstr ""
+"このコンピューターに保存されます（例：ゲームごとに1つ）。適用すると、マウスの"
+"有効なプロファイルの設定が置き換えられます。"
+
+#: m811/gui.py:646
+msgid "Save current settings…"
+msgstr "現在の設定を保存…"
+
+#: m811/gui.py:651
+msgid "Profiles"
+msgstr "プロファイル"
+
+#: m811/gui.py:656
 msgid ""
 "From 50 to 26000, in steps of 50. The mouse's DPI button cycles through the "
 "active levels."
@@ -730,42 +750,42 @@ msgstr ""
 "50〜26000 の範囲で 50 刻みです。マウスの DPI ボタンで有効なレベルを順に切り替"
 "えます。"
 
-#: m811/gui.py:646
+#: m811/gui.py:659
 msgid "Active levels"
 msgstr "有効なレベル"
 
-#: m811/gui.py:652
+#: m811/gui.py:665
 #, python-brace-format
 msgid "Level {n}"
 msgstr "レベル {n}"
 
-#: m811/gui.py:655
+#: m811/gui.py:668
 msgid "Light color for this level"
 msgstr "このレベルのライトの色"
 
-#: m811/gui.py:662
+#: m811/gui.py:675
 msgid "Report rate"
 msgstr "レポートレート"
 
-#: m811/gui.py:663
+#: m811/gui.py:676
 msgid "Polling rate"
 msgstr "ポーリングレート"
 
-#: m811/gui.py:667
+#: m811/gui.py:680
 msgid "Performance"
 msgstr "パフォーマンス"
 
-#: m811/gui.py:671
+#: m811/gui.py:684
 msgid ""
 "Click a number to edit that button. The numbering is the same as Redragon's."
 msgstr ""
 "番号をクリックするとそのボタンを編集できます。番号は Redragon と同じです。"
 
-#: m811/gui.py:679 m811/gui.py:710
+#: m811/gui.py:692 m811/gui.py:723
 msgid "Buttons"
 msgstr "ボタン"
 
-#: m811/gui.py:680
+#: m811/gui.py:693
 msgid ""
 "Press a button on the mouse to find it in the list (left and right clicks "
 "are ignored)."
@@ -773,52 +793,34 @@ msgstr ""
 "マウスのボタンを押すと一覧内で見つけられます (左クリックと右クリックは無視さ"
 "れます)。"
 
-#: m811/gui.py:695
+#: m811/gui.py:708
 msgid "Other memory positions"
 msgstr "その他のメモリー位置"
 
-#: m811/gui.py:696
+#: m811/gui.py:709
 msgid "Spare slots: the mouse has 16 buttons, no button uses these"
 msgstr "予備スロット：マウスのボタンは 16 個で、これらを使うボタンはありません"
 
-#: m811/gui.py:700
+#: m811/gui.py:713
 #, python-brace-format
 msgid "Memory position {n}"
 msgstr "メモリー位置 {n}"
 
-#: m811/gui.py:714 m811/gui.py:732
+#: m811/gui.py:727 m811/gui.py:745
 msgid "Lighting"
 msgstr "ライティング"
 
-#: m811/gui.py:715
+#: m811/gui.py:728
 msgid "Effect"
 msgstr "エフェクト"
 
-#: m811/gui.py:720
+#: m811/gui.py:733
 msgid "Brightness"
 msgstr "明るさ"
 
-#: m811/gui.py:725
+#: m811/gui.py:738
 msgid "Color"
 msgstr "色"
-
-#: m811/gui.py:737
-msgid "Saved profiles"
-msgstr "保存済みプロファイル"
-
-#: m811/gui.py:738
-msgid ""
-"Kept on this computer, for example one per game. Applying one replaces the "
-"settings of the mouse's active profile."
-msgstr "このコンピューターに保存されます（例：ゲームごとに1つ）。適用すると、マウスの有効なプロファイルの設定が置き換えられます。"
-
-#: m811/gui.py:740
-msgid "Save current settings…"
-msgstr "現在の設定を保存…"
-
-#: m811/gui.py:745
-msgid "Profiles"
-msgstr "プロファイル"
 
 #: m811/gui.py:748
 msgid "Mouse not found"
@@ -998,7 +1000,9 @@ msgstr "現在の設定を置き換えますか？"
 msgid ""
 "The settings on the screen are not in any saved profile and will be lost. To "
 "keep them, cancel and save them first."
-msgstr "画面の設定はどの保存済みプロファイルにも含まれておらず、失われます。残すには、キャンセルして先に保存してください。"
+msgstr ""
+"画面の設定はどの保存済みプロファイルにも含まれておらず、失われます。残すに"
+"は、キャンセルして先に保存してください。"
 
 #: m811/gui.py:1331
 msgid "M811 profile (*.json)"

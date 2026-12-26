@@ -637,6 +637,19 @@ class Window(Adw.ApplicationWindow):
 
     # ---------------------------------------------------------- pages
     def _build_pages(self):
+        # Saved profiles
+        page = Adw.PreferencesPage()
+        self.library_group = Adw.PreferencesGroup(
+            title=_("Saved profiles"),
+            description=_("Kept on this computer, for example one per game. Applying one "
+                          "replaces the settings of the mouse's active profile."))
+        add = Gtk.Button(label=_("Save current settings…"), valign=Gtk.Align.CENTER)
+        add.connect("clicked", lambda *_a: self.on_library_add())
+        self.library_group.set_header_suffix(add)
+        self.library_rows = []
+        page.add(self.library_group)
+        self.stack.add_titled_with_icon(page, "library", _("Profiles"), "input-gaming-symbolic")
+
         # Performance
         page = Adw.PreferencesPage()
         grp = Adw.PreferencesGroup(title="DPI",
@@ -730,19 +743,6 @@ class Window(Adw.ApplicationWindow):
                       lambda *_a: self._store_led())
         page.add(grp)
         self.stack.add_titled_with_icon(page, "light", _("Lighting"), "weather-clear-symbolic")
-
-        # Saved profiles
-        page = Adw.PreferencesPage()
-        self.library_group = Adw.PreferencesGroup(
-            title=_("Saved profiles"),
-            description=_("Kept on this computer, for example one per game. Applying one "
-                          "replaces the settings of the mouse's active profile."))
-        add = Gtk.Button(label=_("Save current settings…"), valign=Gtk.Align.CENTER)
-        add.connect("clicked", lambda *_a: self.on_library_add())
-        self.library_group.set_header_suffix(add)
-        self.library_rows = []
-        page.add(self.library_group)
-        self.stack.add_titled_with_icon(page, "library", _("Profiles"), "input-gaming-symbolic")
 
         self.empty = Adw.StatusPage(icon_name="input-mouse-symbolic",
                                     title=_("Mouse not found"))

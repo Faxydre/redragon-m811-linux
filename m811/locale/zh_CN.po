@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: redragon-m811-linux\n"
 "Report-Msgid-Bugs-To: https://github.com/rhayannss/redragon-m811-linux/"
 "issues\n"
-"POT-Creation-Date: 2026-12-26 10:24+0000\n"
+"POT-Creation-Date: 2026-12-26 10:29+0000\n"
 "PO-Revision-Date: 2026-12-16 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Chinese (Simplified)\n"
@@ -599,7 +599,7 @@ msgstr "请按下键盘上的按键"
 msgid "Hold {key}"
 msgstr "按住 {key}"
 
-#: m811/gui.py:274 m811/gui.py:723
+#: m811/gui.py:274 m811/gui.py:736
 msgid "Speed"
 msgstr "速度"
 
@@ -715,98 +715,99 @@ msgid "Apply"
 msgstr "应用"
 
 #: m811/gui.py:643
+msgid "Saved profiles"
+msgstr "已保存的配置文件"
+
+#: m811/gui.py:644
+msgid ""
+"Kept on this computer, for example one per game. Applying one replaces the "
+"settings of the mouse's active profile."
+msgstr ""
+"保存在此电脑上，例如每个游戏一个。应用后将替换鼠标当前活动配置文件的设置。"
+
+#: m811/gui.py:646
+msgid "Save current settings…"
+msgstr "保存当前设置…"
+
+#: m811/gui.py:651
+msgid "Profiles"
+msgstr "配置文件"
+
+#: m811/gui.py:656
 msgid ""
 "From 50 to 26000, in steps of 50. The mouse's DPI button cycles through the "
 "active levels."
 msgstr ""
 "范围 50 到 26000，步长 50。鼠标上的 DPI 按键会在已启用的档位间循环切换。"
 
-#: m811/gui.py:646
+#: m811/gui.py:659
 msgid "Active levels"
 msgstr "已启用的档位"
 
-#: m811/gui.py:652
+#: m811/gui.py:665
 #, python-brace-format
 msgid "Level {n}"
 msgstr "档位 {n}"
 
-#: m811/gui.py:655
+#: m811/gui.py:668
 msgid "Light color for this level"
 msgstr "此档位的灯光颜色"
 
-#: m811/gui.py:662
+#: m811/gui.py:675
 msgid "Report rate"
 msgstr "回报率"
 
-#: m811/gui.py:663
+#: m811/gui.py:676
 msgid "Polling rate"
 msgstr "轮询率"
 
-#: m811/gui.py:667
+#: m811/gui.py:680
 msgid "Performance"
 msgstr "性能"
 
-#: m811/gui.py:671
+#: m811/gui.py:684
 msgid ""
 "Click a number to edit that button. The numbering is the same as Redragon's."
 msgstr "点击数字以编辑对应按键。编号与 Redragon 官方一致。"
 
-#: m811/gui.py:679 m811/gui.py:710
+#: m811/gui.py:692 m811/gui.py:723
 msgid "Buttons"
 msgstr "按键"
 
-#: m811/gui.py:680
+#: m811/gui.py:693
 msgid ""
 "Press a button on the mouse to find it in the list (left and right clicks "
 "are ignored)."
 msgstr "按下鼠标上的按键即可在列表中找到它（左键和右键单击会被忽略）。"
 
-#: m811/gui.py:695
+#: m811/gui.py:708
 msgid "Other memory positions"
 msgstr "其他内存位置"
 
-#: m811/gui.py:696
+#: m811/gui.py:709
 msgid "Spare slots: the mouse has 16 buttons, no button uses these"
 msgstr "空余位置：鼠标有 16 个按键，没有按键使用这些位置"
 
-#: m811/gui.py:700
+#: m811/gui.py:713
 #, python-brace-format
 msgid "Memory position {n}"
 msgstr "内存位置 {n}"
 
-#: m811/gui.py:714 m811/gui.py:732
+#: m811/gui.py:727 m811/gui.py:745
 msgid "Lighting"
 msgstr "灯光"
 
-#: m811/gui.py:715
+#: m811/gui.py:728
 msgid "Effect"
 msgstr "效果"
 
-#: m811/gui.py:720
+#: m811/gui.py:733
 msgid "Brightness"
 msgstr "亮度"
 
-#: m811/gui.py:725
+#: m811/gui.py:738
 msgid "Color"
 msgstr "颜色"
-
-#: m811/gui.py:737
-msgid "Saved profiles"
-msgstr "已保存的配置文件"
-
-#: m811/gui.py:738
-msgid ""
-"Kept on this computer, for example one per game. Applying one replaces the "
-"settings of the mouse's active profile."
-msgstr "保存在此电脑上，例如每个游戏一个。应用后将替换鼠标当前活动配置文件的设置。"
-
-#: m811/gui.py:740
-msgid "Save current settings…"
-msgstr "保存当前设置…"
-
-#: m811/gui.py:745
-msgid "Profiles"
-msgstr "配置文件"
 
 #: m811/gui.py:748
 msgid "Mouse not found"
@@ -979,7 +980,8 @@ msgstr "替换当前设置？"
 msgid ""
 "The settings on the screen are not in any saved profile and will be lost. To "
 "keep them, cancel and save them first."
-msgstr "屏幕上的设置不在任何已保存的配置文件中，将会丢失。如需保留，请取消并先保存。"
+msgstr ""
+"屏幕上的设置不在任何已保存的配置文件中，将会丢失。如需保留，请取消并先保存。"
 
 #: m811/gui.py:1331
 msgid "M811 profile (*.json)"

@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: redragon-m811-linux\n"
 "Report-Msgid-Bugs-To: https://github.com/rhayannss/redragon-m811-linux/"
 "issues\n"
-"POT-Creation-Date: 2026-12-26 10:25+0000\n"
+"POT-Creation-Date: 2026-12-26 10:29+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -597,7 +597,7 @@ msgstr ""
 msgid "Hold {key}"
 msgstr ""
 
-#: m811/gui.py:274 m811/gui.py:723
+#: m811/gui.py:274 m811/gui.py:736
 msgid "Speed"
 msgstr ""
 
@@ -711,96 +711,96 @@ msgid "Apply"
 msgstr ""
 
 #: m811/gui.py:643
-msgid ""
-"From 50 to 26000, in steps of 50. The mouse's DPI button cycles through the "
-"active levels."
-msgstr ""
-
-#: m811/gui.py:646
-msgid "Active levels"
-msgstr ""
-
-#: m811/gui.py:652
-#, python-brace-format
-msgid "Level {n}"
-msgstr ""
-
-#: m811/gui.py:655
-msgid "Light color for this level"
-msgstr ""
-
-#: m811/gui.py:662
-msgid "Report rate"
-msgstr ""
-
-#: m811/gui.py:663
-msgid "Polling rate"
-msgstr ""
-
-#: m811/gui.py:667
-msgid "Performance"
-msgstr ""
-
-#: m811/gui.py:671
-msgid ""
-"Click a number to edit that button. The numbering is the same as Redragon's."
-msgstr ""
-
-#: m811/gui.py:679 m811/gui.py:710
-msgid "Buttons"
-msgstr ""
-
-#: m811/gui.py:680
-msgid ""
-"Press a button on the mouse to find it in the list (left and right clicks "
-"are ignored)."
-msgstr ""
-
-#: m811/gui.py:695
-msgid "Other memory positions"
-msgstr ""
-
-#: m811/gui.py:696
-msgid "Spare slots: the mouse has 16 buttons, no button uses these"
-msgstr ""
-
-#: m811/gui.py:700
-#, python-brace-format
-msgid "Memory position {n}"
-msgstr ""
-
-#: m811/gui.py:714 m811/gui.py:732
-msgid "Lighting"
-msgstr ""
-
-#: m811/gui.py:715
-msgid "Effect"
-msgstr ""
-
-#: m811/gui.py:720
-msgid "Brightness"
-msgstr ""
-
-#: m811/gui.py:725
-msgid "Color"
-msgstr ""
-
-#: m811/gui.py:737
 msgid "Saved profiles"
 msgstr ""
 
-#: m811/gui.py:738
+#: m811/gui.py:644
 msgid ""
 "Kept on this computer, for example one per game. Applying one replaces the "
 "settings of the mouse's active profile."
 msgstr ""
 
-#: m811/gui.py:740
+#: m811/gui.py:646
 msgid "Save current settings…"
 msgstr ""
 
-#: m811/gui.py:745
+#: m811/gui.py:651
 msgid "Profiles"
+msgstr ""
+
+#: m811/gui.py:656
+msgid ""
+"From 50 to 26000, in steps of 50. The mouse's DPI button cycles through the "
+"active levels."
+msgstr ""
+
+#: m811/gui.py:659
+msgid "Active levels"
+msgstr ""
+
+#: m811/gui.py:665
+#, python-brace-format
+msgid "Level {n}"
+msgstr ""
+
+#: m811/gui.py:668
+msgid "Light color for this level"
+msgstr ""
+
+#: m811/gui.py:675
+msgid "Report rate"
+msgstr ""
+
+#: m811/gui.py:676
+msgid "Polling rate"
+msgstr ""
+
+#: m811/gui.py:680
+msgid "Performance"
+msgstr ""
+
+#: m811/gui.py:684
+msgid ""
+"Click a number to edit that button. The numbering is the same as Redragon's."
+msgstr ""
+
+#: m811/gui.py:692 m811/gui.py:723
+msgid "Buttons"
+msgstr ""
+
+#: m811/gui.py:693
+msgid ""
+"Press a button on the mouse to find it in the list (left and right clicks "
+"are ignored)."
+msgstr ""
+
+#: m811/gui.py:708
+msgid "Other memory positions"
+msgstr ""
+
+#: m811/gui.py:709
+msgid "Spare slots: the mouse has 16 buttons, no button uses these"
+msgstr ""
+
+#: m811/gui.py:713
+#, python-brace-format
+msgid "Memory position {n}"
+msgstr ""
+
+#: m811/gui.py:727 m811/gui.py:745
+msgid "Lighting"
+msgstr ""
+
+#: m811/gui.py:728
+msgid "Effect"
+msgstr ""
+
+#: m811/gui.py:733
+msgid "Brightness"
+msgstr ""
+
+#: m811/gui.py:738
+msgid "Color"
 msgstr ""
 
 #: m811/gui.py:748

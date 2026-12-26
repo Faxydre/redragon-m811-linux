@@ -123,6 +123,10 @@ class TestLibraryPage(StateDir):
         self.win._refresh_library()
         return {r.get_title(): r.get_subtitle() for r in self.win.library_rows}
 
+    def test_first_tab(self):
+        self.assertEqual(self.win.stack.get_visible_child_name(), "library")
+        self.assertEqual(self.win.stack.get_pages().get_item(0).get_name(), "library")
+
     def test_asks_before_losing_unsaved_settings(self):
         before = self.mouse.read_general()
         self.win.on_library_apply(self.game)
