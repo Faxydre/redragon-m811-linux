@@ -57,7 +57,8 @@ class StateDir(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.dir = tmp.name
-        env = mock.patch.dict(os.environ, XDG_STATE_HOME=self.dir, XDG_CONFIG_HOME=self.dir)
+        env = mock.patch.dict(os.environ, XDG_STATE_HOME=self.dir, XDG_CONFIG_HOME=self.dir,
+                              XDG_DATA_HOME=self.dir)
         env.start()
         self.addCleanup(env.stop)
         self.macro = Macro([Event(True, 4), Event(False, 4)])

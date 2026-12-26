@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: redragon-m811-linux\n"
 "Report-Msgid-Bugs-To: https://github.com/rhayannss/redragon-m811-linux/"
 "issues\n"
-"POT-Creation-Date: 2026-12-25 20:14+0000\n"
+"POT-Creation-Date: 2026-12-26 10:24+0000\n"
 "PO-Revision-Date: 2026-12-16 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Chinese (Simplified)\n"
@@ -42,7 +42,7 @@ msgstr "检查一次后退出"
 msgid "send a test notification"
 msgstr "发送测试通知"
 
-#: m811/cli.py:25 m811/cli.py:49 m811/gui.py:671
+#: m811/cli.py:25 m811/cli.py:49 m811/gui.py:779
 msgid ""
 "Wireless: the mouse doesn't send its button settings. Connect the cable once "
 "so the app can read them."
@@ -58,11 +58,11 @@ msgstr "设备：{path}（258a:{pid}）  固件 {fw}"
 msgid "Wireless, battery {n}%"
 msgstr "无线，电量 {n}%"
 
-#: m811/cli.py:39 m811/gui.py:780
+#: m811/cli.py:39 m811/gui.py:888
 msgid "Wired"
 msgstr "有线"
 
-#: m811/cli.py:41 m811/gui.py:761
+#: m811/cli.py:41 m811/gui.py:869
 #, python-brace-format
 msgid "Profile {n}"
 msgstr "配置文件 {n}"
@@ -98,7 +98,7 @@ msgstr "配置文件已保存到 {path}"
 msgid "Profile written to the mouse."
 msgstr "配置文件已写入鼠标。"
 
-#: m811/cli.py:93 m811/gui.py:1171
+#: m811/cli.py:93 m811/gui.py:1419
 msgid "Factory defaults restored"
 msgstr "已恢复出厂设置"
 
@@ -499,7 +499,8 @@ msgstr "左侧（前端朝左）"
 msgid "top view"
 msgstr "俯视图"
 
-#: m811/gui.py:61 m811/gui.py:1065 m811/gui.py:1132 m811/gui.py:1164
+#: m811/gui.py:61 m811/gui.py:456 m811/gui.py:1174 m811/gui.py:1270
+#: m811/gui.py:1380 m811/gui.py:1412
 msgid "Cancel"
 msgstr "取消"
 
@@ -598,7 +599,7 @@ msgstr "请按下键盘上的按键"
 msgid "Hold {key}"
 msgstr "按住 {key}"
 
-#: m811/gui.py:274 m811/gui.py:628
+#: m811/gui.py:274 m811/gui.py:723
 msgid "Speed"
 msgstr "速度"
 
@@ -649,205 +650,243 @@ msgstr "空"
 msgid "Record the macro first."
 msgstr "请先录制宏。"
 
-#: m811/gui.py:460
+#: m811/gui.py:459
+msgid "Save"
+msgstr "保存"
+
+#: m811/gui.py:469
+msgid "Name"
+msgstr "名称"
+
+#: m811/gui.py:472 m811/gui.py:506
+msgid "Choose an image…"
+msgstr "选择图片…"
+
+#: m811/gui.py:478
+msgid "Search games and apps"
+msgstr "搜索游戏和应用"
+
+#: m811/gui.py:507
+msgid "Images"
+msgstr "图片"
+
+#: m811/gui.py:555
 msgid "Reload from mouse"
 msgstr "从鼠标重新加载"
 
-#: m811/gui.py:461
+#: m811/gui.py:556
 msgid "Import profile…"
 msgstr "导入配置文件…"
 
-#: m811/gui.py:462
+#: m811/gui.py:557
 msgid "Export profile…"
 msgstr "导出配置文件…"
 
-#: m811/gui.py:463
+#: m811/gui.py:558
 msgid "Restore original settings"
 msgstr "恢复原始设置"
 
-#: m811/gui.py:464
+#: m811/gui.py:559
 msgid "Restore factory defaults"
 msgstr "恢复出厂设置"
 
-#: m811/gui.py:467
+#: m811/gui.py:562
 msgid "Automatic (system language)"
 msgstr "自动（系统语言）"
 
-#: m811/gui.py:470
+#: m811/gui.py:565
 msgid "Language"
 msgstr "语言"
 
-#: m811/gui.py:472
+#: m811/gui.py:567
 msgid "Low battery warning (works with the app closed)"
 msgstr "低电量提醒（应用关闭时也有效）"
 
-#: m811/gui.py:476
+#: m811/gui.py:571
 msgid "About"
 msgstr "关于"
 
-#: m811/gui.py:480
+#: m811/gui.py:575
 msgid "Convert"
 msgstr "转换"
 
-#: m811/gui.py:497
+#: m811/gui.py:592 m811/gui.py:1201
 msgid "Apply"
 msgstr "应用"
 
-#: m811/gui.py:548
+#: m811/gui.py:643
 msgid ""
 "From 50 to 26000, in steps of 50. The mouse's DPI button cycles through the "
 "active levels."
 msgstr ""
 "范围 50 到 26000，步长 50。鼠标上的 DPI 按键会在已启用的档位间循环切换。"
 
-#: m811/gui.py:551
+#: m811/gui.py:646
 msgid "Active levels"
 msgstr "已启用的档位"
 
-#: m811/gui.py:557
+#: m811/gui.py:652
 #, python-brace-format
 msgid "Level {n}"
 msgstr "档位 {n}"
 
-#: m811/gui.py:560
+#: m811/gui.py:655
 msgid "Light color for this level"
 msgstr "此档位的灯光颜色"
 
-#: m811/gui.py:567
+#: m811/gui.py:662
 msgid "Report rate"
 msgstr "回报率"
 
-#: m811/gui.py:568
+#: m811/gui.py:663
 msgid "Polling rate"
 msgstr "轮询率"
 
-#: m811/gui.py:572
+#: m811/gui.py:667
 msgid "Performance"
 msgstr "性能"
 
-#: m811/gui.py:576
+#: m811/gui.py:671
 msgid ""
 "Click a number to edit that button. The numbering is the same as Redragon's."
 msgstr "点击数字以编辑对应按键。编号与 Redragon 官方一致。"
 
-#: m811/gui.py:584 m811/gui.py:615
+#: m811/gui.py:679 m811/gui.py:710
 msgid "Buttons"
 msgstr "按键"
 
-#: m811/gui.py:585
+#: m811/gui.py:680
 msgid ""
 "Press a button on the mouse to find it in the list (left and right clicks "
 "are ignored)."
 msgstr "按下鼠标上的按键即可在列表中找到它（左键和右键单击会被忽略）。"
 
-#: m811/gui.py:600
+#: m811/gui.py:695
 msgid "Other memory positions"
 msgstr "其他内存位置"
 
-#: m811/gui.py:601
+#: m811/gui.py:696
 msgid "Spare slots: the mouse has 16 buttons, no button uses these"
 msgstr "空余位置：鼠标有 16 个按键，没有按键使用这些位置"
 
-#: m811/gui.py:605
+#: m811/gui.py:700
 #, python-brace-format
 msgid "Memory position {n}"
 msgstr "内存位置 {n}"
 
-#: m811/gui.py:619 m811/gui.py:637
+#: m811/gui.py:714 m811/gui.py:732
 msgid "Lighting"
 msgstr "灯光"
 
-#: m811/gui.py:620
+#: m811/gui.py:715
 msgid "Effect"
 msgstr "效果"
 
-#: m811/gui.py:625
+#: m811/gui.py:720
 msgid "Brightness"
 msgstr "亮度"
 
-#: m811/gui.py:630
+#: m811/gui.py:725
 msgid "Color"
 msgstr "颜色"
 
-#: m811/gui.py:640
+#: m811/gui.py:737
+msgid "Saved profiles"
+msgstr "已保存的配置文件"
+
+#: m811/gui.py:738
+msgid ""
+"Kept on this computer, for example one per game. Applying one replaces the "
+"settings of the mouse's active profile."
+msgstr "保存在此电脑上，例如每个游戏一个。应用后将替换鼠标当前活动配置文件的设置。"
+
+#: m811/gui.py:740
+msgid "Save current settings…"
+msgstr "保存当前设置…"
+
+#: m811/gui.py:745
+msgid "Profiles"
+msgstr "配置文件"
+
+#: m811/gui.py:748
 msgid "Mouse not found"
 msgstr "未找到鼠标"
 
-#: m811/gui.py:641
+#: m811/gui.py:749
 msgid "Try again"
 msgstr "重试"
 
-#: m811/gui.py:668
+#: m811/gui.py:776
 msgid ""
 "Wireless: the mouse doesn't send its button settings, so the last ones seen "
 "are shown."
 msgstr "无线模式：鼠标不会发送按键设置，此处显示上次读取的设置。"
 
-#: m811/gui.py:751
+#: m811/gui.py:859
 #, python-brace-format
 msgid "Profile {n} is now active. Your unsaved changes are still shown"
 msgstr "配置文件 {n} 现已激活。未保存的更改仍显示在此处"
 
-#: m811/gui.py:752 m811/gui.py:757 m811/gui.py:1060
+#: m811/gui.py:860 m811/gui.py:865 m811/gui.py:1169
 msgid "The mouse has switched to other settings"
 msgstr "鼠标已切换到其他设置"
 
-#: m811/gui.py:756
+#: m811/gui.py:864
 #, python-brace-format
 msgid "Profile {n} is now active"
 msgstr "配置文件 {n} 现已激活"
 
-#: m811/gui.py:776
+#: m811/gui.py:884
 #, python-brace-format
 msgid "Battery {n}%"
 msgstr "电量 {n}%"
 
-#: m811/gui.py:778
+#: m811/gui.py:886
 msgid "Wireless"
 msgstr "无线"
 
-#: m811/gui.py:781
+#: m811/gui.py:889
 #, python-brace-format
 msgid "Firmware {version}"
 msgstr "固件 {version}"
 
-#: m811/gui.py:821
+#: m811/gui.py:930
 #, python-brace-format
 msgid "Macro: {keys}"
 msgstr "宏：{keys}"
 
-#: m811/gui.py:829
+#: m811/gui.py:938
 msgid "1 button uses the Windows multimedia format, which Linux ignores"
 msgstr "1 个按键使用了 Windows 多媒体格式，Linux 会忽略该格式"
 
-#: m811/gui.py:830
+#: m811/gui.py:939
 #, python-brace-format
 msgid "{n} buttons use the Windows multimedia format, which Linux ignores"
 msgstr "{n} 个按键使用了 Windows 多媒体格式，Linux 会忽略该格式"
 
-#: m811/gui.py:842
+#: m811/gui.py:951
 msgid "Converted. Click Apply to save it to the mouse"
 msgstr "已转换。点击“应用”以保存到鼠标"
 
-#: m811/gui.py:985
+#: m811/gui.py:1094
 #, python-brace-format
 msgid "{names} (same function)"
 msgstr "{names}（功能相同）"
 
-#: m811/gui.py:992
+#: m811/gui.py:1101 m811/gui.py:1245
 #, python-brace-format
 msgid "Error while saving: {error}"
 msgstr "保存时出错：{error}"
 
-#: m811/gui.py:1024
+#: m811/gui.py:1133
 msgid "Saved, but the mouse returned different values"
 msgstr "已保存，但鼠标返回的值不同"
 
-#: m811/gui.py:1039
+#: m811/gui.py:1148
 msgid "Settings applied"
 msgstr "设置已应用"
 
-#: m811/gui.py:1061
+#: m811/gui.py:1170
 msgid ""
 "The active profile is not the one shown here, probably because the profile "
 "button was pressed. Applying now would overwrite it. Reloading shows the "
@@ -856,80 +895,154 @@ msgstr ""
 "当前活动的配置文件不是此处显示的配置文件，可能是因为按下了配置文件按钮。现在"
 "应用会将其覆盖。重新加载会显示活动的配置文件，并放弃未保存的更改。"
 
-#: m811/gui.py:1066
+#: m811/gui.py:1175
 msgid "Overwrite"
 msgstr "覆盖"
 
-#: m811/gui.py:1067
+#: m811/gui.py:1176
 msgid "Reload"
 msgstr "重新加载"
 
-#: m811/gui.py:1083
-msgid "M811 profile (*.json)"
-msgstr "M811 配置文件 (*.json)"
+#: m811/gui.py:1200
+msgid "In use"
+msgstr "使用中"
 
-#: m811/gui.py:1089
-msgid "m811-profile"
-msgstr "m811-profile"
+#: m811/gui.py:1208
+msgid "No saved profiles yet"
+msgstr "还没有已保存的配置文件"
 
-#: m811/gui.py:1099
+#: m811/gui.py:1214
+msgid "Edit name and icon…"
+msgstr "编辑名称和图标…"
+
+#: m811/gui.py:1215
+msgid "Replace with the current settings"
+msgstr "替换为当前设置"
+
+#: m811/gui.py:1217 m811/gui.py:1291
+msgid "Delete"
+msgstr "删除"
+
+#: m811/gui.py:1224
+msgid "Options"
+msgstr "选项"
+
+#: m811/gui.py:1236 m811/gui.py:1347
 msgid "Connect the cable once so the app can read the buttons first"
 msgstr "请先连接一次数据线，以便应用读取按键"
 
-#: m811/gui.py:1109
+#: m811/gui.py:1259 m811/gui.py:1284
+#, python-brace-format
+msgid "Profile “{name}” saved"
+msgstr "配置文件“{name}”已保存"
+
+#: m811/gui.py:1260
+msgid "New profile"
+msgstr "新建配置文件"
+
+#: m811/gui.py:1266
+msgid "Edit profile"
+msgstr "编辑配置文件"
+
+#: m811/gui.py:1285
+#, python-brace-format
+msgid "Replace the profile “{name}”?"
+msgstr "替换配置文件“{name}”？"
+
+#: m811/gui.py:1286
+msgid "Its settings will be replaced with the ones on the screen."
+msgstr "其设置将被屏幕上的设置替换。"
+
+#: m811/gui.py:1287 m811/gui.py:1317
+msgid "Replace"
+msgstr "替换"
+
+#: m811/gui.py:1290
+#, python-brace-format
+msgid "Delete the profile “{name}”?"
+msgstr "删除配置文件“{name}”？"
+
+#: m811/gui.py:1291
+msgid "The mouse keeps its current settings."
+msgstr "鼠标将保留当前设置。"
+
+#: m811/gui.py:1308
+#, python-brace-format
+msgid "Profile “{name}” applied"
+msgstr "配置文件“{name}”已应用"
+
+#: m811/gui.py:1314
+msgid "Replace the current settings?"
+msgstr "替换当前设置？"
+
+#: m811/gui.py:1315
+msgid ""
+"The settings on the screen are not in any saved profile and will be lost. To "
+"keep them, cancel and save them first."
+msgstr "屏幕上的设置不在任何已保存的配置文件中，将会丢失。如需保留，请取消并先保存。"
+
+#: m811/gui.py:1331
+msgid "M811 profile (*.json)"
+msgstr "M811 配置文件 (*.json)"
+
+#: m811/gui.py:1337
+msgid "m811-profile"
+msgstr "m811-profile"
+
+#: m811/gui.py:1357
 msgid "Profile exported"
 msgstr "配置文件已导出"
 
-#: m811/gui.py:1110
+#: m811/gui.py:1358
 msgid "Export profile"
 msgstr "导出配置文件"
 
-#: m811/gui.py:1125
+#: m811/gui.py:1373
 msgid "Profile loaded. Click Apply to save it to the mouse"
 msgstr "配置文件已加载。点击“应用”以保存到鼠标"
 
-#: m811/gui.py:1126
+#: m811/gui.py:1374
 msgid "Import profile"
 msgstr "导入配置文件"
 
-#: m811/gui.py:1129
+#: m811/gui.py:1377
 msgid "Restore original settings?"
 msgstr "恢复原始设置？"
 
-#: m811/gui.py:1130
+#: m811/gui.py:1378
 msgid ""
 "Saves to the mouse the settings it had the first time this program was "
 "opened."
 msgstr "将本程序首次打开时鼠标的设置写回鼠标。"
 
-#: m811/gui.py:1133 m811/gui.py:1165
+#: m811/gui.py:1381 m811/gui.py:1413
 msgid "Restore"
 msgstr "恢复"
 
-#: m811/gui.py:1144
+#: m811/gui.py:1392
 msgid "Original settings restored"
 msgstr "已恢复原始设置"
 
-#: m811/gui.py:1151
+#: m811/gui.py:1399
 msgid "Couldn't change the battery service (systemctl --user)"
 msgstr "无法更改电量服务（systemctl --user）"
 
-#: m811/gui.py:1154
+#: m811/gui.py:1402
 #, python-brace-format
 msgid ""
 "Warning on: you'll be notified at {low}% and {critical}%, even with the app "
 "closed"
 msgstr "提醒已开启：电量为 {low}% 和 {critical}% 时会提醒，即使应用已关闭"
 
-#: m811/gui.py:1156
+#: m811/gui.py:1404
 msgid "Low battery warning turned off"
 msgstr "已关闭低电量提醒"
 
-#: m811/gui.py:1159
+#: m811/gui.py:1407
 msgid "Restore factory defaults?"
 msgstr "恢复出厂设置？"
 
-#: m811/gui.py:1160
+#: m811/gui.py:1408
 msgid ""
 "DPI 1000/2000/4000/8000/26000, 1000 Hz, colorful lighting, side buttons 1–8 "
 "as the number keys and the buttons behind the wheel as DPI +/−. Your button "
@@ -938,7 +1051,7 @@ msgstr ""
 "DPI 1000/2000/4000/8000/26000，1000 Hz，彩色灯效，侧键 1–8 为数字键，滚轮后的"
 "按键为 DPI +/−。当前按键设置将丢失；如需保留，请先导出配置文件。"
 
-#: m811/gui.py:1196
+#: m811/gui.py:1444
 msgid ""
 "Native configurator for the Redragon Aatrox Pro (M811RGB-PRO, 258a:002e) "
 "mouse. Independent project, not affiliated with Redragon."
@@ -946,7 +1059,7 @@ msgstr ""
 "Redragon Aatrox Pro (M811RGB-PRO, 258a:002e) 鼠标的原生配置工具。独立项目，"
 "与 Redragon 无关。"
 
-#: m811/gui.py:1199
+#: m811/gui.py:1447
 msgid "translator-credits"
 msgstr ""
 
@@ -975,11 +1088,11 @@ msgstr "宏为空。"
 msgid "A macro can have at most {n} events."
 msgstr "宏最多只能包含 {n} 个事件。"
 
-#: m811/profile.py:41
+#: m811/profile.py:42
 msgid "This file is not a redragon-m811-linux profile."
 msgstr "此文件不是 redragon-m811-linux 配置文件。"
 
-#: m811/profile.py:46
+#: m811/profile.py:47
 msgid "The profile is damaged."
 msgstr "配置文件已损坏。"
 

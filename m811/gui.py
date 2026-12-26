@@ -9,7 +9,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
-from . import __version__, battery, factory, i18n, layout, macro as macros_mod, profile  # noqa: E402
+from . import __version__, battery, factory, games, i18n, layout, library, macro as macros_mod, profile  # noqa: E402
 from .config import (BINDABLE_KEYS, DPI_STEPS, FIRE_SPEED, FIRE_TIMES, SPECIAL, T_FIRE, THREE_CLICK, LAYOUT, LED_MODES, LEVEL_MAX,  # noqa: E402
                      MAX_DPI_LEVELS, MEDIA, MEDIA_NAMES, MODIFIERS, MOUSE_FUNCS,
                      NUMBER_TO_SLOT, PALETTE_NAMES, POLLING, SLOT_TO_NUMBER, T_KEY, T_MACRO,
@@ -430,10 +430,105 @@ class ButtonDialog(Adw.Dialog):
         self.close()
 
 
+# ---------------------------------------------------------------- saved profiles
+def _icon_image(icon, size):
+    """Image for an icon given as a path or as a theme icon name."""
+    image = Gtk.Image(pixel_size=size)
+    if os.path.isabs(icon) and os.path.isfile(icon):
+        image.set_from_file(icon)
+    elif icon and Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).has_icon(icon):
+        image.set_from_icon_name(icon)
+    else:
+        image.set_from_icon_name("input-gaming-symbolic")
+    return image
+
+
+class ProfileDialog(Adw.Dialog):
+    """Name and icon of a saved profile, picked from the installed games or typed in."""
+
+    def __init__(self, title, name, icon, on_done):
+        super().__init__(title=title, content_width=460, content_height=600)
+        self.icon = icon
+        self.on_done = on_done
+
+        view = Adw.ToolbarView()
+        header = Adw.HeaderBar(show_end_title_buttons=False, show_start_title_buttons=False)
+        cancel = Gtk.Button(label=_("Cancel"))
+        cancel.connect("clicked", lambda *_a: self.close())
+        header.pack_start(cancel)
+        self.ok = Gtk.Button(label=_("Save"), css_classes=["suggested-action"])
+        self.ok.connect("clicked", self._finish)
+        header.pack_end(self.ok)
+        view.add_top_bar(header)
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
+                      margin_top=12, margin_bottom=12, margin_start=12, margin_end=12)
+        self.preview = Adw.Bin(halign=Gtk.Align.CENTER)
+        box.append(self.preview)
+        group = Adw.PreferencesGroup()
+        self.name_row = Adw.EntryRow(title=_("Name"), text=name)
+        self.name_row.connect("changed", lambda *_a: self._sync())
+        browse = Gtk.Button(icon_name="folder-pictures-symbolic", valign=Gtk.Align.CENTER,
+                            css_classes=["flat"], tooltip_text=_("Choose an image…"))
+        browse.connect("clicked", self._browse)
+        self.name_row.add_suffix(browse)
+        group.add(self.name_row)
+        box.append(group)
+
+        self.search = Gtk.SearchEntry(placeholder_text=_("Search games and apps"))
+        self.search.connect("search-changed", lambda *_a: self.list.invalidate_filter())
+        box.append(self.search)
+        self.list = Gtk.ListBox(css_classes=["boxed-list"], selection_mode=Gtk.SelectionMode.NONE)
+        self.list.set_filter_func(lambda row: self.search.get_text().strip().casefold()
+                                  in row.game.name.casefold())
+        self.list.connect("row-activated", lambda _l, row: self._pick(row.game))
+        for game in games.installed():
+            row = Adw.ActionRow(title=game.name, use_markup=False, activatable=True)
+            row.add_prefix(_icon_image(game.icon, 32))
+            row.game = game
+            self.list.append(row)
+        box.append(Gtk.ScrolledWindow(vexpand=True, child=self.list,
+                                      hscrollbar_policy=Gtk.PolicyType.NEVER))
+        view.set_content(box)
+        self.set_child(view)
+        self._sync()
+
+    def _sync(self):
+        self.preview.set_child(_icon_image(self.icon, 64))
+        self.ok.set_sensitive(bool(self.name_row.get_text().strip()))
+
+    def _pick(self, game):
+        self.icon = game.icon
+        self.name_row.set_text(game.name)
+        self._sync()
+
+    def _browse(self, *_a):
+        dlg = Gtk.FileDialog(title=_("Choose an image…"))
+        images = Gtk.FileFilter(name=_("Images"))
+        images.add_pixbuf_formats()
+        store = Gio.ListStore.new(Gtk.FileFilter)
+        store.append(images)
+        dlg.set_filters(store)
+
+        def done(dlg, res):
+            try:
+                path = dlg.open_finish(res).get_path()
+            except GLib.Error:
+                return
+            if path:
+                self.icon = path
+                self._sync()
+        dlg.open(self.get_root(), None, done)
+
+    def _finish(self, *_a):
+        self.on_done(self.name_row.get_text().strip(), self.icon)
+        self.close()
+
+
 # ---------------------------------------------------------------- window
 class Window(Adw.ApplicationWindow):
     def __init__(self, app):
-        super().__init__(application=app, title="Redragon Aatrox Pro", default_width=560,
+        super().__init__(application=app, title="Redragon Aatrox Pro", default_width=720,
                          default_height=720)
         self.mouse = None
         self.general = None
@@ -501,7 +596,7 @@ class Window(Adw.ApplicationWindow):
         bottom.pack_start(self.status_label)
         self.view.add_bottom_bar(self.switcher_bar)
         self.view.add_bottom_bar(bottom)
-        bp = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 500sp"))
+        bp = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 660sp"))
         bp.add_setter(header, "title-widget", Adw.WindowTitle(title="Redragon Aatrox Pro"))
         bp.add_setter(self.switcher_bar, "reveal", True)
         self.add_breakpoint(bp)
@@ -635,6 +730,19 @@ class Window(Adw.ApplicationWindow):
                       lambda *_a: self._store_led())
         page.add(grp)
         self.stack.add_titled_with_icon(page, "light", _("Lighting"), "weather-clear-symbolic")
+
+        # Saved profiles
+        page = Adw.PreferencesPage()
+        self.library_group = Adw.PreferencesGroup(
+            title=_("Saved profiles"),
+            description=_("Kept on this computer, for example one per game. Applying one "
+                          "replaces the settings of the mouse's active profile."))
+        add = Gtk.Button(label=_("Save current settings…"), valign=Gtk.Align.CENTER)
+        add.connect("clicked", lambda *_a: self.on_library_add())
+        self.library_group.set_header_suffix(add)
+        self.library_rows = []
+        page.add(self.library_group)
+        self.stack.add_titled_with_icon(page, "library", _("Profiles"), "input-gaming-symbolic")
 
         self.empty = Adw.StatusPage(icon_name="input-mouse-symbolic",
                                     title=_("Mouse not found"))
@@ -805,6 +913,7 @@ class Window(Adw.ApplicationWindow):
         self._sync_dpi_rows()
         self._sync_led()
         self.shown_state = self._screen_state() if from_device else None
+        self._refresh_library()
 
     def _macro_for(self, binding):
         if binding.kind != T_MACRO:
@@ -986,7 +1095,7 @@ class Window(Adw.ApplicationWindow):
 
     # ---------------------------------------------------------- actions
     def toast(self, msg):
-        self.toasts.add_toast(Adw.Toast(title=msg, timeout=3))
+        self.toasts.add_toast(Adw.Toast(title=msg, timeout=3, use_markup=False))
 
     def _write_failed(self, error):
         self.toast(_("Error while saving: {error}").format(error=error))
@@ -1077,6 +1186,145 @@ class Window(Adw.ApplicationWindow):
                 self.load()
         dlg.connect("response", response)
         dlg.present(self)
+
+    # ---------------------------------------------------------- saved profiles
+    def _refresh_library(self):
+        for row in self.library_rows:
+            self.library_group.remove(row)
+        self.library_rows = []
+        for entry in library.entries():
+            row = Adw.ActionRow(title=entry.name, use_markup=False)
+            row.add_prefix(_icon_image(entry.icon, 48))
+            if self.buttons_known and entry.matches(self.device_general.bytes(),
+                                                    self.device_buttons.bytes(), self.macros):
+                row.set_subtitle(_("In use"))
+            apply_btn = Gtk.Button(label=_("Apply"), valign=Gtk.Align.CENTER)
+            apply_btn.connect("clicked", lambda _b, e=entry: self.on_library_apply(e))
+            row.add_suffix(apply_btn)
+            row.add_suffix(self._library_menu(entry))
+            self.library_group.add(row)
+            self.library_rows.append(row)
+        if not self.library_rows:
+            row = Adw.ActionRow(title=_("No saved profiles yet"), css_classes=["dim-label"])
+            self.library_group.add(row)
+            self.library_rows.append(row)
+
+    def _library_menu(self, entry):
+        menu, group = Gio.Menu(), Gio.SimpleActionGroup()
+        for name, label, cb in (("edit", _("Edit name and icon…"), self.on_library_edit),
+                                ("update", _("Replace with the current settings"),
+                                 self.on_library_update),
+                                ("delete", _("Delete"), self.on_library_delete)):
+            menu.append(label, f"entry.{name}")
+            act = Gio.SimpleAction.new(name, None)
+            act.connect("activate", lambda _a, _p, cb=cb: cb(entry))
+            group.add_action(act)
+        btn = Gtk.MenuButton(icon_name="view-more-symbolic", menu_model=menu,
+                             valign=Gtk.Align.CENTER, css_classes=["flat"],
+                             tooltip_text=_("Options"))
+        btn.insert_action_group("entry", group)
+        return btn
+
+    def _current_settings(self):
+        """(general, buttons, macros) on screen, or None (with a message) if not available."""
+        try:
+            g, b, _m = self._collect()
+        except ValueError as e:
+            self.toast(str(e))
+            return None
+        if b is None:
+            self.toast(_("Connect the cable once so the app can read the buttons first"))
+            return None
+        return (g.bytes(), b.bytes(),
+                macros_mod.used_by(b, {**self.macros, **self.pending_macros}))
+
+    def _library_change(self, change, message=None):
+        try:
+            change()
+        except OSError as e:
+            self.toast(_("Error while saving: {error}").format(error=e))
+        else:
+            if message:
+                self.toast(message)
+        self._refresh_library()
+
+    def on_library_add(self):
+        current = self._current_settings()
+        if current is None:
+            return
+
+        def done(name, icon):
+            entry = library.Entry(name, icon, *current)
+            self._library_change(lambda: library.save(entry, self.firmware),
+                                 _("Profile “{name}” saved").format(name=name))
+        ProfileDialog(_("New profile"), "", "", done).present(self)
+
+    def on_library_edit(self, entry):
+        def done(name, icon):
+            entry.name, entry.icon = name, icon
+            self._library_change(lambda: library.save(entry, self.firmware))
+        ProfileDialog(_("Edit profile"), entry.name, entry.icon, done).present(self)
+
+    def _ask(self, heading, body, label, action):
+        dlg = Adw.AlertDialog(heading=heading, body=body)
+        dlg.add_response("cancel", _("Cancel"))
+        dlg.add_response("ok", label)
+        dlg.set_response_appearance("ok", Adw.ResponseAppearance.DESTRUCTIVE)
+        dlg.connect("response", lambda _d, resp: action() if resp == "ok" else None)
+        dlg.present(self)
+
+    def on_library_update(self, entry):
+        current = self._current_settings()
+        if current is None:
+            return
+
+        def update():
+            entry.general, entry.buttons, entry.macros = current
+            self._library_change(lambda: library.save(entry, self.firmware),
+                                 _("Profile “{name}” saved").format(name=entry.name))
+        self._ask(_("Replace the profile “{name}”?").format(name=entry.name),
+                  _("Its settings will be replaced with the ones on the screen."),
+                  _("Replace"), update)
+
+    def on_library_delete(self, entry):
+        self._ask(_("Delete the profile “{name}”?").format(name=entry.name),
+                  _("The mouse keeps its current settings."), _("Delete"),
+                  lambda: self._library_change(lambda: library.delete(entry)))
+
+    def on_library_apply(self, entry):
+        if self.mouse is None:
+            self.load()
+            if self.mouse is None:
+                return
+        try:
+            changed = self._changed_on_mouse()
+        except OSError as e:
+            self._write_failed(e)
+            return
+
+        def write():
+            if self.mouse is not None:
+                self._write(entry.general, entry.buttons, entry.macros,
+                            _("Profile “{name}” applied").format(name=entry.name))
+        if changed:
+            self._confirm_overwrite(write)
+        elif self._settings_are_saved():
+            write()
+        else:
+            self._ask(_("Replace the current settings?"),
+                      _("The settings on the screen are not in any saved profile and will be "
+                        "lost. To keep them, cancel and save them first."),
+                      _("Replace"), write)
+
+    def _settings_are_saved(self):
+        """Are the settings on screen also in a saved profile?"""
+        try:
+            g, b, _m = self._collect()
+        except ValueError:
+            return False
+        macros = {**self.macros, **self.pending_macros}
+        return b is not None and any(e.matches(g.bytes(), b.bytes(), macros)
+                                     for e in library.entries())
 
     def _file_dialog(self, title, save):
         dlg = Gtk.FileDialog(title=title)

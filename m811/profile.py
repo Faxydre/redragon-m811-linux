@@ -16,7 +16,7 @@ def state_dir():
     return path
 
 
-def save(path, general, buttons, firmware="", macros=None):
+def save(path, general, buttons, firmware="", macros=None, extra=None):
     data = {
         "format": FORMAT,
         "version": VERSION,
@@ -25,6 +25,7 @@ def save(path, general, buttons, firmware="", macros=None):
         "general": bytes(general[:154]).hex(),
         "buttons": bytes(buttons[:88]).hex(),
         "macros": {str(i): m.to_json() for i, m in sorted((macros or {}).items())},
+        **(extra or {}),
     }
     tmp = path + ".tmp"
     with open(tmp, "w") as f:

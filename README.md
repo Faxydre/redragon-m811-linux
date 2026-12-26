@@ -43,7 +43,9 @@ This is a fork of [rhayannss/redragon-m811-linux](https://github.com/rhayannss/r
   at 10%, even with the app closed. `make install` enables it; the option in the app menu really
   turns the service on and off (`systemctl --user enable` / `disable` + `mask`)
 - **Identify a button**: press a button on the mouse and it lights up on the screen
-- **Profiles**: export and import `.json` files
+- **Saved profiles**: keep as many as you like on the computer, each with a name and the icon of a
+  game (found in Steam, Lutris and the application menu) or an image of yours, and apply them with
+  one click. You can also export and import `.json` files
 - **Profile button** (under the mouse): toggles between the **two profiles** stored in the mouse,
   each with its own DPI, lighting and buttons. The app shows which one is active, reads and
   writes that one, and follows the button while its window is in use. If you have unsaved changes
